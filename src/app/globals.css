@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Dark styles only apply inside an explicit `.dark` wrapper, never from the OS setting. */
+@custom-variant dark (&:is(.dark *));
+
+/* Radix primitives expose open/closed state as data-state; used by the dialog and accordion. */
+@custom-variant data-open (&:where([data-state="open"]));
+@custom-variant data-closed (&:where([data-state="closed"]));
+
+/*
+ * Brand palette: the single place to edit for a rebrand.
+ * Semantic tokens below (primary, accent, ...) are derived from these.
+ */
+:root {
+  --brand-navy: #0b1220;
+  --brand-amber: #f5b301;
+  --brand-orange: #f97316;
+  --brand-sky: #38bdf8; /* logo accent only */
+  --brand-surface: #f8fafc;
+  --brand-card: #ffffff;
+  --brand-border: #e5e7eb;
+  --brand-text: #0f172a;
+  --brand-text-muted: #64748b;
+  --brand-success: #16a34a;
+  --brand-danger: #dc2626;
+
+  --background: var(--brand-surface);
+  --foreground: var(--brand-text);
+  --card: var(--brand-card);
+  --card-foreground: var(--brand-text);
+  --popover: var(--brand-card);
+  --popover-foreground: var(--brand-text);
+  --primary: var(--brand-navy);
+  --primary-foreground: #ffffff;
+  --accent: var(--brand-amber);
+  --accent-foreground: var(--brand-navy);
+  --muted: #f1f5f9;
+  --muted-foreground: var(--brand-text-muted);
+  --success: var(--brand-success);
+  --success-foreground: #ffffff;
+  --destructive: var(--brand-danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--brand-border);
+  --input: var(--brand-border);
+  --ring: var(--brand-navy);
+  --radius: 0.5rem;
+
+  --header-height: 4.5rem;
+  --header-height-compact: 3.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-amber: var(--brand-amber);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-sky: var(--brand-sky);
+
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-fraunces);
+
+  /* Small, consistent radii: md (6px) for buttons and inputs, lg (8px) for cards. */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  [id] {
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  h1,
+  h2 {
+    @apply font-heading font-medium text-balance;
+  }
+
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-semibold text-balance;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Header bar compacts while the page scrolls, using CSS scroll-driven animation (no JavaScript).
+ * The outer <header> keeps its full height, so content below never shifts.
+ * Browsers without support keep the static height.
+ */
+@keyframes site-header-compact {
+  to {
+    height: var(--header-height-compact);
+    box-shadow: 0 4px 20px rgb(15 23 42 / 0.06);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header-bar {
+      animation: site-header-compact linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 6rem;
+    }
+  }
+}

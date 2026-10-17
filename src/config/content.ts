@@ -1,0 +1,386 @@
+/*
+ * Page copy for the home page sections. Business details (airport, terminals, lead time)
+ * are read from their own config so the copy never drifts out of sync.
+ */
+import { siteConfig } from "@/config/site";
+import { MIN_LEAD_TIME_HOURS } from "@/lib/booking-search";
+
+const { airport } = siteConfig;
+
+type Service = {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+};
+
+type Step = {
+  readonly title: string;
+  readonly description: string;
+};
+
+type Vehicle = {
+  readonly slug: string;
+  readonly name: string;
+  readonly example: string;
+  // Typical capacities, to be confirmed with the operator before launch.
+  readonly passengers: number;
+  readonly bags: number;
+  readonly image: string;
+  readonly imageAlt: string;
+  // Crop focus for the photo when it is shown in a landscape frame.
+  readonly imagePosition: string;
+  readonly description: string;
+};
+
+type Route = {
+  readonly slug: string;
+  readonly area: string;
+  readonly approxTime: string;
+  readonly fare?: number;
+};
+
+export const areaSlugs = [
+  "manchester-city-centre",
+  "salford",
+  "stockport",
+  "wilmslow",
+  "altrincham",
+  "didsbury",
+  "sale",
+] as const;
+
+type AreaSlug = (typeof areaSlugs)[number];
+
+export function areaPath(slug: AreaSlug) {
+  return `/taxi-to-manchester-airport/${slug}`;
+}
+
+type Area = Route & {
+  readonly slug: AreaSlug;
+  readonly intro: string;
+  // Main roads or motorways, listed only where the usual route is certain.
+  readonly roads: readonly string[];
+  readonly notes: readonly string[];
+  readonly faq: readonly Faq[];
+  readonly nearby: readonly AreaSlug[];
+};
+
+type Faq = {
+  readonly question: string;
+  readonly answer: string;
+};
+
+export const services: readonly Service[] = [
+  {
+    id: "airport-transfers",
+    title: "Airport transfers",
+    description: `Pickups from your door to ${airport.name}, and from the terminal back home. You agree the price before you book.`,
+  },
+  {
+    id: "meet-and-greet",
+    title: "Meet & greet",
+    description:
+      "Your driver waits for you in the arrivals hall, so you do not have to find the car park on your own.",
+  },
+  {
+    id: "child-seats",
+    title: "Child seats",
+    description:
+      "Ask for child seats when you book and tell us the ages of the children travelling.",
+  },
+  {
+    id: "group-travel",
+    title: "Group travel",
+    description:
+      "MPVs and minibuses for families and groups who want to travel together with their luggage.",
+  },
+  {
+    id: "executive-corporate",
+    title: "Executive & corporate",
+    description: "Executive cars for business trips and corporate travel.",
+  },
+];
+
+export const steps: readonly Step[] = [
+  {
+    title: "Send us your journey",
+    description:
+      "Fill in the form and send it to us on WhatsApp, or call us with your journey details.",
+  },
+  {
+    title: "We confirm your fare",
+    description: "We reply with your fixed fare and check the details with you before you book.",
+  },
+  {
+    title: "Meet your driver",
+    description: "Your driver meets you at the agreed time and place.",
+  },
+];
+
+export const fleet: readonly Vehicle[] = [
+  {
+    slug: "saloon",
+    name: "Saloon",
+    example: "Standard saloon or similar",
+    passengers: 4,
+    bags: 2,
+    image: "/vehicles/saloon.jpg",
+    imageAlt: "Black four-door saloon parked in front of trees and a glass-fronted building",
+    imagePosition: "50% 60%",
+    description: "Our standard car. Suits most trips if you are travelling light.",
+  },
+  {
+    slug: "estate",
+    name: "Estate",
+    example: "Estate car or similar",
+    passengers: 4,
+    bags: 4,
+    image: "/vehicles/estate.jpg",
+    imageAlt: "Silver estate car parked at the roadside with open countryside behind",
+    imagePosition: "50% 78%",
+    description: "Same seating as the saloon, with a bigger boot for larger cases.",
+  },
+  {
+    slug: "executive",
+    name: "Executive",
+    example: "Mercedes E-Class or similar",
+    passengers: 3,
+    bags: 3,
+    image: "/vehicles/executive.jpg",
+    imageAlt:
+      "Rear view of a white Mercedes-Benz E-Class saloon parked on a tarmac drive with trees behind",
+    imagePosition: "45% 50%",
+    description: "A higher-spec car for business travel or when you want more comfort.",
+  },
+  {
+    slug: "mpv",
+    name: "MPV",
+    example: "Mercedes Vito or similar",
+    passengers: 8,
+    bags: 8,
+    image: "/vehicles/mpv.jpg",
+    imageAlt:
+      "Black Mercedes-Benz van parked at the kerb on a city street with its sliding side door open",
+    imagePosition: "50% 50%",
+    description: "For families and groups who want to travel in one vehicle.",
+  },
+];
+
+export const areas: readonly Area[] = [
+  {
+    slug: "manchester-city-centre",
+    area: "Manchester City Centre",
+    approxTime: "25 to 40 min",
+    intro: `We collect from homes, hotels and offices in Manchester city centre and take you to ${airport.name}. The airport is to the south of the centre, and most of the drive is on main roads and motorway.`,
+    roads: ["A5103 (Princess Road and Princess Parkway)", "M56"],
+    notes: [
+      "The usual route heads south on Princess Road and Princess Parkway, then joins the M56 for the last part of the journey.",
+      "Weekday morning and evening rush hours make Princess Parkway and the M56 slower, so leave more time for flights at those times.",
+      "Staying at a hotel? Send us its name and street so your driver goes to the right entrance.",
+    ],
+    faq: [
+      {
+        question: "Can you collect me from a city centre hotel?",
+        answer:
+          "Yes. Send us the hotel name and street when you book, and we will confirm the pickup point with you.",
+      },
+      {
+        question: "How long is the drive from the city centre to the airport?",
+        answer:
+          "Usually around 25 to 40 minutes. It depends on the traffic and on where in the centre you start.",
+      },
+    ],
+    nearby: ["salford", "didsbury", "sale"],
+  },
+  {
+    slug: "salford",
+    area: "Salford",
+    approxTime: "25 to 45 min",
+    intro:
+      "Salford is a city in its own right, stretching from Salford Quays and MediaCityUK out to Eccles, Swinton and Walkden. Wherever you are in Salford, we drive you to Terminal 2 or Terminal 3.",
+    roads: ["M60", "M56"],
+    notes: [
+      "Salford covers a wide area, so the journey time depends a lot on where you start.",
+      "For pickups at Salford Quays or MediaCityUK, include the building name so the driver can find the right entrance.",
+    ],
+    faq: [
+      {
+        question: "Do you collect from Salford Quays and MediaCityUK?",
+        answer:
+          "Yes. Give us the building name and postcode, and we will agree where the driver meets you.",
+      },
+      {
+        question: "Why does the journey time from Salford vary so much?",
+        answer:
+          "A pickup near the Quays is a different trip from one in Swinton or Walkden, and motorway traffic changes through the day. Most journeys take around 25 to 45 minutes.",
+      },
+    ],
+    nearby: ["manchester-city-centre", "sale", "didsbury"],
+  },
+  {
+    slug: "stockport",
+    area: "Stockport",
+    approxTime: "15 to 25 min",
+    intro:
+      "Stockport sits on the south-east side of Greater Manchester, not far from the airport. Our drivers pick up across the town and its neighbourhoods and take you to the terminal you need.",
+    roads: ["M60", "A555 (Manchester Airport Eastern Link Road)"],
+    notes: [
+      "The A555, also called the Manchester Airport Eastern Link Road, runs from the A6 at Hazel Grove towards the airport and is often the most direct route from the south of Stockport.",
+      "From the town centre, the M60 can be the quicker choice depending on traffic.",
+    ],
+    faq: [
+      {
+        question: "Which route do you take from Stockport?",
+        answer:
+          "It depends on where you start and on the traffic. From the south of Stockport the A555 is often the most direct; from the town centre the M60 can be quicker. Your fare stays the same either way.",
+      },
+      {
+        question: "Can you pick up from Hazel Grove, Bramhall or Cheadle Hulme?",
+        answer:
+          "Yes. These are all part of the Stockport area. Tell us the full address when you message us.",
+      },
+    ],
+    nearby: ["didsbury", "wilmslow", "manchester-city-centre"],
+  },
+  {
+    slug: "wilmslow",
+    area: "Wilmslow",
+    approxTime: "10 to 20 min",
+    intro:
+      "Wilmslow is in Cheshire, just south of the airport, so it is one of the shortest airport trips on our list. We also pick up from Handforth and Styal.",
+    roads: [],
+    notes: [
+      "Because Wilmslow is so close, journeys are usually around 10 to 20 minutes.",
+      "A short trip does not mean a small car: tell us how many cases you have so we send a vehicle with enough boot space.",
+    ],
+    faq: [
+      {
+        question: "Is it worth booking a taxi for such a short trip?",
+        answer:
+          "Many people do, especially for early flights or with heavy luggage. You get a fixed fare agreed in advance and a driver at your door at the agreed time.",
+      },
+      {
+        question: "Do you cover Handforth and Styal?",
+        answer:
+          "Yes. Both are close to Wilmslow. Send us your postcode and we will reply with a price.",
+      },
+    ],
+    nearby: ["altrincham", "stockport", "didsbury"],
+  },
+  {
+    slug: "altrincham",
+    area: "Altrincham",
+    approxTime: "15 to 25 min",
+    intro:
+      "Altrincham is a market town in Trafford, to the west of the airport. Along with Altrincham itself, we cover Hale, Hale Barns and Timperley.",
+    roads: [],
+    notes: [
+      "The drive stays south of Manchester and does not go near the city centre.",
+      "Hale Barns lies between Altrincham and the airport, so pickups there are among the quickest in the area.",
+    ],
+    faq: [
+      {
+        question: "Is the journey from Altrincham affected by city centre traffic?",
+        answer:
+          "No. The route stays south of Manchester, although the M56 and local roads can still be busy at peak times. Expect around 15 to 25 minutes.",
+      },
+      {
+        question: "Do you also cover Hale, Hale Barns and Timperley?",
+        answer:
+          "We do. Message us with the street and postcode and we will come back to you with the fixed fare.",
+      },
+    ],
+    nearby: ["sale", "wilmslow", "didsbury"],
+  },
+  {
+    slug: "didsbury",
+    area: "Didsbury",
+    approxTime: "15 to 25 min",
+    intro:
+      "Didsbury is a south Manchester suburb a few miles north-east of the airport. We collect from Didsbury Village, West Didsbury and East Didsbury.",
+    roads: [],
+    notes: [
+      "The River Mersey runs along the southern edge of Didsbury, and every route to the airport crosses it.",
+      "Journeys are usually around 15 to 25 minutes, which makes Didsbury one of the closer Manchester suburbs to the terminals.",
+    ],
+    faq: [
+      {
+        question: "Which parts of Didsbury do you pick up from?",
+        answer:
+          "All of them, including Didsbury Village, West Didsbury and East Didsbury. Include your postcode so the driver comes to the right street.",
+      },
+      {
+        question: "How early should I leave Didsbury for my flight?",
+        answer:
+          "Check your airline's check-in and bag drop times first. Then tell us your flight time and we will agree a pickup time with you.",
+      },
+    ],
+    nearby: ["manchester-city-centre", "stockport", "sale", "wilmslow"],
+  },
+  {
+    slug: "sale",
+    area: "Sale",
+    approxTime: "15 to 25 min",
+    intro:
+      "Sale is a town in Trafford, between Stretford and Altrincham. We pick up from Sale, Brooklands and Ashton upon Mersey.",
+    roads: [],
+    notes: [
+      "Sale is south-west of Manchester city centre, so the journey to the airport does not go through the centre.",
+      "Most journeys from Sale take around 15 to 25 minutes, depending on where you start and the time of day.",
+    ],
+    faq: [
+      {
+        question: "Do I have to go through Manchester to reach the airport from Sale?",
+        answer:
+          "No. Sale is south-west of the city centre and the airport lies to the south-east, so the trip stays well away from the centre.",
+      },
+      {
+        question: "Do you cover Brooklands and Ashton upon Mersey?",
+        answer:
+          "Yes, both are part of Sale. Send your address on WhatsApp or call us for a fixed fare.",
+      },
+    ],
+    nearby: ["altrincham", "didsbury", "salford"],
+  },
+];
+
+export const routes: readonly Route[] = [
+  ...areas,
+  { slug: "bolton", area: "Bolton", approxTime: "35 to 55 min" },
+];
+
+export const faqs: readonly Faq[] = [
+  {
+    question: "How do fixed fares work?",
+    answer:
+      "We confirm the full fare for your journey before you book, and that is the price you pay. It does not change because of traffic or a longer route on the day.",
+  },
+  {
+    question: "How far in advance should I book?",
+    answer: `Bookings are made by WhatsApp or phone, and we need at least ${MIN_LEAD_TIME_HOURS} hours' notice. Booking earlier is always best, especially for early-morning flights and busy holiday periods.`,
+  },
+  {
+    question: "What happens if my flight is delayed?",
+    answer:
+      "We monitor your flight, so your pickup is planned around when you actually land rather than the original schedule. Waiting time arrangements are confirmed when you book.",
+  },
+  {
+    question: "Which terminal should I choose?",
+    answer: `Choose the terminal shown on your booking confirmation or boarding pass. ${airport.name} operates ${airport.terminals.join(" and ")}; Terminal 1 is closed.`,
+  },
+  {
+    question: "Can I request child seats?",
+    answer:
+      "Yes. Let us know when you book how many child seats you need and the ages of the children travelling.",
+  },
+  {
+    question: "How do I pay?",
+    answer:
+      "You do not pay anything on this website. Payment is arranged when you book with us by WhatsApp or phone, and the payment terms are confirmed at that point.",
+  },
+  {
+    question: "How do I change or cancel a booking?",
+    answer:
+      "Message us on WhatsApp or call us as early as possible with your booking details. Change and cancellation terms are confirmed when you book.",
+  },
+];
