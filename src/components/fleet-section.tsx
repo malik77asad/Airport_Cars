@@ -1,73 +1,74 @@
 import Image from "next/image";
-import { ArrowRight, Luggage, Users } from "lucide-react";
 
+import { ArrowLink } from "@/components/arrow-link";
+import { Reveal, RevealItem, RevealList } from "@/components/reveal";
 import { fleet } from "@/config/content";
-import { siteConfig } from "@/config/site";
-import { buildGeneralWhatsAppUrl } from "@/lib/booking-search";
+import { buildVehicleWhatsAppUrl } from "@/lib/booking-search";
 
 export function FleetSection() {
   return (
-    <section id="fleet" aria-labelledby="fleet-heading" className="border-t bg-card py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-          <h2 id="fleet-heading" className="text-4xl leading-tight tracking-[-0.015em] sm:text-5xl">
-            Our cars
+    <section id="fleet" aria-labelledby="fleet-heading" className="bg-card section-y">
+      <div className="container-page">
+        <Reveal className="grid-page gap-y-8 lg:items-end">
+          <h2 id="fleet-heading" className="col-span-12 type-h2 lg:col-span-7">
+            Pick the car that fits your luggage.
           </h2>
-          <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
-            Choose the size that fits your group and your luggage. We send that vehicle or one of a
-            similar size.
-          </p>
-        </div>
+          <div className="col-span-12 lg:col-span-4 lg:col-start-9">
+            <p className="max-w-md type-lead text-muted-foreground">
+              We send the vehicle you choose, or one of a similar size.
+            </p>
+            <ArrowLink href="/fleet" className="mt-4">
+              See the fleet
+            </ArrowLink>
+          </div>
+        </Reveal>
 
-        <ul className="mt-12 grid gap-x-10 gap-y-14 sm:grid-cols-2">
+        {/* A swipeable row below lg, a four-column grid above it. */}
+        <RevealList className="-mx-gutter mt-16 flex snap-x snap-mandatory scroll-px-gutter gap-4 overflow-x-auto px-gutter pb-4 lg:mx-0 lg:mt-24 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:px-0 lg:pb-0">
           {fleet.map((vehicle) => (
-            <li key={vehicle.slug}>
-              <article aria-labelledby={`fleet-${vehicle.slug}`}>
-                <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-muted">
+            <RevealItem
+              key={vehicle.slug}
+              className="w-[80%] shrink-0 snap-start sm:w-[45%] lg:w-auto"
+            >
+              <article
+                aria-labelledby={`fleet-${vehicle.slug}`}
+                className="group flex h-full flex-col"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
                   <Image
                     src={vehicle.image}
                     alt={vehicle.imageAlt}
                     fill
-                    sizes="(min-width: 1280px) 700px, (min-width: 640px) 60vw, 120vw"
-                    className="object-cover"
+                    sizes="(min-width: 1280px) 280px, (min-width: 1024px) 22vw, (min-width: 640px) 45vw, 80vw"
+                    className="object-cover transition-transform duration-700 ease-out-quart motion-reduce:transition-none can-hover:group-hover:scale-[1.04]"
                     style={{ objectPosition: vehicle.imagePosition }}
                   />
                 </div>
-                <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h3 id={`fleet-${vehicle.slug}`} className="text-xl">
-                    {vehicle.name}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">{vehicle.example}</p>
-                </div>
-                <p className="mt-2 leading-relaxed text-muted-foreground">{vehicle.description}</p>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t pt-4 text-sm">
-                  <p className="flex items-center gap-5">
-                    <span className="flex items-center gap-1.5">
-                      <Users aria-hidden className="size-4 text-muted-foreground" />
-                      {vehicle.passengers} passengers
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Luggage aria-hidden className="size-4 text-muted-foreground" />
-                      {vehicle.bags} bags
-                    </span>
-                  </p>
-                  <a
-                    href={buildGeneralWhatsAppUrl(
-                      `Hello ${siteConfig.name}, I am interested in the ${vehicle.name}. Please send me a fixed price quote.`,
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline-offset-4 hover:underline"
-                  >
+                <h3 id={`fleet-${vehicle.slug}`} className="mt-6 font-heading type-h3 font-normal">
+                  {vehicle.name}
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground">{vehicle.example}</p>
+                <p className="mt-4 text-muted-foreground">{vehicle.description}</p>
+                <div className="mt-auto pt-6">
+                  <dl className="flex gap-6 border-t pt-4 text-sm transition-transform duration-500 ease-out-quart motion-reduce:transition-none can-hover:translate-y-2 can-hover:group-hover:translate-y-0">
+                    <div className="flex gap-2">
+                      <dt className="text-muted-foreground">Passengers</dt>
+                      <dd className="font-semibold tabular-nums">{vehicle.passengers}</dd>
+                    </div>
+                    <div className="flex gap-2">
+                      <dt className="text-muted-foreground">Bags</dt>
+                      <dd className="font-semibold tabular-nums">{vehicle.bags}</dd>
+                    </div>
+                  </dl>
+                  <ArrowLink href={buildVehicleWhatsAppUrl(vehicle.name)} external className="mt-2">
                     Ask about this vehicle
                     <span className="sr-only">: {vehicle.name}, on WhatsApp</span>
-                    <ArrowRight aria-hidden className="size-4" />
-                  </a>
+                  </ArrowLink>
                 </div>
               </article>
-            </li>
+            </RevealItem>
           ))}
-        </ul>
+        </RevealList>
       </div>
     </section>
   );

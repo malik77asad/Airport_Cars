@@ -1,34 +1,53 @@
+import { ArrowLink } from "@/components/arrow-link";
+import { Reveal, RevealItem, RevealList } from "@/components/reveal";
 import { services } from "@/config/content";
 import { siteConfig } from "@/config/site";
+import { noBreak } from "@/lib/utils";
+
+const { airport } = siteConfig;
 
 export function ServicesSection() {
   return (
-    <section id="services" aria-labelledby="services-heading" className="py-16 sm:py-24">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
-        <div className="lg:col-span-4">
-          <h2
-            id="services-heading"
-            className="text-4xl leading-tight tracking-[-0.015em] sm:text-5xl"
-          >
-            What we do
+    <section id="services" aria-labelledby="services-heading" className="section-y">
+      <div className="container-page grid-page gap-y-16">
+        <Reveal className="col-span-12 lg:col-span-5">
+          <p className="eyebrow text-muted-foreground">What we do</p>
+          <h2 id="services-heading" className="mt-6 type-h2">
+            Based at the airport. Booked by message.
           </h2>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-muted-foreground">
-            We take people to and from {siteConfig.airport.name}, from one passenger with a carry-on
-            to a group with a week of luggage.
+          <p className="mt-8 max-w-md type-lead text-muted-foreground">
+            {siteConfig.name} is {siteConfig.licensed ? "a licensed operator" : "an operator"}{" "}
+            working from {airport.name}. We drive people between home and{" "}
+            {airport.terminals.map(noBreak).join(" or ")}, day and night.
           </p>
-        </div>
+          <p className="mt-6 max-w-md text-muted-foreground">
+            Send us the journey and we reply with a fixed fare. That is the price you pay, whatever
+            the traffic does on the day.
+          </p>
+          <ArrowLink href="/services" className="mt-6">
+            All services
+          </ArrowLink>
+        </Reveal>
 
-        <ul className="border-b lg:col-span-8">
-          {services.map(({ id, title, description }) => (
-            <li
+        <RevealList ordered className="col-span-12 border-b lg:col-span-7">
+          {services.map(({ id, title, description }, index) => (
+            <RevealItem
               key={id}
-              className="grid gap-2 border-t py-6 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-8"
+              className="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-4 border-t py-8 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-x-8"
             >
-              <h3 className="text-lg">{title}</h3>
-              <p className="leading-relaxed text-muted-foreground">{description}</p>
-            </li>
+              <span
+                aria-hidden
+                className="font-heading type-lead text-muted-foreground tabular-nums"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3 className="font-heading type-h3 font-normal">{title}</h3>
+                <p className="mt-2 text-muted-foreground">{description}</p>
+              </div>
+            </RevealItem>
           ))}
-        </ul>
+        </RevealList>
       </div>
     </section>
   );

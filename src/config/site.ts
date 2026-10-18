@@ -19,13 +19,13 @@ export const siteConfig = {
 
   airport,
 
-  // Section anchors on the home page; the leading "/" keeps them working from any route.
+  // The main pages, in navigation order. The sitemap lists them too.
   nav: [
-    { label: "Services", href: "/#services" },
-    { label: "Fleet", href: "/#fleet" },
-    { label: "Routes", href: "/#routes" },
-    { label: "FAQ", href: "/#faq" },
-    { label: "Contact", href: "/#contact" },
+    { label: "Fleet", href: "/fleet" },
+    { label: "Services", href: "/services" },
+    { label: "Areas", href: "/areas" },
+    { label: "FAQ", href: "/faq" },
+    { label: "Contact", href: "/contact" },
   ],
 
   legalLinks: [

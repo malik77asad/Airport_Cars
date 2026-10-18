@@ -4,7 +4,6 @@ import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 type LogoProps = {
-  variant?: "light" | "dark";
   showWordmark?: boolean;
   className?: string;
 };
@@ -49,7 +48,7 @@ function LogoMark({ className, label }: { className?: string; label?: string }) 
   );
 }
 
-export function Logo({ variant = "light", showWordmark = true, className }: LogoProps) {
+export function Logo({ showWordmark = true, className }: LogoProps) {
   if (!showWordmark) {
     return <LogoMark label={siteConfig.name} className={cn("size-10", className)} />;
   }
@@ -64,12 +63,8 @@ export function Logo({ variant = "light", showWordmark = true, className }: Logo
     >
       <LogoMark className="size-[1.6em]" />
       <span className="font-sans font-extrabold tracking-tight whitespace-nowrap">
-        <span className={variant === "dark" ? "text-white" : "text-brand-navy"}>{first}</span>
-        {rest.length > 0 && (
-          <span className="bg-linear-to-r from-brand-amber to-brand-orange bg-clip-text text-transparent">
-            {` ${rest.join(" ")}`}
-          </span>
-        )}
+        <span className="text-white">{first}</span>
+        {rest.length > 0 && <span className="text-brand-amber">{` ${rest.join(" ")}`}</span>}
       </span>
     </span>
   );

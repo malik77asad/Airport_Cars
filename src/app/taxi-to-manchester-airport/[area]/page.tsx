@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ChevronRight, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { FaqSection } from "@/components/faq-section";
-import { Button } from "@/components/ui/button";
+import { FaqJsonLd, FaqSection } from "@/components/faq-section";
+import { FinalCta } from "@/components/final-cta";
+import { MobileCtaBar } from "@/components/mobile-cta-bar";
+import { PageHero } from "@/components/page-hero";
+import { Reveal, RevealItem, RevealList } from "@/components/reveal";
 import { areaPath, areas, areaSlugs } from "@/config/content";
-import { contactLinks, siteConfig } from "@/config/site";
-import { buildGeneralWhatsAppUrl } from "@/lib/booking-search";
-import { cn, pageOpenGraph, toJsonLd } from "@/lib/utils";
+import { siteConfig } from "@/config/site";
+import { buildAreaWhatsAppUrl } from "@/lib/booking-search";
+import { noBreak, pageOpenGraph } from "@/lib/utils";
 
 const { airport } = siteConfig;
 const MAX_TITLE_LENGTH = 60;
@@ -49,188 +52,117 @@ export default async function AreaPage({ params }: AreaPageProps) {
   const area = getArea((await params).area);
   if (!area) notFound();
 
-  const path = areaPath(area.slug);
   const nearby = area.nearby.flatMap((slug) => areas.filter((other) => other.slug === slug));
-  const whatsappUrl = buildGeneralWhatsAppUrl(
-    `Hello ${siteConfig.name}, I would like a fixed price quote for a taxi between ${area.area} and ${airport.name}.`,
-  );
-  const breadcrumbs = [
-    { name: "Home", path: "/" },
-    { name: `Taxi to ${airport.name}`, path: "/#routes" },
-    { name: area.area, path },
-  ];
   const facts = [
     { label: "Approx. journey time", value: area.approxTime },
     ...(area.roads.length > 0 ? [{ label: "Main roads", value: area.roads.join(", ") }] : []),
-    { label: "Terminals", value: airport.terminals.join(" and ") },
+    { label: "Terminals", value: airport.terminals.map(noBreak).join(" and ") },
     ...(area.fare !== undefined ? [{ label: "Fare", value: `From £${area.fare}` }] : []),
   ];
 
   return (
-    <main id="main" className="flex-1">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: toJsonLd({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: breadcrumbs.map((crumb, index) => ({
-              "@type": "ListItem",
-              position: index + 1,
-              name: crumb.name,
-              item: `${siteConfig.siteUrl}${crumb.path}`,
-            })),
-          }),
-        }}
-      />
-
-      <section aria-labelledby="area-heading" className="border-b bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
-              {breadcrumbs.map((crumb, index) => {
-                const isLast = index === breadcrumbs.length - 1;
-                return (
-                  <li key={crumb.path} className="flex items-center gap-1.5">
-                    {isLast ? (
-                      <span aria-current="page" className="font-medium text-foreground">
-                        {crumb.name}
-                      </span>
-                    ) : (
-                      <>
-                        <Link
-                          href={crumb.path}
-                          className="underline-offset-4 hover:text-foreground hover:underline"
-                        >
-                          {crumb.name}
-                        </Link>
-                        <ChevronRight aria-hidden className="size-3.5" />
-                      </>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
-
-          <h1
-            id="area-heading"
-            className="mt-8 max-w-3xl text-4xl leading-[1.08] tracking-[-0.02em] sm:text-5xl lg:text-6xl"
-          >
-            Taxi from {area.area} to {airport.name}
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            {area.intro}
-          </p>
-
-          <dl className="mt-10 grid border-t sm:auto-cols-fr sm:grid-flow-col">
+    <>
+      <main id="main" className="flex-1">
+        <FaqJsonLd faqs={area.faq} />
+        <PageHero
+          breadcrumbs={[
+            { name: "Home", path: "/" },
+            { name: "Areas", path: "/areas" },
+            { name: area.area, path: areaPath(area.slug) },
+          ]}
+          title={`Taxi from ${area.area} to ${airport.name}`}
+          lead={area.intro}
+        >
+          <dl className="mt-16 grid border-t border-white/15 sm:auto-cols-fr sm:grid-flow-col lg:mt-24">
             {facts.map(({ label, value }) => (
               <div
                 key={label}
-                className="border-b py-4 sm:border-b-0 sm:px-5 sm:not-last:border-r sm:first:pl-0"
+                className="border-b border-white/15 py-6 sm:border-b-0 sm:px-8 sm:not-last:border-r sm:first:pl-0"
               >
-                <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="mt-1 font-semibold">{value}</dd>
+                <dt className="eyebrow text-white/70">{label}</dt>
+                <dd className="mt-2 font-heading type-h3">{value}</dd>
               </div>
             ))}
           </dl>
-        </div>
-      </section>
+        </PageHero>
 
-      <section aria-labelledby="notes-heading" className="py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
-          <h2
-            id="notes-heading"
-            className="text-3xl leading-tight tracking-[-0.015em] sm:text-4xl lg:col-span-4"
-          >
-            Getting to the airport from {area.area}
-          </h2>
-          <ul className="border-b lg:col-span-8">
-            {area.notes.map((note) => (
-              <li key={note} className="border-t py-5 leading-relaxed text-muted-foreground">
-                {note}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <FaqSection
-        id="area-faq"
-        title={`Questions about travelling from ${area.area}`}
-        faqs={area.faq}
-        className="border-t bg-card py-16 sm:py-20"
-      />
-
-      <section aria-labelledby="book-heading" className="bg-brand-navy py-16 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 id="book-heading" className="text-3xl leading-tight tracking-[-0.015em] sm:text-4xl">
-            How to book
-          </h2>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
-            Send us your journey on WhatsApp or give us a call. We reply with your fixed fare and
-            confirm the details with you before you book.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild variant="accent" size="lg">
-              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                <MessageCircle aria-hidden />
-                Send on WhatsApp
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <a href={contactLinks.phone}>
-                <Phone aria-hidden />
-                Call {siteConfig.contact.phone.display}
-              </a>
-            </Button>
-          </div>
-          <p className="mt-6 text-sm text-white/75">
-            You can also use the{" "}
-            <Link
-              href="/#booking"
-              className="font-semibold text-white underline underline-offset-4"
-            >
-              quote form on our home page
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="nearby-heading" className="py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2
-            id="nearby-heading"
-            className="text-3xl leading-tight tracking-[-0.015em] sm:text-4xl"
-          >
-            Nearby areas
-          </h2>
-          <ul
-            className={cn(
-              "mt-8 grid border-t sm:grid-cols-2",
-              nearby.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
-            )}
-          >
-            {nearby.map((other) => (
-              <li key={other.slug} className="border-b">
-                <Link
-                  href={areaPath(other.slug)}
-                  className="group flex min-h-11 items-center justify-between gap-3 py-4 pr-4"
+        <section aria-labelledby="notes-heading" className="section-y">
+          <div className="container-page grid-page gap-y-12">
+            <Reveal className="col-span-12 lg:col-span-4">
+              <h2 id="notes-heading" className="type-h2">
+                Getting to the airport from {area.area}
+              </h2>
+            </Reveal>
+            <RevealList ordered className="col-span-12 border-b lg:col-span-7 lg:col-start-6">
+              {area.notes.map((note, index) => (
+                <RevealItem
+                  key={note}
+                  className="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-4 border-t py-8 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-x-8"
                 >
-                  <span>
-                    <span className="block font-semibold group-hover:underline group-hover:underline-offset-4">
-                      Taxi from {other.area}
-                    </span>
-                    <span className="text-sm text-muted-foreground">{other.approxTime}</span>
+                  <span
+                    aria-hidden
+                    className="font-heading type-lead text-muted-foreground tabular-nums"
+                  >
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                  <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </main>
+                  <p className="type-lead">{note}</p>
+                </RevealItem>
+              ))}
+            </RevealList>
+          </div>
+        </section>
+
+        <FaqSection
+          id="area-faq"
+          title={`Questions about travelling from ${area.area}`}
+          faqs={area.faq}
+          className="border-t bg-card"
+        />
+
+        <section aria-labelledby="nearby-heading" className="border-t py-16 lg:py-24">
+          <div className="container-page grid-page gap-y-8 lg:items-center">
+            <h2 id="nearby-heading" className="col-span-12 type-h3 lg:col-span-3">
+              Nearby areas
+            </h2>
+            <ul className="col-span-12 flex flex-wrap gap-x-12 gap-y-2 lg:col-span-9">
+              {nearby.map((other) => (
+                <li key={other.slug}>
+                  <Link
+                    href={areaPath(other.slug)}
+                    className="group/nearby inline-flex min-h-12 items-center gap-2"
+                  >
+                    <span className="link-underline font-semibold">Taxi from {other.area}</span>
+                    <span className="text-sm text-muted-foreground">{other.approxTime}</span>
+                    <ArrowRight
+                      aria-hidden
+                      className="size-4 transition-transform duration-300 ease-out-quart group-hover/nearby:translate-x-1 motion-reduce:transition-none"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <FinalCta
+          title="How to book"
+          lead={
+            <>
+              Send us your journey on WhatsApp or give us a call. We reply with your fixed fare and
+              confirm the details with you before you book. You can also use the{" "}
+              <Link
+                href="/#booking"
+                className="font-semibold text-white underline underline-offset-4"
+              >
+                quote form on our home page
+              </Link>
+              .
+            </>
+          }
+          whatsappUrl={buildAreaWhatsAppUrl(area.area)}
+        />
+      </main>
+      <MobileCtaBar />
+    </>
   );
 }

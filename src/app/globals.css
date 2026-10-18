@@ -8,21 +8,24 @@
 @custom-variant data-open (&:where([data-state="open"]));
 @custom-variant data-closed (&:where([data-state="closed"]));
 
+/* Hover effects only on devices with a real pointer, so taps never leave a stuck hover state. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
 /*
  * Brand palette: the single place to edit for a rebrand.
  * Semantic tokens below (primary, accent, ...) are derived from these.
  */
 :root {
   --brand-navy: #0b1220;
+  --brand-navy-deep: #0f1a2e;
   --brand-amber: #f5b301;
-  --brand-orange: #f97316;
-  --brand-sky: #38bdf8; /* logo accent only */
+  --brand-orange: #f97316; /* logo mark only */
+  --brand-sky: #38bdf8; /* logo mark only */
   --brand-surface: #f8fafc;
   --brand-card: #ffffff;
-  --brand-border: #e5e7eb;
+  --brand-border: #e2e8f0;
   --brand-text: #0f172a;
   --brand-text-muted: #64748b;
-  --brand-success: #16a34a;
   --brand-danger: #dc2626;
 
   --background: var(--brand-surface);
@@ -37,17 +40,15 @@
   --accent-foreground: var(--brand-navy);
   --muted: #f1f5f9;
   --muted-foreground: var(--brand-text-muted);
-  --success: var(--brand-success);
-  --success-foreground: #ffffff;
   --destructive: var(--brand-danger);
   --destructive-foreground: #ffffff;
   --border: var(--brand-border);
-  --input: var(--brand-border);
+  --input: #cbd5e1;
   --ring: var(--brand-navy);
   --radius: 0.5rem;
 
   --header-height: 4.5rem;
-  --header-height-compact: 3.75rem;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 @theme inline {
@@ -63,8 +64,6 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -72,6 +71,7 @@
   --color-ring: var(--ring);
 
   --color-brand-navy: var(--brand-navy);
+  --color-brand-navy-deep: var(--brand-navy-deep);
   --color-brand-amber: var(--brand-amber);
   --color-brand-orange: var(--brand-orange);
   --color-brand-sky: var(--brand-sky);
@@ -79,11 +79,171 @@
   --font-sans: var(--font-inter);
   --font-heading: var(--font-fraunces);
 
-  /* Small, consistent radii: md (6px) for buttons and inputs, lg (8px) for cards. */
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
+  --ease-out-quart: var(--ease-out-quart);
+
+  /* Radii: 4px buttons, 6px inputs, 8px cards. */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.5);
+}
+
+/*
+ * Type scale. Display sizes are fluid, with tight tracking and leading; body copy is 17px on a
+ * 1.65 line height. The type-* utilities below apply them. They are deliberately not named
+ * text-*, so cn() never mistakes them for text colours and drops them.
+ */
+:root {
+  --type-display: clamp(2.5rem, 1rem + 4.2vw, 6rem);
+  --type-h2: clamp(2.25rem, 1.4rem + 2.6vw, 3.75rem);
+  --type-h3: clamp(1.375rem, 1.2rem + 0.5vw, 1.75rem);
+  --type-numeral: clamp(5rem, 3.5rem + 6vw, 10rem);
+  --type-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --type-body: 1.0625rem;
+  --type-eyebrow: 0.75rem;
+}
+
+@theme {
+  /*
+   * Spacing system on an 8pt grid. Components use these tokens plus even steps of the default
+   * scale (2 = 8px, 4 = 16px, 6 = 24px, 8 = 32px, 12 = 48px, 16 = 64px, 24 = 96px, ...).
+   */
+  --spacing-gutter: 1.5rem;
+  --spacing-gutter-lg: 3rem;
+  --spacing-section: 6rem;
+  --spacing-section-lg: 10rem;
+  --container-page: 80rem;
+}
+
+/* Page container: 1280px max, 24px gutters on mobile and 48px from the desktop breakpoint. */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+
+  @media (width >= 64rem) {
+    padding-inline: var(--spacing-gutter-lg);
+  }
+}
+
+/*
+ * Lets the browser skip layout and paint for a block while it is far off screen. The block stays
+ * in the accessibility tree and in find-in-page, and "auto" remembers its real height once seen.
+ */
+@utility defer-render {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
+}
+
+/* Vertical rhythm for full sections: 96px on mobile, 160px on desktop. Rendering is deferred. */
+@utility section-y {
+  padding-block: var(--spacing-section);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
+
+  @media (width >= 64rem) {
+    padding-block: var(--spacing-section-lg);
+  }
+}
+
+/* The 12-column layout grid used inside containers. */
+@utility grid-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1rem;
+
+  @media (width >= 64rem) {
+    column-gap: 2rem;
+  }
+}
+
+/* Dark surfaces: white text, and focus rings switch to amber so they stay visible. */
+@utility on-dark {
+  --ring: var(--brand-amber);
+  color: #ffffff;
+}
+
+@utility type-display {
+  font-size: var(--type-display);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+/*
+ * The home hero headline. Below lg it scales with the screen so its longest line,
+ * "Manchester Airport," (about 8.9em wide), always fits with a little room to spare, keeping
+ * the headline to three lines on phones. From lg it shares a row with the booking card and
+ * tops out at 4.25rem.
+ */
+@utility type-hero {
+  font-size: min(calc((100vw - 2 * var(--spacing-gutter)) / 9.5), 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+
+  @media (width >= 64rem) {
+    font-size: clamp(3rem, 0.5rem + 4.1vw, 4.25rem);
+  }
+}
+
+@utility type-h2 {
+  font-size: var(--type-h2);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+@utility type-h3 {
+  font-size: var(--type-h3);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+@utility type-numeral {
+  font-size: var(--type-numeral);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+@utility type-lead {
+  font-size: var(--type-lead);
+  line-height: 1.55;
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--type-eyebrow);
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/*
+ * An underline that draws in from the left on hover or keyboard focus of the closest link or
+ * button. Put it on the text span inside the link so it hugs the text, not the 48px hit area.
+ */
+@utility link-underline {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.125em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 400ms var(--ease-out-quart);
+  }
+
+  :is(a, button):hover > &::after,
+  :is(a, button):focus-visible > &::after,
+  :is(a, button):hover > * > &::after,
+  [aria-current="page"] > &::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
 }
 
 @layer base {
@@ -103,16 +263,18 @@
   }
 
   [id] {
-    scroll-margin-top: calc(var(--header-height) + 1rem);
+    scroll-margin-top: var(--header-height);
   }
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-size: var(--type-body);
+    line-height: 1.65;
   }
 
   h1,
   h2 {
-    @apply font-heading font-medium text-balance;
+    @apply font-heading font-normal text-balance;
   }
 
   h3,
@@ -122,30 +284,110 @@
     @apply font-semibold text-balance;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-}
 
-/*
- * Header bar compacts while the page scrolls, using CSS scroll-driven animation (no JavaScript).
- * The outer <header> keeps its full height, so content below never shifts.
- * Browsers without support keep the static height.
- */
-@keyframes site-header-compact {
-  to {
-    height: var(--header-height-compact);
-    box-shadow: 0 4px 20px rgb(15 23 42 / 0.06);
+  /*
+   * Phones keep room under the footer for the fixed call-to-action bar. The bar is rendered just
+   * before the footer, so a sibling selector finds it without an expensive :has() on the body.
+   */
+  @media (width < 48rem) {
+    [data-slot="mobile-cta-bar"] ~ footer {
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
   }
 }
 
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .site-header-bar {
-      animation: site-header-compact linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 6rem;
+/*
+ * Elements animated by motion carry data-reveal. With reduced motion (and before the script has
+ * loaded, via the <noscript> rule in the layout) they are shown in their final state at once.
+ */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Area name marquee: two identical tracks slide by exactly one track width, so the loop is seamless. */
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@utility marquee-track {
+  animation: marquee 60s linear infinite;
+
+  :where(.marquee:hover) & {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* FAQ panels: height and opacity open together; Radix measures the content height. */
+@keyframes faq-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes faq-close {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+@utility faq-panel {
+  overflow: hidden;
+
+  &[data-state="open"] {
+    animation: faq-open 400ms var(--ease-out-quart);
+  }
+
+  &[data-state="closed"] {
+    animation: faq-close 300ms var(--ease-out-quart);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state] {
+      animation: none;
     }
+  }
+}
+
+/* Numbered steps in the booking form: the form resets the counter, each step-number adds one. */
+@utility step-number {
+  font-size: var(--type-eyebrow);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+
+  &::before {
+    counter-increment: step;
+    content: counter(step, decimal-leading-zero);
   }
 }

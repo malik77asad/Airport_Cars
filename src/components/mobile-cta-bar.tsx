@@ -1,23 +1,24 @@
 import Link from "next/link";
-import { CalendarCheck, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArrow } from "@/components/ui/button";
 import { buildGeneralWhatsAppUrl } from "@/lib/booking-search";
 
+/* Fixed to the bottom on phones; the body reserves its height (see the layout) so nothing is hidden. */
 export function MobileCtaBar() {
   return (
     <nav
       aria-label="Quick actions"
       data-slot="mobile-cta-bar"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-3 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-4 border-t border-white/10 bg-brand-navy px-gutter pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] on-dark md:hidden"
     >
       <Button asChild variant="accent">
         <Link href="/#booking">
-          <CalendarCheck aria-hidden />
-          Book Now
+          Get a price
+          <ButtonArrow />
         </Link>
       </Button>
-      <Button asChild>
+      <Button asChild variant="outline-light">
         <a href={buildGeneralWhatsAppUrl()} target="_blank" rel="noopener noreferrer">
           <MessageCircle aria-hidden />
           WhatsApp

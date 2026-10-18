@@ -1,5 +1,5 @@
 /*
- * Page copy for the home page sections. Business details (airport, terminals, lead time)
+ * Page copy for the site's sections and pages. Business details (airport, terminals, lead time)
  * are read from their own config so the copy never drifts out of sync.
  */
 import { siteConfig } from "@/config/site";
@@ -11,6 +11,9 @@ type Service = {
   readonly id: string;
   readonly title: string;
   readonly description: string;
+  // Long-form copy for the services page.
+  readonly body: string;
+  readonly tellUs: readonly string[];
 };
 
 type Step = {
@@ -70,50 +73,25 @@ type Faq = {
   readonly answer: string;
 };
 
-export const services: readonly Service[] = [
-  {
-    id: "airport-transfers",
-    title: "Airport transfers",
-    description: `Pickups from your door to ${airport.name}, and from the terminal back home. You agree the price before you book.`,
-  },
-  {
-    id: "meet-and-greet",
-    title: "Meet & greet",
-    description:
-      "Your driver waits for you in the arrivals hall, so you do not have to find the car park on your own.",
-  },
-  {
-    id: "child-seats",
-    title: "Child seats",
-    description:
-      "Ask for child seats when you book and tell us the ages of the children travelling.",
-  },
-  {
-    id: "group-travel",
-    title: "Group travel",
-    description:
-      "MPVs and minibuses for families and groups who want to travel together with their luggage.",
-  },
-  {
-    id: "executive-corporate",
-    title: "Executive & corporate",
-    description: "Executive cars for business trips and corporate travel.",
-  },
-];
+type FaqGroup = {
+  readonly title: string;
+  readonly faqs: readonly Faq[];
+};
 
 export const steps: readonly Step[] = [
   {
-    title: "Send us your journey",
+    title: "Send your journey",
     description:
-      "Fill in the form and send it to us on WhatsApp, or call us with your journey details.",
+      "Fill in the form and send it on WhatsApp, or call us with where, when and how many.",
   },
   {
-    title: "We confirm your fare",
-    description: "We reply with your fixed fare and check the details with you before you book.",
+    title: "Get your fixed fare",
+    description: "We reply with the price and check the details with you before you book.",
   },
   {
     title: "Meet your driver",
-    description: "Your driver meets you at the agreed time and place.",
+    description:
+      "Your driver is there at the agreed time and place. On airport pickups we follow your flight.",
   },
 ];
 
@@ -127,7 +105,7 @@ export const fleet: readonly Vehicle[] = [
     image: "/vehicles/saloon.jpg",
     imageAlt: "Black four-door saloon parked in front of trees and a glass-fronted building",
     imagePosition: "50% 60%",
-    description: "Our standard car. Suits most trips if you are travelling light.",
+    description: "Our standard car. Right for most trips when you travel light.",
   },
   {
     slug: "estate",
@@ -138,7 +116,7 @@ export const fleet: readonly Vehicle[] = [
     image: "/vehicles/estate.jpg",
     imageAlt: "Silver estate car parked at the roadside with open countryside behind",
     imagePosition: "50% 78%",
-    description: "Same seating as the saloon, with a bigger boot for larger cases.",
+    description: "Saloon seating with a bigger boot for larger cases.",
   },
   {
     slug: "executive",
@@ -150,7 +128,7 @@ export const fleet: readonly Vehicle[] = [
     imageAlt:
       "Rear view of a white Mercedes-Benz E-Class saloon parked on a tarmac drive with trees behind",
     imagePosition: "45% 50%",
-    description: "A higher-spec car for business travel or when you want more comfort.",
+    description: "A higher-spec car for business travel or a little more comfort.",
   },
   {
     slug: "mpv",
@@ -163,6 +141,69 @@ export const fleet: readonly Vehicle[] = [
       "Black Mercedes-Benz van parked at the kerb on a city street with its sliding side door open",
     imagePosition: "50% 50%",
     description: "For families and groups who want to travel in one vehicle.",
+  },
+];
+
+const terminalsOr = airport.terminals.join(" or ");
+
+function vehicle(slug: string) {
+  const match = fleet.find((item) => item.slug === slug);
+  if (!match) throw new Error(`No vehicle with the slug "${slug}" in the fleet`);
+  return match;
+}
+
+const mpv = vehicle("mpv");
+const executive = vehicle("executive");
+
+export const services: readonly Service[] = [
+  {
+    id: "airport-transfers",
+    title: "Airport transfers",
+    description: `Your door to ${airport.name} and back, at a fare agreed before you book.`,
+    body: `We drive you from your door to ${airport.name}, ${terminalsOr}, and collect you from the terminal when you come home. Your fare is fixed and confirmed before you book, and it does not change because of traffic or a longer route on the day. On airport pickups we monitor your flight, so the pickup is planned around when you actually land.`,
+    tellUs: [
+      "Pickup or drop-off address",
+      "Date and time",
+      "Terminal",
+      "Passengers and luggage",
+      "Flight number for airport pickups",
+    ],
+  },
+  {
+    id: "meet-and-greet",
+    title: "Meet and greet",
+    description: "Your driver waits for you in the arrivals hall, so there is no car park to find.",
+    body: "Your driver waits for you in the arrivals hall, so you do not have to find the car park on your own. We monitor your flight, so the driver is there for when you actually land, not the original schedule. Waiting time arrangements are confirmed when you book.",
+    tellUs: ["Flight number", "Terminal", "Passengers and luggage"],
+  },
+  {
+    id: "child-seats",
+    title: "Child seats",
+    description: "Ask when you book and tell us the ages of the children travelling.",
+    body: "Ask for child seats when you book and tell us the ages of the children travelling. The seats for your journey are confirmed when you book.",
+    tellUs: ["How many child seats you need", "The age of each child"],
+  },
+  {
+    id: "group-travel",
+    title: "Group travel",
+    description: "MPVs and minibuses for families and groups who want to travel together.",
+    body: `MPVs and minibuses for families and groups who want to travel together with their luggage. Our MPV is a ${mpv.example}, with room for up to ${mpv.passengers} passengers and ${mpv.bags} bags. Tell us the size of your group and your luggage, and we confirm the vehicle and the fare before you book.`,
+    tellUs: [
+      "Total number of passengers",
+      "Number and size of cases",
+      "Large items such as pushchairs or golf bags",
+    ],
+  },
+  {
+    id: "executive-corporate",
+    title: "Executive and corporate",
+    description: "Executive cars for business trips and corporate travel.",
+    body: `Executive cars for business trips and corporate travel. Our executive car is a ${executive.example}. As with every journey, the fare is fixed and confirmed before you book.`,
+    tellUs: [
+      "Pickup address and time",
+      "Flight number for airport pickups",
+      "The passenger's name if you are booking for someone else",
+    ],
   },
 ];
 
@@ -349,38 +390,76 @@ export const routes: readonly Route[] = [
   { slug: "bolton", area: "Bolton", approxTime: "35 to 55 min" },
 ];
 
-export const faqs: readonly Faq[] = [
+export const faqGroups: readonly FaqGroup[] = [
   {
-    question: "How do fixed fares work?",
-    answer:
-      "We confirm the full fare for your journey before you book, and that is the price you pay. It does not change because of traffic or a longer route on the day.",
+    title: "Fares and booking",
+    faqs: [
+      {
+        question: "How do fixed fares work?",
+        answer:
+          "We confirm the full fare for your journey before you book, and that is the price you pay. It does not change because of traffic or a longer route on the day.",
+      },
+      {
+        question: "How far in advance should I book?",
+        answer: `Bookings are made by WhatsApp or phone, and we need at least ${MIN_LEAD_TIME_HOURS} hours' notice. Booking earlier is always best, especially for early-morning flights and busy holiday periods.`,
+      },
+    ],
   },
   {
-    question: "How far in advance should I book?",
-    answer: `Bookings are made by WhatsApp or phone, and we need at least ${MIN_LEAD_TIME_HOURS} hours' notice. Booking earlier is always best, especially for early-morning flights and busy holiday periods.`,
+    title: "Pickups and flights",
+    faqs: [
+      {
+        question: "What happens if my flight is delayed?",
+        answer:
+          "We monitor your flight, so your pickup is planned around when you actually land rather than the original schedule. Waiting time arrangements are confirmed when you book.",
+      },
+      {
+        question: "Which terminal should I choose?",
+        answer: `Choose the terminal shown on your booking confirmation or boarding pass. ${airport.name} operates ${airport.terminals.join(" and ")}; Terminal 1 is closed.`,
+      },
+      {
+        question: "Can I request child seats?",
+        answer:
+          "Yes. Let us know when you book how many child seats you need and the ages of the children travelling.",
+      },
+    ],
   },
   {
-    question: "What happens if my flight is delayed?",
-    answer:
-      "We monitor your flight, so your pickup is planned around when you actually land rather than the original schedule. Waiting time arrangements are confirmed when you book.",
+    title: "Payment and changes",
+    faqs: [
+      {
+        question: "How do I pay?",
+        answer:
+          "You do not pay anything on this website. Payment is arranged when you book with us by WhatsApp or phone, and the payment terms are confirmed at that point.",
+      },
+      {
+        question: "How do I change or cancel a booking?",
+        answer:
+          "Message us on WhatsApp or call us as early as possible with your booking details. Change and cancellation terms are confirmed when you book.",
+      },
+    ],
   },
-  {
-    question: "Which terminal should I choose?",
-    answer: `Choose the terminal shown on your booking confirmation or boarding pass. ${airport.name} operates ${airport.terminals.join(" and ")}; Terminal 1 is closed.`,
-  },
-  {
-    question: "Can I request child seats?",
-    answer:
-      "Yes. Let us know when you book how many child seats you need and the ages of the children travelling.",
-  },
-  {
-    question: "How do I pay?",
-    answer:
-      "You do not pay anything on this website. Payment is arranged when you book with us by WhatsApp or phone, and the payment terms are confirmed at that point.",
-  },
-  {
-    question: "How do I change or cancel a booking?",
-    answer:
-      "Message us on WhatsApp or call us as early as possible with your booking details. Change and cancellation terms are confirmed when you book.",
-  },
+];
+
+export const faqs: readonly Faq[] = faqGroups.flatMap((group) => group.faqs);
+
+// The questions people ask most, shown on the home page.
+const homeFaqQuestions = new Set([
+  "How do fixed fares work?",
+  "What happens if my flight is delayed?",
+  "Which terminal should I choose?",
+  "How far in advance should I book?",
+  "How do I pay?",
+]);
+
+export const homeFaqs = faqs.filter(({ question }) => homeFaqQuestions.has(question));
+
+// What to include when messaging or calling, shown on the contact page.
+export const messageChecklist: readonly string[] = [
+  "Pickup or drop-off address",
+  "Date and time",
+  "Terminal",
+  "Passengers and luggage",
+  "Flight number for airport pickups",
+  "Child seats, if you need them",
 ];

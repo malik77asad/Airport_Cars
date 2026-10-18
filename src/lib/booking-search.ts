@@ -144,6 +144,20 @@ export function buildGeneralWhatsAppUrl(text = DEFAULT_WHATSAPP_MESSAGE) {
   return `https://wa.me/${siteConfig.contact.whatsapp}?text=${encodeURIComponent(text)}`;
 }
 
+/** A WhatsApp quote request for one vehicle type. */
+export function buildVehicleWhatsAppUrl(vehicle: string) {
+  return buildGeneralWhatsAppUrl(
+    `Hello ${siteConfig.name}, I am interested in the ${vehicle}. Please send me a fixed price quote.`,
+  );
+}
+
+/** A WhatsApp quote request that names the pickup area. */
+export function buildAreaWhatsAppUrl(area: string) {
+  return buildGeneralWhatsAppUrl(
+    `Hello ${siteConfig.name}, I would like a fixed price quote for a taxi between ${area} and ${siteConfig.airport.name}.`,
+  );
+}
+
 /**
  * A wa.me link with the validated journey written out as a quote request.
  * The details only ever travel inside this link; nothing is stored or sent elsewhere.

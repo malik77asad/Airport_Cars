@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent
 import { ChevronDown, MessageCircle, PlaneLanding, PlaneTakeoff } from "lucide-react";
 import * as z from "zod/mini";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button, ButtonArrow } from "@/components/ui/button";
+import { fieldClassName, Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { contactLinks, siteConfig } from "@/config/site";
 import {
@@ -46,10 +46,18 @@ function fieldOrder(direction: Direction): FieldName[] {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="text-sm font-medium text-destructive">
+    <p
+      id={id}
+      className="animate-in text-sm font-medium text-destructive duration-300 fade-in-0 motion-reduce:animate-none"
+    >
       {message}
     </p>
   );
+}
+
+/** Step number before a label. CSS counts in document order, so the direction flip renumbers. */
+function StepNumber() {
+  return <span aria-hidden className="step-number" />;
 }
 
 function NativeSelect({ className, ...props }: ComponentProps<"select">) {
@@ -57,14 +65,15 @@ function NativeSelect({ className, ...props }: ComponentProps<"select">) {
     <div className="relative">
       <select
         className={cn(
-          "h-11 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-input bg-card py-2 pr-10 pl-3.5 text-base transition-colors outline-none invalid:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm [&_option]:text-foreground",
+          fieldClassName,
+          "cursor-pointer appearance-none pr-10 invalid:text-muted-foreground [&_option]:text-foreground",
           className,
         )}
         {...props}
       />
       <ChevronDown
         aria-hidden
-        className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground"
       />
     </div>
   );
@@ -137,6 +146,7 @@ export function BookingCard() {
   const locationField = (
     <div key="location" className="grid gap-2">
       <Label htmlFor={fieldId("location")}>
+        <StepNumber />
         {toAirport ? "Pickup address or postcode" : "Drop-off address or postcode"}
       </Label>
       <Input
@@ -156,12 +166,13 @@ export function BookingCard() {
   );
 
   const airportField = (
-    <div key="airport" className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_10.5rem]">
+    <div key="airport" className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
       <div className="grid gap-2">
-        <p className="text-sm leading-none font-medium">
+        <p className="flex items-center gap-2 text-sm leading-none font-medium">
+          <StepNumber />
           {toAirport ? "Drop-off airport" : "Pickup airport"}
         </p>
-        <p className="flex min-h-11 items-center gap-2 rounded-md bg-muted px-3.5 text-sm font-medium">
+        <p className="flex min-h-12 items-center gap-2 rounded-md bg-muted px-4 font-medium">
           {toAirport ? (
             <PlaneTakeoff aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           ) : (
@@ -196,21 +207,25 @@ export function BookingCard() {
   );
 
   return (
-    <div className="rounded-lg border bg-card p-5 text-card-foreground sm:p-7">
-      <h2 className="text-xl font-bold sm:text-2xl">Get your fixed price</h2>
+    <div className="rounded-lg bg-card p-6 text-card-foreground shadow-[0_32px_64px_-24px_rgb(0_0_0/0.55)] sm:p-8">
+      <h2 className="font-heading type-h3">Get your fixed fare</h2>
 
-      <form noValidate onSubmit={handleSubmit} className="mt-5 grid gap-5">
-        <fieldset>
-          <legend className="sr-only">Journey direction</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1">
+      <form noValidate onSubmit={handleSubmit} className="mt-6 grid gap-6 [counter-reset:step]">
+        <fieldset className="grid gap-2">
+          <legend className="mb-2 flex items-center gap-2 text-sm leading-none font-medium">
+            <StepNumber />
+            Journey
+          </legend>
+          <div className="relative grid grid-cols-2 rounded-md bg-muted p-1">
+            <span
+              aria-hidden
+              data-from-airport={toAirport ? undefined : ""}
+              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-sm bg-card shadow-sm ring-1 ring-border transition-transform duration-500 ease-out-quart data-from-airport:translate-x-full motion-reduce:transition-none"
+            />
             {directionOptions.map(({ value, label, icon: Icon }) => (
               <label
                 key={value}
-                className={cn(
-                  "relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-sm px-2 text-sm font-semibold text-muted-foreground transition-colors select-none",
-                  "hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:ring-1 has-checked:ring-border",
-                  "has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                )}
+                className="relative flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-sm px-2 text-sm font-semibold text-foreground/75 transition-colors duration-300 select-none hover:text-foreground has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
               >
                 <input
                   type="radio"
@@ -229,9 +244,12 @@ export function BookingCard() {
 
         {toAirport ? [locationField, airportField] : [airportField, locationField]}
 
-        <div className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_10.5rem]">
+        <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
           <div className="grid gap-2">
-            <Label htmlFor={fieldId("dateTime")}>Pickup date &amp; time</Label>
+            <Label htmlFor={fieldId("dateTime")}>
+              <StepNumber />
+              Pickup date and time
+            </Label>
             <Input
               ref={dateTimeRef}
               id={fieldId("dateTime")}
@@ -246,7 +264,10 @@ export function BookingCard() {
             <FieldError id={errorId("dateTime")} message={errors.dateTime} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor={fieldId("passengers")}>Passengers</Label>
+            <Label htmlFor={fieldId("passengers")}>
+              <StepNumber />
+              Passengers
+            </Label>
             <NativeSelect
               ref={passengersRef}
               id={fieldId("passengers")}
@@ -266,23 +287,23 @@ export function BookingCard() {
           </div>
         </div>
 
-        <div className="grid gap-3">
+        <div className="grid gap-2 border-t pt-6">
           <Button type="submit" variant="accent" size="lg" className="w-full">
             <MessageCircle aria-hidden />
             Send on WhatsApp
+            <ButtonArrow />
           </Button>
-          <p className="text-center text-sm">
-            Prefer to talk?{" "}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
+            <p className="py-2 text-muted-foreground">
+              No payment now. We reply with your fixed fare.
+            </p>
             <a
               href={contactLinks.phone}
-              className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+              className="inline-flex min-h-12 items-center font-semibold whitespace-nowrap"
             >
-              Call {siteConfig.contact.phone.display}
+              <span className="link-underline">Or call {siteConfig.contact.phone.display}</span>
             </a>
-          </p>
-          <p className="text-center text-xs text-muted-foreground">
-            No payment now. We reply with your fixed fare.
-          </p>
+          </div>
         </div>
       </form>
     </div>

@@ -1,17 +1,17 @@
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { Logo } from "@/components/logo";
+import { NavLink } from "@/components/nav-link";
 import { areaPath, areas } from "@/config/content";
 import { contactLinks, siteConfig } from "@/config/site";
 import { buildGeneralWhatsAppUrl } from "@/lib/booking-search";
 
 const { contact } = siteConfig;
 const linkClass =
-  "inline-flex min-h-11 items-center gap-2.5 rounded-md text-white/75 transition-colors hover:text-white focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none";
+  "inline-flex min-h-12 items-center text-white/70 transition-colors duration-300 hover:text-white lg:min-h-10";
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
-  return <h2 className="font-sans text-sm font-semibold text-white">{children}</h2>;
+  return <h2 className="eyebrow text-white/70">{children}</h2>;
 }
 
 const legalLine = [
@@ -24,100 +24,98 @@ const legalLine = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-brand-navy text-white/75">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8 lg:py-16 xl:grid-cols-[1.4fr_1fr_1.4fr_1fr_0.8fr]">
-        <div className="grid content-start gap-4">
+    <footer className="bg-brand-navy-deep on-dark text-white/70">
+      <div className="container-page grid-page gap-y-16 py-24 lg:py-32">
+        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
           <Link
             href="/"
             aria-label={`${siteConfig.name} home`}
-            className="w-fit rounded-md focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none"
+            className="inline-flex h-12 items-center"
           >
-            <Logo variant="dark" className="text-2xl" />
+            <Logo className="text-2xl" />
           </Link>
-          <p className="max-w-xs text-sm">{siteConfig.tagline}</p>
+          <p className="mt-6 max-w-xs">Fixed-fare taxis to and from {siteConfig.airport.name}.</p>
         </div>
 
-        <nav aria-label="Footer" className="grid content-start gap-3">
-          <FooterHeading>Quick links</FooterHeading>
-          <ul>
+        <nav aria-label="Footer" className="col-span-6 sm:col-span-3 lg:col-span-2">
+          <FooterHeading>Explore</FooterHeading>
+          <ul className="mt-4">
             {siteConfig.nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className={linkClass}>
-                  {item.label}
+                <NavLink href={item.href} className={linkClass}>
+                  <span className="link-underline">{item.label}</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Areas we cover" className="col-span-6 sm:col-span-3 lg:col-span-2">
+          <FooterHeading>Areas we cover</FooterHeading>
+          <ul className="mt-4">
+            {areas.map((area) => (
+              <li key={area.slug}>
+                <Link href={areaPath(area.slug)} className={linkClass}>
+                  <span className="link-underline">{area.area}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        <div className="grid content-start gap-3">
+        <div className="col-span-12 lg:col-span-5">
           <FooterHeading>Contact</FooterHeading>
-          <ul>
-            <li>
-              <a href={contactLinks.phone} className={linkClass}>
-                <Phone aria-hidden className="size-4 shrink-0" />
-                {contact.phone.display}
-              </a>
-            </li>
+          <a
+            href={contactLinks.phone}
+            className="mt-6 inline-flex min-h-12 items-center font-heading type-h2 whitespace-nowrap text-white tabular-nums"
+          >
+            <span className="sr-only">Call </span>
+            <span className="link-underline">{contact.phone.display}</span>
+          </a>
+          <ul className="mt-6">
             <li>
               <a
                 href={buildGeneralWhatsAppUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={linkClass}
+                className="inline-flex min-h-12 items-center font-semibold text-white"
               >
-                <MessageCircle aria-hidden className="size-4 shrink-0" />
-                WhatsApp {contact.phone.display}
+                <span className="link-underline">Message us on WhatsApp</span>
               </a>
             </li>
             {contact.email && (
               <li>
                 <a href={contactLinks.email} className={linkClass}>
-                  <Mail aria-hidden className="size-4 shrink-0" />
-                  {contact.email}
+                  <span className="link-underline">{contact.email}</span>
                 </a>
               </li>
             )}
           </ul>
-          <p className="flex gap-2.5 text-sm">
-            <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span>Operating from {siteConfig.airport.name}</span>
+          <p className="mt-6">
+            Operating from {siteConfig.airport.name}.
+            <br />
+            Open 24 hours, every day.
           </p>
         </div>
-
-        <nav aria-label="Areas we cover" className="grid content-start gap-3">
-          <FooterHeading>Areas we cover</FooterHeading>
-          <ul>
-            {areas.map((area) => (
-              <li key={area.slug}>
-                <Link href={areaPath(area.slug)} className={linkClass}>
-                  {area.area}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Legal" className="grid content-start gap-3">
-          <FooterHeading>Legal</FooterHeading>
-          <ul>
-            {siteConfig.legalLinks.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={linkClass}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+        <div className="container-page flex flex-col gap-4 py-8 text-sm lg:flex-row lg:items-center lg:justify-between">
           <p>
-            &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+            &copy; {new Date().getFullYear()} {siteConfig.name}
+            {legalLine && ` · ${legalLine}`}
           </p>
-          {legalLine && <p>{legalLine}</p>}
+          <nav aria-label="Legal">
+            <ul className="flex gap-8">
+              {siteConfig.legalLinks.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={linkClass}>
+                    <span className="link-underline">{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </div>
     </footer>

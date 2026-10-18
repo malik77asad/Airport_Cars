@@ -64,6 +64,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  /*
+   * "motion/react" re-exports framer-motion through a namespace object, which stops webpack from
+   * tree-shaking it and ships every feature (about 26 kB gzipped extra). Pointing the import at
+   * the module it re-exports keeps the same API while only the features in use are bundled.
+   */
+  webpack(config: { resolve: { alias: Record<string, string> } }) {
+    config.resolve.alias["motion/react$"] = "framer-motion";
+    return config;
+  },
 };
 
 export default nextConfig;
