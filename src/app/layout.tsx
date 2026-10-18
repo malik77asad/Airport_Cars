@@ -1,5 +1,6 @@
+
 import type { Metadata, Viewport } from "next";
-import { Manrope, Sora } from "next/font/google";
+import { Manrope } from "next/font/google";
 
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
@@ -17,15 +18,10 @@ const manrope = Manrope({
   variable: "--font-manrope",
 });
 
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  display: "swap",
-  variable: "--font-sora",
-});
-
 const defaultTitle = `${siteConfig.name} | ${siteConfig.tagline}`;
-const sameAs = Object.values(siteConfig.social).filter((url): url is string => Boolean(url));
+const sameAs = Object.values(siteConfig.social).filter(
+  (url): url is string => Boolean(url)
+);
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
@@ -62,11 +58,22 @@ const taxiServiceJsonLd = toJsonLd({
   serviceType: "Airport taxi and transfers",
   areaServed: [
     { "@type": "Airport", name: siteConfig.airport.name },
-    ...areas.map((area) => ({ "@type": "Place", name: area.area })),
+    ...areas.map((area) => ({
+      "@type": "Place",
+      name: area.area,
+    })),
   ],
   hoursAvailable: {
     "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    dayOfWeek: [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday",
+    ],
     opens: "00:00",
     closes: "23:59",
   },
@@ -89,18 +96,26 @@ const taxiServiceJsonLd = toJsonLd({
   },
 });
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en-GB"
       data-scroll-behavior="smooth"
-      className={cn(manrope.variable, sora.variable)}
+      className={cn(manrope.variable)}
+      style={
+        { "--font-sora": "var(--font-manrope)" } as React.CSSProperties
+      }
     >
       <head>
         <noscript>
-          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+          <style>
+            {"[data-reveal]{opacity:1!important;transform:none!important}"}
+          </style>
         </noscript>
       </head>
+
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -108,10 +123,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: taxiServiceJsonLd }}
         />
+
         <MotionProvider>
           <SiteHeader />
           {children}
