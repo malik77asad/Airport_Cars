@@ -39,7 +39,7 @@ export default function AreasPage() {
                     href={buildGeneralWhatsAppUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center font-semibold text-foreground"
+                    className="inline-flex min-h-12 items-center font-semibold text-accent"
                   >
                     <span className="link-underline">Message us with your address.</span>
                   </a>

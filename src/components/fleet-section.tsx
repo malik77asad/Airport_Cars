@@ -1,13 +1,14 @@
 import Image from "next/image";
 
 import { ArrowLink } from "@/components/arrow-link";
+import { WhatsAppButton } from "@/components/cta-buttons";
 import { Reveal, RevealItem, RevealList } from "@/components/reveal";
 import { fleet } from "@/config/content";
 import { buildVehicleWhatsAppUrl } from "@/lib/booking-search";
 
 export function FleetSection() {
   return (
-    <section id="fleet" aria-labelledby="fleet-heading" className="bg-card section-y">
+    <section id="fleet" aria-labelledby="fleet-heading" className="on-light section-y">
       <div className="container-page">
         <Reveal className="grid-page gap-y-8 lg:items-end">
           <h2 id="fleet-heading" className="col-span-12 type-h2 lg:col-span-7">
@@ -44,7 +45,7 @@ export function FleetSection() {
                     style={{ objectPosition: vehicle.imagePosition }}
                   />
                 </div>
-                <h3 id={`fleet-${vehicle.slug}`} className="mt-6 font-heading type-h3 font-normal">
+                <h3 id={`fleet-${vehicle.slug}`} className="mt-6 font-heading type-h3">
                   {vehicle.name}
                 </h3>
                 <p className="mt-2 text-sm text-muted-foreground">{vehicle.example}</p>
@@ -60,10 +61,11 @@ export function FleetSection() {
                       <dd className="font-semibold tabular-nums">{vehicle.bags}</dd>
                     </div>
                   </dl>
-                  <ArrowLink href={buildVehicleWhatsAppUrl(vehicle.name)} external className="mt-2">
-                    Ask about this vehicle
-                    <span className="sr-only">: {vehicle.name}, on WhatsApp</span>
-                  </ArrowLink>
+                  <WhatsAppButton
+                    href={buildVehicleWhatsAppUrl(vehicle.name)}
+                    purpose={`to ask about the ${vehicle.name}`}
+                    className="mt-4"
+                  />
                 </div>
               </article>
             </RevealItem>

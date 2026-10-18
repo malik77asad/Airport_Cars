@@ -42,7 +42,7 @@ export function ServicesSection() {
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div>
-                <h3 className="font-heading type-h3 font-normal">{title}</h3>
+                <h3 className="font-heading type-h3">{title}</h3>
                 <p className="mt-2 text-muted-foreground">{description}</p>
               </div>
             </RevealItem>

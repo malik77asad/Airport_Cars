@@ -15,12 +15,13 @@ export const siteConfig = {
   description: `Taxis to and from ${airport.name}, ${airport.terminals.join(" and ")}. Your fare is fixed and confirmed before you book, and we run 24 hours a day.`,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
   locale: "en_GB",
-  themeColor: "#0B1220",
+  themeColor: "#07090D",
 
   airport,
 
   // The main pages, in navigation order. The sitemap lists them too.
   nav: [
+    { label: "Home", href: "/" },
     { label: "Fleet", href: "/fleet" },
     { label: "Services", href: "/services" },
     { label: "Areas", href: "/areas" },

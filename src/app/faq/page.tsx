@@ -54,7 +54,10 @@ export default function FaqPage() {
           </div>
         </div>
 
-        <FinalCta />
+        <FinalCta
+          title="Still have a question?"
+          lead="Call or message us. We answer day and night, and we confirm your fixed fare before you book."
+        />
       </main>
       <MobileCtaBar />
     </>

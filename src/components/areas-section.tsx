@@ -22,7 +22,7 @@ function AreaMarquee() {
       {routes.map(({ slug, area }) => (
         <li key={slug} className="flex items-center gap-12 whitespace-nowrap">
           {area}
-          <span className="size-2 rounded-full bg-brand-amber" />
+          <span className="size-2 rounded-full bg-accent" />
         </li>
       ))}
     </ul>
@@ -132,7 +132,7 @@ export function AreasSection() {
               Not listed?{" "}
               <Link
                 href="/#booking"
-                className="inline-flex min-h-12 items-center font-semibold text-foreground"
+                className="inline-flex min-h-12 items-center font-semibold text-accent"
               >
                 <span className="link-underline">Put your address in the booking form.</span>
               </Link>

@@ -12,40 +12,50 @@
 @custom-variant can-hover (@media (hover: hover) and (pointer: fine));
 
 /*
- * Brand palette: the single place to edit for a rebrand.
- * Semantic tokens below (primary, accent, ...) are derived from these.
+ * Brand palette: the single place to edit for a rebrand. The site is dark-first; semantic tokens
+ * below (background, primary, accent, ...) are derived from these and mapped to Tailwind.
  */
 :root {
-  --brand-navy: #0b1220;
-  --brand-navy-deep: #0f1a2e;
-  --brand-amber: #f5b301;
-  --brand-orange: #f97316; /* logo mark only */
-  --brand-sky: #38bdf8; /* logo mark only */
-  --brand-surface: #f8fafc;
-  --brand-card: #ffffff;
-  --brand-border: #e2e8f0;
-  --brand-text: #0f172a;
-  --brand-text-muted: #64748b;
-  --brand-danger: #dc2626;
+  color-scheme: dark;
 
-  --background: var(--brand-surface);
+  --brand-ink: #07090d;
+  --brand-graphite: #0e131b;
+  --brand-surface: #151b26;
+  --brand-line: #243044;
+  --brand-text: #f4f7fb;
+  --brand-muted: #9aa7ba;
+  --brand-blue: #2563eb;
+  --brand-blue-hover: #1d4ed8;
+  --brand-accent: #60a5fa;
+  --brand-whatsapp: #25d366;
+  --brand-whatsapp-ink: #06210f;
+  --brand-danger: #f87171;
+  /* The one light band (the home fleet section) and the colours that stay AA on it. */
+  --brand-ice: #f2f6fc;
+  --brand-ice-muted: #475569;
+  --brand-ice-line: #d5deea;
+  --brand-ice-raised: #e3eaf4;
+
+  --background: var(--brand-ink);
   --foreground: var(--brand-text);
-  --card: var(--brand-card);
+  --card: var(--brand-surface);
   --card-foreground: var(--brand-text);
-  --popover: var(--brand-card);
+  --popover: var(--brand-surface);
   --popover-foreground: var(--brand-text);
-  --primary: var(--brand-navy);
+  --primary: var(--brand-blue);
+  --primary-hover: var(--brand-blue-hover);
   --primary-foreground: #ffffff;
-  --accent: var(--brand-amber);
-  --accent-foreground: var(--brand-navy);
-  --muted: #f1f5f9;
-  --muted-foreground: var(--brand-text-muted);
+  --accent: var(--brand-accent);
+  --accent-foreground: var(--brand-ink);
+  --muted: var(--brand-graphite);
+  --muted-foreground: var(--brand-muted);
   --destructive: var(--brand-danger);
-  --destructive-foreground: #ffffff;
-  --border: var(--brand-border);
-  --input: #cbd5e1;
-  --ring: var(--brand-navy);
-  --radius: 0.5rem;
+  --whatsapp: var(--brand-whatsapp);
+  --whatsapp-foreground: var(--brand-whatsapp-ink);
+  --border: var(--brand-line);
+  --input: var(--brand-line);
+  --ring: var(--brand-accent);
+  --radius: 1rem;
 
   --header-height: 4.5rem;
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -59,32 +69,28 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-graphite: var(--brand-graphite);
 
-  --color-brand-navy: var(--brand-navy);
-  --color-brand-navy-deep: var(--brand-navy-deep);
-  --color-brand-amber: var(--brand-amber);
-  --color-brand-orange: var(--brand-orange);
-  --color-brand-sky: var(--brand-sky);
-
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-fraunces);
+  --font-sans: var(--font-manrope);
+  --font-heading: var(--font-sora);
 
   --ease-out-quart: var(--ease-out-quart);
 
-  /* Radii: 4px buttons, 6px inputs, 8px cards. */
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
+  /* Radii: buttons are pills (rounded-full), inputs 12px, cards 16px. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
   --radius-lg: var(--radius);
 }
 
@@ -94,10 +100,10 @@
  * text-*, so cn() never mistakes them for text colours and drops them.
  */
 :root {
-  --type-display: clamp(2.5rem, 1rem + 4.2vw, 6rem);
-  --type-h2: clamp(2.25rem, 1.4rem + 2.6vw, 3.75rem);
-  --type-h3: clamp(1.375rem, 1.2rem + 0.5vw, 1.75rem);
-  --type-numeral: clamp(5rem, 3.5rem + 6vw, 10rem);
+  --type-display: clamp(2.5rem, 1rem + 3.6vw, 5rem);
+  --type-h2: clamp(2rem, 1.3rem + 2.2vw, 3.25rem);
+  --type-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --type-numeral: clamp(4.5rem, 3rem + 5vw, 8rem);
   --type-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
   --type-body: 1.0625rem;
   --type-eyebrow: 0.75rem;
@@ -158,43 +164,53 @@
   }
 }
 
-/* Dark surfaces: white text, and focus rings switch to amber so they stay visible. */
-@utility on-dark {
-  --ring: var(--brand-amber);
-  color: #ffffff;
+/*
+ * The single light band. Re-points the semantic tokens inside it, so text, muted text,
+ * hairlines, links and focus rings all stay AA on the ice background.
+ */
+@utility on-light {
+  color-scheme: light;
+  --foreground: var(--brand-ink);
+  --muted: var(--brand-ice-raised);
+  --muted-foreground: var(--brand-ice-muted);
+  --border: var(--brand-ice-line);
+  --accent: var(--brand-blue);
+  --ring: var(--brand-blue);
+  background-color: var(--brand-ice);
+  color: var(--brand-ink);
 }
 
 @utility type-display {
   font-size: var(--type-display);
-  line-height: 1.02;
+  line-height: 1.05;
   letter-spacing: -0.02em;
 }
 
 /*
  * The home hero headline. Below lg it scales with the screen so its longest line,
- * "Manchester Airport," (about 8.9em wide), always fits with a little room to spare, keeping
- * the headline to three lines on phones. From lg it shares a row with the booking card and
- * tops out at 4.25rem.
+ * "Manchester Airport," (about 9.9em wide in Sora), always fits with a little room to spare,
+ * keeping the headline to three lines on phones. From lg it shares a row with the booking card
+ * and tops out at 4rem.
  */
 @utility type-hero {
-  font-size: min(calc((100vw - 2 * var(--spacing-gutter)) / 9.5), 4.5rem);
-  line-height: 1.04;
+  font-size: min(calc((100vw - 2 * var(--spacing-gutter)) / 10.5), 4.25rem);
+  line-height: 1.08;
   letter-spacing: -0.02em;
 
   @media (width >= 64rem) {
-    font-size: clamp(3rem, 0.5rem + 4.1vw, 4.25rem);
+    font-size: clamp(2.75rem, 0.25rem + 4.1vw, 4rem);
   }
 }
 
 @utility type-h2 {
   font-size: var(--type-h2);
-  line-height: 1.06;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
 @utility type-h3 {
   font-size: var(--type-h3);
-  line-height: 1.2;
+  line-height: 1.25;
   letter-spacing: -0.01em;
 }
 
@@ -274,7 +290,7 @@
 
   h1,
   h2 {
-    @apply font-heading font-normal text-balance;
+    @apply font-heading font-semibold text-balance;
   }
 
   h3,

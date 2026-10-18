@@ -73,13 +73,13 @@ export default async function AreaPage({ params }: AreaPageProps) {
           title={`Taxi from ${area.area} to ${airport.name}`}
           lead={area.intro}
         >
-          <dl className="mt-16 grid border-t border-white/15 sm:auto-cols-fr sm:grid-flow-col lg:mt-24">
+          <dl className="mt-16 grid border-t border-border sm:auto-cols-fr sm:grid-flow-col lg:mt-24">
             {facts.map(({ label, value }) => (
               <div
                 key={label}
-                className="border-b border-white/15 py-6 sm:border-b-0 sm:px-8 sm:not-last:border-r sm:first:pl-0"
+                className="border-b border-border py-6 sm:border-b-0 sm:px-8 sm:not-last:border-r sm:first:pl-0"
               >
-                <dt className="eyebrow text-white/70">{label}</dt>
+                <dt className="eyebrow text-muted-foreground">{label}</dt>
                 <dd className="mt-2 font-heading type-h3">{value}</dd>
               </div>
             ))}
@@ -116,7 +116,7 @@ export default async function AreaPage({ params }: AreaPageProps) {
           id="area-faq"
           title={`Questions about travelling from ${area.area}`}
           faqs={area.faq}
-          className="border-t bg-card"
+          className="bg-graphite"
         />
 
         <section aria-labelledby="nearby-heading" className="border-t py-16 lg:py-24">
@@ -152,7 +152,7 @@ export default async function AreaPage({ params }: AreaPageProps) {
               confirm the details with you before you book. You can also use the{" "}
               <Link
                 href="/#booking"
-                className="font-semibold text-white underline underline-offset-4"
+                className="font-semibold text-accent underline underline-offset-4"
               >
                 quote form on our home page
               </Link>

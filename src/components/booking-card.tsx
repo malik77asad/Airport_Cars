@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
-import { ChevronDown, MessageCircle, PlaneLanding, PlaneTakeoff } from "lucide-react";
+import { ChevronDown, PlaneLanding, PlaneTakeoff } from "lucide-react";
 import * as z from "zod/mini";
 
-import { Button, ButtonArrow } from "@/components/ui/button";
+import { ctaClassName, CtaChip, WhatsAppIcon } from "@/components/cta-buttons";
+import { ButtonArrow } from "@/components/ui/button";
 import { fieldClassName, Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { contactLinks, siteConfig } from "@/config/site";
@@ -154,7 +155,7 @@ export function BookingCard() {
         id={fieldId("location")}
         name="location"
         autoComplete="street-address"
-        placeholder="House number, street or postcode"
+        placeholder="Street or postcode"
         maxLength={200}
         required
         value={values.location}
@@ -207,7 +208,7 @@ export function BookingCard() {
   );
 
   return (
-    <div className="rounded-lg bg-card p-6 text-card-foreground shadow-[0_32px_64px_-24px_rgb(0_0_0/0.55)] sm:p-8">
+    <div className="rounded-lg border bg-card p-6 text-card-foreground sm:p-8">
       <h2 className="font-heading type-h3">Get your fixed fare</h2>
 
       <form noValidate onSubmit={handleSubmit} className="mt-6 grid gap-6 [counter-reset:step]">
@@ -216,16 +217,16 @@ export function BookingCard() {
             <StepNumber />
             Journey
           </legend>
-          <div className="relative grid grid-cols-2 rounded-md bg-muted p-1">
+          <div className="relative grid grid-cols-2 rounded-full border bg-background p-1">
             <span
               aria-hidden
               data-from-airport={toAirport ? undefined : ""}
-              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-sm bg-card shadow-sm ring-1 ring-border transition-transform duration-500 ease-out-quart data-from-airport:translate-x-full motion-reduce:transition-none"
+              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-primary transition-transform duration-500 ease-out-quart data-from-airport:translate-x-full motion-reduce:transition-none"
             />
             {directionOptions.map(({ value, label, icon: Icon }) => (
               <label
                 key={value}
-                className="relative flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-sm px-2 text-sm font-semibold text-foreground/75 transition-colors duration-300 select-none hover:text-foreground has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+                className="relative flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold text-muted-foreground transition-colors duration-300 select-none hover:text-foreground has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
               >
                 <input
                   type="radio"
@@ -288,11 +289,13 @@ export function BookingCard() {
         </div>
 
         <div className="grid gap-2 border-t pt-6">
-          <Button type="submit" variant="accent" size="lg" className="w-full">
-            <MessageCircle aria-hidden />
-            Send on WhatsApp
+          <button type="submit" className={cn(ctaClassName("whatsapp", "lg"), "w-full")}>
+            <CtaChip tone="whatsapp" size="lg">
+              <WhatsAppIcon />
+            </CtaChip>
+            <span className="flex-1 text-left">Send on WhatsApp</span>
             <ButtonArrow />
-          </Button>
+          </button>
           <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
             <p className="py-2 text-muted-foreground">
               No payment now. We reply with your fixed fare.

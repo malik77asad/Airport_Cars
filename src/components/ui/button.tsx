@@ -6,20 +6,17 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-xs border border-transparent font-semibold whitespace-nowrap transition-[background-color,border-color,color,translate] duration-200 ease-out-quart select-none active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:translate-y-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent font-semibold whitespace-nowrap transition-[background-color,border-color,color,translate] duration-200 ease-out-quart select-none active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:translate-y-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-brand-navy-deep",
-        accent:
-          "bg-accent text-accent-foreground hover:bg-[color-mix(in_oklab,var(--accent),white_18%)]",
-        outline: "border-foreground/25 text-foreground hover:border-foreground",
-        "outline-light": "border-white/35 text-white hover:border-white hover:bg-white/5",
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        outline: "border-border text-foreground hover:border-foreground/40 hover:bg-card",
         ghost: "text-current hover:bg-current/10",
       },
       size: {
         default: "h-12 px-6 text-base",
-        sm: "h-10 px-4 text-sm",
+        sm: "h-11 px-5 text-sm",
         lg: "h-14 px-8 text-base",
         icon: "size-12",
       },
@@ -54,12 +51,12 @@ function Button({
   );
 }
 
-/** Trailing arrow that slides a few pixels right while its button is hovered. */
+/** Trailing arrow that slides a few pixels right while its button (or call-to-action) is hovered. */
 function ButtonArrow() {
   return (
     <ArrowRight
       aria-hidden
-      className="transition-transform duration-300 ease-out-quart group-hover/button:translate-x-1 motion-reduce:transition-none"
+      className="transition-transform duration-300 ease-out-quart group-hover/button:translate-x-1 group-hover/cta:translate-x-1 motion-reduce:transition-none"
     />
   );
 }

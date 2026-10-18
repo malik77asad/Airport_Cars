@@ -21,7 +21,7 @@ type PageHeroProps = {
 /** The compact dark hero that opens every inner page, with its breadcrumb trail and JSON-LD. */
 export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) {
   return (
-    <section aria-labelledby="page-heading" className="bg-brand-navy on-dark">
+    <section aria-labelledby="page-heading" className="bg-graphite">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -40,20 +40,20 @@ export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) 
       <div className="container-page pt-16 pb-16 lg:pt-24 lg:pb-24">
         <Reveal onLoad>
           <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-x-2 eyebrow text-white/70">
+            <ol className="flex flex-wrap items-center gap-x-2 eyebrow text-muted-foreground">
               {breadcrumbs.map((crumb, index) => {
                 const current = index === breadcrumbs.length - 1;
                 return (
                   <li key={crumb.path} className="flex items-center gap-2">
                     {current ? (
-                      <span aria-current="page" className="text-white">
+                      <span aria-current="page" className="text-foreground">
                         {crumb.name}
                       </span>
                     ) : (
                       <>
                         <Link
                           href={crumb.path}
-                          className="inline-flex min-h-12 items-center transition-colors duration-300 hover:text-white"
+                          className="inline-flex min-h-12 items-center transition-colors duration-300 hover:text-foreground"
                         >
                           <span className="link-underline">{crumb.name}</span>
                         </Link>
@@ -69,7 +69,7 @@ export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) 
         <h1 id="page-heading" className="mt-6 max-w-4xl type-display">
           {title}
         </h1>
-        <p className="mt-8 max-w-2xl type-lead text-white/80">{lead}</p>
+        <p className="mt-8 max-w-2xl type-lead text-foreground/85">{lead}</p>
         {children}
       </div>
     </section>

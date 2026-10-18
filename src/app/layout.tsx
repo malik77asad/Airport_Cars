@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Manrope, Sora } from "next/font/google";
 
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
@@ -10,17 +10,18 @@ import { cn, toJsonLd } from "@/lib/utils";
 
 import "./globals.css";
 
-const inter = Inter({
+const manrope = Manrope({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-manrope",
 });
 
-const fraunces = Fraunces({
+const sora = Sora({
   subsets: ["latin"],
-  weight: ["400", "600"],
+  weight: ["600", "700"],
   display: "swap",
-  variable: "--font-fraunces",
+  variable: "--font-sora",
 });
 
 const defaultTitle = `${siteConfig.name} | ${siteConfig.tagline}`;
@@ -93,7 +94,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en-GB"
       data-scroll-behavior="smooth"
-      className={cn(inter.variable, fraunces.variable)}
+      className={cn(manrope.variable, sora.variable)}
     >
       <head>
         <noscript>
@@ -103,7 +104,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="sr-only z-50 rounded-xs bg-accent px-4 py-4 font-semibold text-accent-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+          className="sr-only z-50 rounded-full bg-primary px-6 py-4 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
         >
           Skip to content
         </a>

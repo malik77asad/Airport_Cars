@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { MessageCircle } from "lucide-react";
 
+import { WhatsAppButton } from "@/components/cta-buttons";
 import { FinalCta } from "@/components/final-cta";
 import { MobileCtaBar } from "@/components/mobile-cta-bar";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
-import { Button } from "@/components/ui/button";
 import { fleet } from "@/config/content";
 import { buildVehicleWhatsAppUrl } from "@/lib/booking-search";
 import { cn, pageMetadata } from "@/lib/utils";
@@ -86,17 +85,11 @@ export default function FleetPage() {
                         <dd className="mt-1 font-heading type-h3 tabular-nums">{vehicle.bags}</dd>
                       </div>
                     </dl>
-                    <Button asChild variant="accent" size="lg" className="mt-8">
-                      <a
-                        href={buildVehicleWhatsAppUrl(vehicle.name)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <MessageCircle aria-hidden />
-                        Ask about this vehicle
-                        <span className="sr-only">: {vehicle.name}, on WhatsApp</span>
-                      </a>
-                    </Button>
+                    <WhatsAppButton
+                      href={buildVehicleWhatsAppUrl(vehicle.name)}
+                      purpose={`to ask about the ${vehicle.name}`}
+                      className="mt-8"
+                    />
                   </Reveal>
                 </article>
               );
@@ -104,7 +97,7 @@ export default function FleetPage() {
           </div>
         </section>
 
-        <section aria-labelledby="choosing-heading" className="border-t bg-card section-y">
+        <section aria-labelledby="choosing-heading" className="border-t bg-graphite section-y">
           <Reveal className="container-page grid-page gap-y-8">
             <h2 id="choosing-heading" className="col-span-12 type-h2 lg:col-span-5">
               How we choose the vehicle.

@@ -5,7 +5,7 @@ import { noBreak } from "@/lib/utils";
 
 export function PhotoBand() {
   return (
-    <div className="relative isolate aspect-[4/5] overflow-hidden bg-brand-navy on-dark defer-render sm:aspect-[16/9] lg:aspect-[21/9]">
+    <div className="relative isolate aspect-[4/5] overflow-hidden bg-background defer-render sm:aspect-[16/9] lg:aspect-[21/9]">
       <ParallaxImage
         mode="band"
         src="/vehicles/executive.jpg"
@@ -15,7 +15,7 @@ export function PhotoBand() {
       />
       <div
         aria-hidden
-        className="absolute inset-0 bg-linear-to-t from-brand-navy/95 via-brand-navy/55 to-brand-navy/10"
+        className="absolute inset-0 bg-linear-to-t from-background/95 via-background/55 to-background/10"
       />
       <div className="absolute inset-x-0 bottom-0 pb-12 lg:pb-20">
         <Reveal className="container-page">

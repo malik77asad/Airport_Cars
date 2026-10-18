@@ -16,11 +16,11 @@ export function DrawLine({ axis, className }: DrawLineProps) {
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start 85%", "end 55%"] });
 
   return (
-    <span ref={trackRef} aria-hidden className={cn("block bg-white/15", className)}>
+    <span ref={trackRef} aria-hidden className={cn("block bg-border", className)}>
       <m.span
         data-reveal
         style={axis === "x" ? { scaleX: scrollYProgress } : { scaleY: scrollYProgress }}
-        className={cn("block size-full bg-white/70", axis === "x" ? "origin-left" : "origin-top")}
+        className={cn("block size-full bg-accent", axis === "x" ? "origin-left" : "origin-top")}
       />
     </span>
   );

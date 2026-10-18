@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Check, MessageCircle, Phone } from "lucide-react";
+import { Check } from "lucide-react";
 
+import { CallButton, WhatsAppButton } from "@/components/cta-buttons";
 import { MobileCtaBar } from "@/components/mobile-cta-bar";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
-import { Button } from "@/components/ui/button";
 import { messageChecklist } from "@/config/content";
 import { contactLinks, siteConfig } from "@/config/site";
 import { buildGeneralWhatsAppUrl } from "@/lib/booking-search";
@@ -42,8 +42,8 @@ export default function ContactPage() {
             Ways to reach us
           </h2>
           <div className="container-page grid gap-y-16">
-            <Reveal className="grid border-y md:grid-cols-2">
-              <div className="py-12 md:pr-12">
+            <Reveal className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-lg border bg-card p-8 lg:p-12">
                 <p className="eyebrow text-muted-foreground">Phone</p>
                 <a
                   href={contactLinks.phone}
@@ -55,14 +55,9 @@ export default function ContactPage() {
                 <p className="mt-4 text-muted-foreground">
                   Call to book a journey or change one you have.
                 </p>
-                <Button asChild size="lg" className="mt-8">
-                  <a href={contactLinks.phone}>
-                    <Phone aria-hidden />
-                    Call now
-                  </a>
-                </Button>
+                <CallButton size="lg" className="mt-8" />
               </div>
-              <div className="border-t py-12 md:border-t-0 md:border-l md:pl-12">
+              <div className="rounded-lg border bg-card p-8 lg:p-12">
                 <p className="eyebrow text-muted-foreground">WhatsApp</p>
                 <a
                   href={buildGeneralWhatsAppUrl()}
@@ -76,12 +71,7 @@ export default function ContactPage() {
                 <p className="mt-4 text-muted-foreground">
                   Send your journey in writing and we reply with your fare.
                 </p>
-                <Button asChild variant="accent" size="lg" className="mt-8">
-                  <a href={buildGeneralWhatsAppUrl()} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle aria-hidden />
-                    Message us on WhatsApp
-                  </a>
-                </Button>
+                <WhatsAppButton size="lg" className="mt-8" />
               </div>
             </Reveal>
 
@@ -108,7 +98,7 @@ export default function ContactPage() {
           </div>
         </section>
 
-        <section aria-labelledby="checklist-heading" className="border-t bg-card section-y">
+        <section aria-labelledby="checklist-heading" className="border-t bg-graphite section-y">
           <div className="container-page grid-page gap-y-12">
             <Reveal className="col-span-12 lg:col-span-5">
               <h2 id="checklist-heading" className="type-h2">

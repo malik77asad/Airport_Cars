@@ -1,17 +1,15 @@
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
 
+import { CallButton, WhatsAppButton } from "@/components/cta-buttons";
 import { Logo } from "@/components/logo";
 import { NavLink } from "@/components/nav-link";
 import { HeaderShell, MobileMenu } from "@/components/site-header-client";
-import { Button } from "@/components/ui/button";
-import { contactLinks, siteConfig } from "@/config/site";
-import { buildGeneralWhatsAppUrl } from "@/lib/booking-search";
+import { siteConfig } from "@/config/site";
 
 export function SiteHeader() {
   return (
     <HeaderShell>
-      <div className="container-page flex h-full items-center justify-between gap-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+      <div className="container-page flex h-full items-center justify-between gap-6 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-8">
         <Link
           href="/"
           aria-label={`${siteConfig.name} home`}
@@ -21,12 +19,12 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
+          <ul className="flex items-center gap-6 xl:gap-8">
             {siteConfig.nav.map((item) => (
               <li key={item.href}>
                 <NavLink
                   href={item.href}
-                  className="inline-flex h-12 items-center text-sm font-medium text-white/80 transition-colors duration-300 hover:text-white aria-[current=page]:text-white"
+                  className="inline-flex h-12 items-center text-sm font-semibold text-foreground/75 transition-colors duration-300 hover:text-foreground aria-[current=page]:text-foreground"
                 >
                   <span className="link-underline">{item.label}</span>
                 </NavLink>
@@ -35,23 +33,18 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden items-center justify-end gap-6 lg:flex">
-          <a
-            href={contactLinks.phone}
-            className="inline-flex h-12 items-center text-sm font-semibold tabular-nums"
-          >
-            <span className="sr-only">Call </span>
-            <span className="link-underline">{siteConfig.contact.phone.display}</span>
-          </a>
-          <Button asChild variant="accent" size="sm">
-            <a href={buildGeneralWhatsAppUrl()} target="_blank" rel="noopener noreferrer">
-              <MessageCircle aria-hidden className="size-4" />
-              WhatsApp us
-            </a>
-          </Button>
+        <div className="flex items-center justify-end gap-2 lg:gap-3">
+          <div className="hidden items-center gap-3 lg:flex">
+            <CallButton size="sm" />
+            <WhatsAppButton size="sm" />
+          </div>
+          {/* Small screens: icon buttons from 400px; narrower phones rely on the bottom bar. */}
+          <div className="hidden items-center gap-2 min-[400px]:flex lg:hidden">
+            <CallButton size="icon" />
+            <WhatsAppButton size="icon" />
+          </div>
+          <MobileMenu />
         </div>
-
-        <MobileMenu />
       </div>
     </HeaderShell>
   );

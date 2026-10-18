@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CtaPair } from "@/components/cta-buttons";
 import { Reveal } from "@/components/reveal";
 import {
   Accordion,
@@ -53,10 +54,20 @@ type FaqSectionProps = {
   description?: string;
   faqs: readonly Faq[];
   moreHref?: string;
+  /** Adds a "Still have a question?" block with the call and WhatsApp buttons. */
+  withCta?: boolean;
   className?: string;
 };
 
-export function FaqSection({ id, title, description, faqs, moreHref, className }: FaqSectionProps) {
+export function FaqSection({
+  id,
+  title,
+  description,
+  faqs,
+  moreHref,
+  withCta = false,
+  className,
+}: FaqSectionProps) {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={cn("section-y", className)}>
       <div className="container-page grid-page gap-y-12">
@@ -66,9 +77,21 @@ export function FaqSection({ id, title, description, faqs, moreHref, className }
           </h2>
           {description && <p className="mt-6 max-w-sm text-muted-foreground">{description}</p>}
           {moreHref && (
-            <Link href={moreHref} className="mt-6 inline-flex min-h-12 items-center font-semibold">
+            <Link
+              href={moreHref}
+              className="mt-6 inline-flex min-h-12 items-center font-semibold text-accent"
+            >
               <span className="link-underline">More questions</span>
             </Link>
+          )}
+          {withCta && (
+            <div className="mt-12 border-t pt-8">
+              <h3 className="font-heading type-h3">Still have a question?</h3>
+              <p className="mt-2 text-muted-foreground">
+                Call or message us. We answer day and night.
+              </p>
+              <CtaPair className="mt-6" />
+            </div>
           )}
         </Reveal>
 

@@ -38,10 +38,11 @@ export default function HomePage() {
         <FaqSection
           id="faq"
           title="Before you book."
-          description="If your question is not here, call or message us. We answer day and night."
+          description="The questions we hear most, answered in a line or two."
           faqs={homeFaqs}
           moreHref="/faq"
-          className="border-t bg-card"
+          withCta
+          className="bg-graphite"
         />
         <FinalCta />
       </main>
