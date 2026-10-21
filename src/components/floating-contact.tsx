@@ -1,6 +1,7 @@
 import { Phone } from "lucide-react";
 
 import { WhatsAppIcon } from "@/components/cta-buttons";
+import { FloatingContactShell } from "@/components/floating-contact-shell";
 import { contactLinks, siteConfig } from "@/config/site";
 import { buildGeneralWhatsAppUrl } from "@/lib/booking-search";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,8 @@ import { cn } from "@/lib/utils";
 /*
  * Two round contact buttons stacked on the right edge of every page below lg: WhatsApp at the
  * bottom, closest to the thumb, and Call just above it. From lg the sticky header carries Call Now
- * and WhatsApp, so these are hidden there. Pure CSS: they scale in shortly after load, a
+ * and WhatsApp, so these are hidden there. FloatingContactShell moves them aside while the booking
+ * card or the mobile menu is on screen. Pure CSS: they scale in shortly after load, a
  * ripple pulses out three times, and on pointer devices each one widens to the left into a pill
  * that shows its label on hover or keyboard focus. Reduced motion shows them at rest straight
  * away (see globals.css). The WhatsApp label is dark ink, since white text on WhatsApp green is
@@ -29,7 +31,7 @@ export function FloatingContact() {
   const { phone } = siteConfig.contact;
 
   return (
-    <div className="pointer-events-none fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-3 lg:hidden">
+    <FloatingContactShell className="pointer-events-none fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-3 lg:hidden">
       <a
         href={contactLinks.phone}
         className={cn(
@@ -64,6 +66,6 @@ export function FloatingContact() {
           WhatsApp
         </span>
       </a>
-    </div>
+    </FloatingContactShell>
   );
 }
