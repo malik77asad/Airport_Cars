@@ -1,4 +1,3 @@
-import Image from "next/image";
 import {
   ArrowDown,
   MapPin,
@@ -10,10 +9,10 @@ import {
 } from "lucide-react";
 
 import { BookingCard } from "@/components/booking-card";
+import { HeroRouteVisual } from "@/components/hero-route-visual";
 import { ParallaxImage } from "@/components/parallax-image";
 import { MaskLine, Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
-import { fleet } from "@/config/content";
 import { siteConfig } from "@/config/site";
 import { noBreak } from "@/lib/utils";
 
@@ -23,10 +22,7 @@ const headline = ["Relax, your ride to", airport.name, "is sorted."];
 const LINE_STAGGER = 0.06;
 const afterHeadline = headline.length * LINE_STAGGER;
 
-// The vehicle shown in the phone hero: the MPV, the most striking photo of the fleet.
-const heroVehicle = fleet.find((vehicle) => vehicle.slug === "mpv") ?? fleet[0];
-
-// Approved claims, shown as chips on the phone hero's photo.
+// Approved claims, shown as chips on the phone hero's illustration.
 const heroChips = [
   ...(siteConfig.licensed ? [{ icon: ShieldCheck, label: "Licensed operator" }] : []),
   { icon: PlaneLanding, label: "Flight monitoring" },
@@ -45,11 +41,10 @@ export function Hero() {
     <section aria-labelledby="hero-heading" className="relative isolate -mt-(--header-height)">
       <div className="relative isolate overflow-hidden on-dark">
         {/*
-         * Large screens: the aerial photo fills the band behind the text. Each hero photo is marked
-         * priority, and each one's sizes asks for a tiny file on the screens that do not show it,
-         * so a phone never downloads the aerial and a desktop never downloads the MPV photo. (The
-         * aerial's full width is written as calc(100vw): a bare 100vw makes Next.js leave the small
-         * widths out of the file list, and phones would then fetch a 640px aerial.)
+         * Large screens: the aerial photo fills the band behind the text. Its sizes asks for a tiny
+         * file below lg, where it is not shown, so phones never download it. (The full width is
+         * written as calc(100vw): a bare 100vw makes Next.js leave the small widths out of the file
+         * list, and phones would then fetch a 640px aerial.)
          */}
         <div className="absolute inset-0 -z-10 hidden bg-night lg:block">
           <ParallaxImage
@@ -75,7 +70,7 @@ export function Hero() {
 
         {/*
          * Phones and tablets: crisp type on solid night with blue glows. The night ends part-way down
-         * the vehicle photo, so the photo bridges the dark hero and the white page below it.
+         * the route illustration, so it bridges the dark hero and the white page below it.
          */}
         <div aria-hidden className="absolute inset-x-0 top-0 bottom-28 -z-10 bg-night lg:hidden">
           <div className="absolute -top-40 -left-40 size-[34rem] rounded-full bg-[radial-gradient(closest-side,rgb(31_94_255/0.45),transparent)]" />
@@ -84,7 +79,7 @@ export function Hero() {
 
         {/*
          * Below lg the hero fills the first screen (a minimum, so short phones still fit): text,
-         * one full-width action, then the vehicle photo taking the rest of the height. From lg the
+         * one full-width action, then the route illustration taking the rest of the height. From lg the
          * bottom padding is the booking card's overlap plus a 32px gap, so the card sits 32px below
          * the last line of the hero.
          */}
@@ -127,20 +122,9 @@ export function Hero() {
             onLoad
             fade={false}
             delay={0.2 + afterHeadline}
-            className="relative mt-6 min-h-48 flex-1 overflow-hidden rounded-lg bg-night shadow-heavy ring-1 ring-white/10 lg:hidden"
+            className="relative mt-6 min-h-52 flex-1 overflow-hidden rounded-lg bg-linear-to-b from-(--brand-night-raised) to-night shadow-heavy ring-1 ring-white/10 lg:hidden"
           >
-            <Image
-              src={heroVehicle.image}
-              alt={heroVehicle.imageAlt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 16px, calc(100vw - 2.5rem)"
-              className="object-cover object-[62%_55%]"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-linear-to-t from-night/85 via-night/10 to-night/30"
-            />
+            <HeroRouteVisual />
             <ul className="absolute top-3 left-3 flex flex-wrap gap-2 pr-3 text-xs font-semibold">
               {heroChips.map(({ icon: Icon, label }) => (
                 <li
@@ -152,10 +136,6 @@ export function Hero() {
                 </li>
               ))}
             </ul>
-            <p className="absolute right-20 bottom-3 left-4 text-sm">
-              <span className="font-heading font-extrabold">{heroVehicle.name}</span>
-              <span className="text-foreground/80"> · {heroVehicle.example}</span>
-            </p>
           </Reveal>
         </div>
       </div>

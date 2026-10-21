@@ -60,18 +60,19 @@ if the journey changes on the day.
 
 ## Photos
 
-| File                            | Used for                  | Recommended size            |
-| ------------------------------- | ------------------------- | --------------------------- |
-| `public/images/hero.jpg`        | Home hero                 | 2400 px wide, 3:2 landscape |
-| `public/vehicles/saloon.jpg`    | Fleet card                | 1600 px wide                |
-| `public/vehicles/estate.jpg`    | Fleet card                | 1600 px wide                |
-| `public/vehicles/executive.jpg` | Fleet card                | 1600 px wide                |
-| `public/vehicles/mpv.jpg`       | Fleet card and phone hero | 1600 px wide                |
+| File                            | Used for   | Recommended size            |
+| ------------------------------- | ---------- | --------------------------- |
+| `public/images/hero.jpg`        | Home hero  | 2400 px wide, 3:2 landscape |
+| `public/vehicles/saloon.jpg`    | Fleet card | 1600 px wide                |
+| `public/vehicles/estate.jpg`    | Fleet card | 1600 px wide                |
+| `public/vehicles/executive.jpg` | Fleet card | 1600 px wide                |
+| `public/vehicles/mpv.jpg`       | Fleet card | 1600 px wide                |
 
 Use JPEG at around quality 80, with no readable number plates, logos or text. Update the matching
 alt text in `src/config/content.ts` (vehicles) or `src/components/hero.tsx` (hero). Large screens
-show `hero.jpg` behind the headline; phones and tablets show the MPV photo as a card in the hero
-instead. Their crops are the `object-[...]` classes in `src/components/hero.tsx`.
+show `hero.jpg` behind the headline (its crop is the `object-[...]` class in
+`src/components/hero.tsx`); phones and tablets show a drawn route illustration instead
+(`src/components/hero-route-visual.tsx`), so they never download the hero photo.
 
 Next.js caches resized images by file name. After replacing a photo with one of the same name,
 delete `.next/cache/images` (or use a new file name) so the old version is not served.
