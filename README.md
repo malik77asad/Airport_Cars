@@ -40,9 +40,9 @@ fails to build if it is missing or points to localhost.
   written out. The details only travel inside that link; nothing is stored or sent elsewhere.
 - **Large screens**: the sticky header carries the Call Now and WhatsApp buttons, so no other pair
   is shown on the page at the same time.
-- **Phones and tablets**: round Call and WhatsApp buttons float on the bottom right. On the home
-  page they step aside while the booking card is on screen, and a "Get a price" pill on the bottom
-  left brings the visitor back to the card once it has scrolled away.
+- **Phones and tablets**: round Call and WhatsApp buttons float on the bottom right of every page.
+  On the home page a "Get a price" pill on the bottom left brings the visitor back to the booking
+  card once it has scrolled away.
 
 ## Editing the site
 
