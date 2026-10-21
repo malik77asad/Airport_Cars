@@ -56,3 +56,5 @@ alt text in `src/config/content.ts` (vehicles) or `src/components/hero.tsx` (her
 
 Next.js caches resized images by file name. After replacing a photo with one of the same name,
 delete `.next/cache/images` (or use a new file name) so the old version is not served.
+## Developer
+Malik Asad Hayat
