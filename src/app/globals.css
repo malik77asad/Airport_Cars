@@ -38,10 +38,6 @@
   --brand-night-line: #26324a;
   --brand-night-muted: #a9b6cc;
   --brand-night-danger: #fca5a5;
-  /* The logo mark. */
-  --brand-amber: #f5b301;
-  --brand-orange: #f97316;
-  --brand-sky: #38bdf8;
 
   --background: var(--brand-canvas);
   --foreground: var(--brand-ink);
@@ -91,10 +87,6 @@
   --color-subtle: var(--brand-subtle);
   --color-tint: var(--brand-tint);
   --color-night: var(--brand-night);
-  --color-brand-amber: var(--brand-amber);
-  --color-brand-orange: var(--brand-orange);
-  --color-brand-navy: var(--brand-ink);
-  --color-brand-sky: var(--brand-sky);
 
   --font-sans: var(--font-jakarta);
   --font-heading: var(--font-jakarta);
