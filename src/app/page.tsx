@@ -38,7 +38,7 @@ export default function HomePage() {
         description="The questions we hear most, answered in a line or two."
         faqs={homeFaqs}
         moreHref="/faq"
-        className="bg-subtle"
+        className="bg-subtle max-sm:pt-0"
       />
       <FinalCta
         title="Your quote is one message away."
