@@ -25,9 +25,9 @@ const legalLine = [
   .join(" · ");
 
 /*
- * Brand and contact first, then the two link lists side by side on phones. The floating contact
- * buttons sit on the right edge, so the legal bar keeps a right padding wide enough to stay clear
- * of them, and the right-hand column on desktop holds only short area names.
+ * Brand and contact first, then the two link lists side by side on phones. Below lg the floating
+ * contact buttons sit on the right edge, so the legal bar keeps a right padding wide enough to stay
+ * clear of them; the right-hand column on desktop holds only short area names.
  */
 export function SiteFooter() {
   return (
@@ -60,7 +60,8 @@ export function SiteFooter() {
             </a>
           )}
           <p className="mt-1">Operating from {siteConfig.airport.name}.</p>
-          <CtaPair className="mt-4" />
+          {/* From lg the sticky header carries the pair, so it is not repeated here. */}
+          <CtaPair className="mt-4 lg:hidden" />
         </div>
 
         <nav aria-label="Footer">
@@ -91,7 +92,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-border">
-        <div className="container-page flex flex-col gap-x-8 py-4 pr-24 text-sm sm:flex-row sm:items-center sm:justify-between lg:py-5 lg:pr-28">
+        <div className="container-page flex flex-col gap-x-8 py-4 text-sm max-lg:pr-24 sm:flex-row sm:items-center sm:justify-between lg:py-5">
           <p className="py-2">
             &copy; {new Date().getFullYear()} {siteConfig.name}
             {legalLine && ` · ${legalLine}`}

@@ -55,7 +55,8 @@ export function FinalCta({
               <span className="link-underline">{phone.display}</span>
             </a>
           )}
-          <CtaPair whatsappUrl={whatsappUrl} className="mt-6" />
+          {/* From lg the sticky header carries the pair, so it is not repeated here. */}
+          <CtaPair whatsappUrl={whatsappUrl} className="mt-6 lg:hidden" />
           <p className="mt-6 text-sm text-muted-foreground">Your fare is quoted before you book.</p>
         </div>
       </Reveal>

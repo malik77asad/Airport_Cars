@@ -1,7 +1,6 @@
 import { MapPin, MessageCircle, Smartphone, Wallet } from "lucide-react";
 
 import { BookingCard } from "@/components/booking-card";
-import { CtaPair } from "@/components/cta-buttons";
 import { ParallaxImage } from "@/components/parallax-image";
 import { MaskLine, Reveal } from "@/components/reveal";
 import { siteConfig } from "@/config/site";
@@ -49,10 +48,11 @@ export function Hero() {
 
         {/*
          * The bottom padding is the booking card's overlap plus a 32px gap, so the card always sits
-         * 32px below the last line of the hero. Phones read headline, one line, then the card, so
-         * the card's direction toggle and first field sit above the fold. Full height only from lg.
+         * 32px below the last line of the hero on every screen. The booking card is the hero's
+         * action; phones read headline, one line, then the card, with its direction toggle and
+         * first field above the fold.
          */}
-        <div className="container-page flex flex-col pt-[calc(var(--header-height)+1.25rem)] pb-24 lg:min-h-[min(100svh,56rem)] lg:justify-center lg:pt-[calc(var(--header-height)+4rem)] lg:pb-44">
+        <div className="container-page flex flex-col pt-[calc(var(--header-height)+1.25rem)] pb-24 lg:pt-[calc(var(--header-height)+4rem)] lg:pb-44">
           <Reveal onLoad className="hidden lg:block">
             <p className="badge">{airport.terminals.map(noBreak).join(" and ")}</p>
           </Reveal>
@@ -76,10 +76,6 @@ export function Hero() {
                 Landing late? We follow your flight, so your driver is there when you land.
               </span>
             </p>
-          </Reveal>
-          {/* Phones get the booking card and the floating buttons instead of a second pair. */}
-          <Reveal onLoad delay={0.2 + afterHeadline} className="hidden lg:block">
-            <CtaPair className="mt-8" />
           </Reveal>
         </div>
       </div>

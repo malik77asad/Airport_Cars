@@ -8,6 +8,7 @@ import { SnapCarousel } from "@/components/snap-carousel";
 import { TiltCard } from "@/components/tilt-card";
 import { fleet } from "@/config/content";
 import { buildVehicleWhatsAppUrl } from "@/lib/booking-search";
+import { cn } from "@/lib/utils";
 
 /** The quiet per-vehicle link: opens WhatsApp with the vehicle named in the message. */
 export function AskAboutVehicle({ name, className }: { name: string; className?: string }) {
@@ -19,10 +20,13 @@ export function AskAboutVehicle({ name, className }: { name: string; className?:
   );
 }
 
-/** One line and one pair of buttons for visitors who have not settled on a vehicle. */
+/**
+ * One line and one pair of buttons for visitors who have not settled on a vehicle. Below lg only:
+ * from lg the sticky header carries the pair.
+ */
 export function FleetHelp({ className }: { className?: string }) {
   return (
-    <Reveal className={className}>
+    <Reveal className={cn("lg:hidden", className)}>
       <p className="font-heading text-lg font-extrabold">
         Not sure which car? Tell us how many people and bags.
       </p>

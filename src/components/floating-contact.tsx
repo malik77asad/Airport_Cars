@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Phone } from "lucide-react";
 
 import { WhatsAppIcon } from "@/components/cta-buttons";
@@ -6,8 +10,11 @@ import { buildGeneralWhatsAppUrl } from "@/lib/booking-search";
 import { cn } from "@/lib/utils";
 
 /*
- * Two round contact buttons stacked on the right edge of every page: WhatsApp at the bottom,
- * closest to the thumb, and Call just above it. Pure CSS: they scale in shortly after load, a
+ * Two round contact buttons stacked on the right edge of every page below lg: WhatsApp at the
+ * bottom, closest to the thumb, and Call just above it. From lg the sticky header carries Call Now
+ * and WhatsApp, so these are hidden there. On the home page they also step aside while the booking
+ * card is on screen: the card has its own WhatsApp and call actions, and the buttons would
+ * otherwise sit on top of its submit button. Pure CSS: they scale in shortly after load, a
  * ripple pulses out three times, and on pointer devices each one widens to the left into a pill
  * that shows its label on hover or keyboard focus. Reduced motion shows them at rest straight
  * away (see globals.css). The WhatsApp label is dark ink, since white text on WhatsApp green is
@@ -18,7 +25,7 @@ const buttonClass =
   "group/fab pointer-events-auto flex flex-row-reverse items-center rounded-full bg-(--fab-color) text-white shadow-[0_8px_24px_rgb(0_0_0/0.35)] ring-1 ring-white/30 fab-enter transition-[scale,box-shadow] duration-300 ease-out-quart select-none hover:scale-106 hover:shadow-[0_12px_32px_rgb(0_0_0/0.42)] active:scale-96 active:duration-100 motion-reduce:transition-none";
 
 const circleClass =
-  "relative grid size-14 shrink-0 place-items-center rounded-full fab-ripple lg:size-15 [&_svg]:size-7";
+  "relative grid size-14 shrink-0 place-items-center rounded-full fab-ripple [&_svg]:size-7";
 
 /* Collapsed to nothing on touch screens; slides open on hover or focus where a pointer exists. */
 const labelClass =
@@ -26,9 +33,27 @@ const labelClass =
 
 export function FloatingContact() {
   const { phone } = siteConfig.contact;
+  const pathname = usePathname();
+  // Starts hidden on the home page, where the booking card is on screen at load.
+  const [cardInView, setCardInView] = useState(pathname === "/");
+
+  useEffect(() => {
+    const card = document.getElementById("booking");
+    if (!card) {
+      setCardInView(false);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setCardInView(entry.isIntersecting));
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [pathname]);
 
   return (
-    <div className="pointer-events-none fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-3 lg:right-6 lg:bottom-6">
+    <div
+      inert={cardInView}
+      data-hidden={cardInView ? "" : undefined}
+      className="pointer-events-none fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-end gap-3 transition-[opacity,translate] duration-300 ease-out-quart data-hidden:translate-y-4 data-hidden:opacity-0 motion-reduce:transition-none lg:hidden"
+    >
       <a
         href={contactLinks.phone}
         className={cn(

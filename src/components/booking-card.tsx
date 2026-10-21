@@ -308,9 +308,9 @@ export function BookingCard() {
 
       {/*
        * Phones: the call row, then the note. Wider: the note, then the call link, on one line. Both
-       * stay on the left until xl, so the floating contact buttons on the right never cover them.
+       * stay on the left below lg, so the floating contact buttons on the right never cover them.
        */}
-      <div className="mt-2 grid text-sm sm:flex sm:flex-row-reverse sm:items-center sm:justify-end sm:gap-x-6 xl:justify-between">
+      <div className="mt-2 grid text-sm sm:flex sm:flex-row-reverse sm:items-center sm:justify-end sm:gap-x-6 lg:justify-between">
         <a
           href={contactLinks.phone}
           className="flex min-h-12 w-fit press items-center gap-2 px-1 whitespace-nowrap transition-[opacity,scale] duration-300 active:opacity-70 motion-reduce:transition-none"
