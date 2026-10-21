@@ -16,14 +16,15 @@ npm run dev
 
 ## Scripts
 
-| Script              | Purpose                        |
-| ------------------- | ------------------------------ |
-| `npm run dev`       | Start the development server   |
-| `npm run build`     | Production build               |
-| `npm run start`     | Serve the production build     |
-| `npm run lint`      | ESLint                         |
-| `npm run typecheck` | TypeScript type check          |
-| `npm run format`    | Format all files with Prettier |
+| Script                 | Purpose                              |
+| ---------------------- | ------------------------------------ |
+| `npm run dev`          | Start the development server         |
+| `npm run build`        | Production build                     |
+| `npm run start`        | Serve the production build           |
+| `npm run lint`         | ESLint                               |
+| `npm run typecheck`    | TypeScript type check                |
+| `npm run format`       | Format all files with Prettier       |
+| `npm run format:check` | Check formatting without changing it |
 
 ## Environment variable
 
@@ -32,6 +33,17 @@ There is one: `NEXT_PUBLIC_SITE_URL`, the public address of the site without a t
 structured data. Locally it can be `http://localhost:3000`. A production deployment on Vercel
 fails to build if it is missing or points to localhost.
 
+## How customers get in touch
+
+- **Booking card** (home page): the visitor picks a direction, address, terminal ("Not sure" is
+  allowed), date, time and passengers, and "Send on WhatsApp" opens WhatsApp with the journey
+  written out. The details only travel inside that link; nothing is stored or sent elsewhere.
+- **Large screens**: the sticky header carries the Call Now and WhatsApp buttons, so no other pair
+  is shown on the page at the same time.
+- **Phones and tablets**: round Call and WhatsApp buttons float on the bottom right. On the home
+  page they step aside while the booking card is on screen, and a "Get a price" pill on the bottom
+  left brings the visitor back to the card once it has scrolled away.
+
 ## Editing the site
 
 - **Business details**: `src/config/site.ts` (name, phone, WhatsApp number, optional email,
@@ -39,7 +51,12 @@ fails to build if it is missing or points to localhost.
   Optional values are only shown on the site when they are set.
 - **Page content**: `src/config/content.ts` (services, fleet, how it works, FAQs, popular routes
   and the area pages under `/taxi-to-manchester-airport/...`).
+- **WhatsApp messages**: `src/lib/booking-search.ts` (the booking form's checks and the message
+  text it sends).
 - **Colours and fonts**: `src/app/globals.css` (brand tokens) and `src/app/layout.tsx`.
+
+Fares are always described as quoted before booking, never as fixed, because the fare can change
+if the journey changes on the day.
 
 ## Photos
 
@@ -52,9 +69,13 @@ fails to build if it is missing or points to localhost.
 | `public/vehicles/mpv.jpg`       | Fleet card | 1600 px wide                |
 
 Use JPEG at around quality 80, with no readable number plates, logos or text. Update the matching
-alt text in `src/config/content.ts` (vehicles) or `src/components/hero.tsx` (hero).
+alt text in `src/config/content.ts` (vehicles) or `src/components/hero.tsx` (hero). The hero is
+cropped separately for phones and large screens with the `object-[...]` classes in
+`src/components/hero.tsx`; adjust them if a new photo's subject sits elsewhere.
 
 Next.js caches resized images by file name. After replacing a photo with one of the same name,
 delete `.next/cache/images` (or use a new file name) so the old version is not served.
+
 ## Developer
+
 Malik Asad Hayat
