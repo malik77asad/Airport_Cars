@@ -26,11 +26,11 @@ const SOLID_AFTER_PX = 40;
 /*
  * On the home page the header floats transparently over the hero photo, with light text, and
  * turns to frosted white glass once the page has scrolled a little; every other page starts as
- * glass. A thin blue bar under it shows how far down the page the visitor is.
+ * glass.
  */
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   const overHero = usePathname() === "/";
-  const { scrollY, scrollYProgress } = useScroll();
+  const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -49,11 +49,6 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
       )}
     >
       {children}
-      <m.span
-        aria-hidden
-        style={{ scaleX: scrollYProgress }}
-        className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-accent"
-      />
     </header>
   );
 }
@@ -113,8 +108,8 @@ export function MobileMenu() {
         </nav>
 
         <CtaPair
-          className="container-page grid shrink-0 border-t pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:grid-cols-2"
-          buttonClassName="w-full justify-center"
+          className="container-page shrink-0 border-t pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+          buttonClassName="flex-1 justify-center"
         />
       </DialogContent>
     </Dialog>

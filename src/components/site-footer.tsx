@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Phone } from "lucide-react";
 
 import { CtaPair } from "@/components/cta-buttons";
 import { Logo } from "@/components/logo";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const { contact } = siteConfig;
 const linkClass =
-  "inline-flex min-h-12 items-center text-muted-foreground transition-colors duration-300 hover:text-foreground lg:min-h-10";
+  "inline-flex min-h-10 items-center text-muted-foreground transition-colors duration-300 hover:text-foreground";
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
   return <h2 className="eyebrow text-muted-foreground">{children}</h2>;
@@ -23,12 +24,16 @@ const legalLine = [
   .filter(Boolean)
   .join(" · ");
 
+/*
+ * Brand and contact first, then the two link lists side by side on phones. The floating contact
+ * buttons sit on the right edge, so the legal bar keeps a right padding wide enough to stay clear
+ * of them, and the right-hand column on desktop holds only short area names.
+ */
 export function SiteFooter() {
-  // The bottom padding keeps the last line clear of the floating contact buttons.
   return (
-    <footer className="bg-night pb-20 on-dark text-muted-foreground lg:pb-24">
-      <div className="container-page grid-page gap-y-16 py-24 lg:py-32">
-        <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+    <footer className="bg-night on-dark text-muted-foreground">
+      <div className="container-page grid grid-cols-2 gap-x-8 gap-y-8 pt-14 pb-12 lg:grid-cols-[1.3fr_1.3fr_0.8fr_1fr] lg:gap-x-12 lg:pt-18 lg:pb-16">
+        <div className="col-span-2 lg:col-span-1">
           <Link
             href="/"
             aria-label={`${siteConfig.name} home`}
@@ -36,12 +41,31 @@ export function SiteFooter() {
           >
             <Logo className="text-2xl" />
           </Link>
-          <p className="mt-6 max-w-xs">Airport taxis to and from {siteConfig.airport.name}.</p>
+          <p className="mt-3 max-w-xs">Airport taxis to and from {siteConfig.airport.name}.</p>
         </div>
 
-        <nav aria-label="Footer" className="col-span-6 sm:col-span-3 lg:col-span-2">
+        <div className="col-span-2 lg:col-span-1">
+          <FooterHeading>Contact</FooterHeading>
+          <a
+            href={contactLinks.phone}
+            className="mt-3 inline-flex min-h-10 items-center gap-2 text-lg font-semibold text-foreground tabular-nums"
+          >
+            <Phone aria-hidden className="size-4 text-accent" />
+            <span className="sr-only">Call </span>
+            <span className="link-underline">{contact.phone.display}</span>
+          </a>
+          {contact.email && (
+            <a href={contactLinks.email} className={cn(linkClass, "flex")}>
+              <span className="link-underline">{contact.email}</span>
+            </a>
+          )}
+          <p className="mt-1">Operating from {siteConfig.airport.name}.</p>
+          <CtaPair size="sm" className="mt-4" />
+        </div>
+
+        <nav aria-label="Footer">
           <FooterHeading>Explore</FooterHeading>
-          <ul className="mt-4">
+          <ul className="mt-2">
             {siteConfig.nav.map((item) => (
               <li key={item.href}>
                 <NavLink href={item.href} className={linkClass}>
@@ -52,9 +76,9 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <nav aria-label="Areas we cover" className="col-span-6 sm:col-span-3 lg:col-span-2">
+        <nav aria-label="Areas we cover">
           <FooterHeading>Areas we cover</FooterHeading>
-          <ul className="mt-4">
+          <ul className="mt-2">
             {areas.map((area) => (
               <li key={area.slug}>
                 <Link href={areaPath(area.slug)} className={linkClass}>
@@ -64,38 +88,16 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-
-        <div className="col-span-12 lg:col-span-5">
-          <FooterHeading>Contact</FooterHeading>
-          <a
-            href={contactLinks.phone}
-            className="mt-6 inline-flex min-h-12 items-center font-heading type-h2 font-bold whitespace-nowrap text-foreground tabular-nums"
-          >
-            <span className="sr-only">Call </span>
-            <span className="link-underline">{contact.phone.display}</span>
-          </a>
-          <CtaPair size="sm" className="mt-6" />
-          {contact.email && (
-            <a href={contactLinks.email} className={cn(linkClass, "mt-4")}>
-              <span className="link-underline">{contact.email}</span>
-            </a>
-          )}
-          <p className="mt-6">
-            Operating from {siteConfig.airport.name}.
-            <br />
-            Open 24 hours, every day.
-          </p>
-        </div>
       </div>
 
       <div className="border-t border-border">
-        <div className="container-page flex flex-col gap-4 py-8 text-sm lg:flex-row lg:items-center lg:justify-between">
-          <p>
+        <div className="container-page flex flex-col gap-x-8 py-4 pr-24 text-sm sm:flex-row sm:items-center sm:justify-between lg:py-5 lg:pr-28">
+          <p className="py-2">
             &copy; {new Date().getFullYear()} {siteConfig.name}
             {legalLine && ` · ${legalLine}`}
           </p>
           <nav aria-label="Legal">
-            <ul className="flex gap-8">
+            <ul className="flex gap-6">
               {siteConfig.legalLinks.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>

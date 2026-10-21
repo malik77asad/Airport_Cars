@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
-import { WhatsAppButton } from "@/components/cta-buttons";
-import { FinalCta } from "@/components/final-cta";
+import { AskAboutVehicle, FleetHelp } from "@/components/fleet-section";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { fleet } from "@/config/content";
-import { buildVehicleWhatsAppUrl } from "@/lib/booking-search";
 import { cn, pageMetadata } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata(
@@ -28,14 +26,14 @@ export default function FleetPage() {
       />
 
       <section aria-label="Our vehicles" className="section-y">
-        <div className="container-page grid gap-24 lg:gap-40">
+        <div className="container-page grid gap-section">
           {fleet.map((vehicle, index) => {
             const imageFirst = index % 2 === 0;
             return (
               <article
                 key={vehicle.slug}
                 aria-labelledby={`vehicle-${vehicle.slug}`}
-                className="grid-page gap-y-8 lg:items-center"
+                className="grid-page gap-y-6 lg:items-center"
               >
                 <Reveal
                   fade={index !== 0}
@@ -70,8 +68,8 @@ export default function FleetPage() {
                     {vehicle.name}
                   </h2>
                   <p className="mt-2 text-muted-foreground">{vehicle.example}</p>
-                  <p className="mt-6 type-lead">{vehicle.description}</p>
-                  <dl className="mt-8 grid grid-cols-2 border-y">
+                  <p className="mt-5 type-lead">{vehicle.description}</p>
+                  <dl className="mt-6 grid grid-cols-2 border-y">
                     <div className="py-4 pr-4">
                       <dt className="text-sm text-muted-foreground">Passengers</dt>
                       <dd className="mt-1 font-heading type-h3 font-bold tabular-nums">
@@ -85,12 +83,7 @@ export default function FleetPage() {
                       </dd>
                     </div>
                   </dl>
-                  <WhatsAppButton
-                    href={buildVehicleWhatsAppUrl(vehicle.name)}
-                    label="Get a quote"
-                    purpose={`for the ${vehicle.name} on WhatsApp`}
-                    className="mt-8"
-                  />
+                  <AskAboutVehicle name={vehicle.name} className="mt-3" />
                 </Reveal>
               </article>
             );
@@ -99,7 +92,7 @@ export default function FleetPage() {
       </section>
 
       <section aria-labelledby="choosing-heading" className="border-t bg-subtle section-y">
-        <Reveal className="container-page grid-page gap-y-8">
+        <Reveal className="container-page grid-page gap-y-head">
           <h2 id="choosing-heading" className="col-span-12 type-h2 lg:col-span-5">
             How we choose the vehicle.
           </h2>
@@ -108,15 +101,14 @@ export default function FleetPage() {
               We match the car to your passengers and your luggage. Tell us how many people are
               travelling and how many cases you have.
             </p>
-            <p className="mt-6 text-muted-foreground">
+            <p className="mt-5 text-muted-foreground">
               We send the vehicle you choose, or one of a similar size. The fare is confirmed before
               you book.
             </p>
+            <FleetHelp className="mt-8 border-t pt-6" />
           </div>
         </Reveal>
       </section>
-
-      <FinalCta />
     </main>
   );
 }

@@ -44,7 +44,7 @@ export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) 
           }),
         }}
       />
-      <div className="container-page pt-16 pb-16 lg:pt-24 lg:pb-24">
+      <div className="container-page py-section">
         <Reveal onLoad>
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-x-2 eyebrow text-muted-foreground">
@@ -73,10 +73,10 @@ export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) 
             </ol>
           </nav>
         </Reveal>
-        <h1 id="page-heading" className="mt-6 max-w-4xl type-display font-bold">
+        <h1 id="page-heading" className="mt-4 max-w-4xl type-display font-bold">
           {title}
         </h1>
-        <p className="mt-8 max-w-2xl type-lead text-foreground/85">{lead}</p>
+        <p className="mt-6 max-w-2xl type-lead text-foreground/85">{lead}</p>
         {children}
       </div>
     </section>

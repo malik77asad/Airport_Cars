@@ -18,9 +18,9 @@ const areaPages = new Map<string, string>(areas.map((area) => [area.slug, areaPa
 /* Decorative only: the same names follow as real links, so screen readers skip the marquee. */
 function AreaMarquee() {
   const track = (
-    <ul className="flex shrink-0 marquee-track items-center gap-12 pr-12">
+    <ul className="flex shrink-0 marquee-track items-center gap-8 pr-8 lg:gap-12 lg:pr-12">
       {routes.map(({ slug, area }) => (
-        <li key={slug} className="flex items-center gap-12 whitespace-nowrap">
+        <li key={slug} className="flex items-center gap-8 whitespace-nowrap lg:gap-12">
           {area}
           <span className="size-2 rounded-full bg-accent" />
         </li>
@@ -31,7 +31,7 @@ function AreaMarquee() {
   return (
     <div
       aria-hidden
-      className="marquee flex overflow-hidden border-y py-8 font-heading type-h2 font-bold text-foreground/90"
+      className="marquee flex overflow-hidden border-y py-5 font-heading type-h2 font-bold text-foreground/90 lg:py-6"
     >
       {track}
       {track}
@@ -40,7 +40,7 @@ function AreaMarquee() {
 }
 
 const tileClass =
-  "group flex h-full items-center justify-between gap-6 py-6 transition-colors duration-300 hover:text-accent sm:min-h-40 sm:flex-col sm:items-stretch sm:gap-8";
+  "group flex h-full items-center justify-between gap-6 py-6 transition-colors duration-300 hover:text-accent sm:flex-col sm:items-stretch sm:gap-6";
 
 /**
  * Every pickup area with its usual drive time. Areas with their own page link to it; the rest
@@ -109,10 +109,10 @@ export function AreasSection() {
   return (
     <section id="areas" aria-labelledby="areas-heading" className="section-y">
       <div className="container-page">
-        <Reveal className="grid-page gap-y-8 lg:items-end">
+        <Reveal className="grid-page gap-y-5 lg:items-end">
           <div className="col-span-12 lg:col-span-7">
             <p className="eyebrow text-accent">Areas</p>
-            <h2 id="areas-heading" className="mt-6 type-h2">
+            <h2 id="areas-heading" className="mt-4 type-h2">
               Where we pick up.
             </h2>
           </div>
@@ -127,11 +127,11 @@ export function AreasSection() {
         </Reveal>
       </div>
 
-      <div className="mt-16 lg:mt-24">
+      <div className="mt-head">
         <AreaMarquee />
       </div>
 
-      <div className="container-page mt-16 lg:mt-24">
+      <div className="container-page mt-head">
         <AreaGrid
           notListed={
             <>

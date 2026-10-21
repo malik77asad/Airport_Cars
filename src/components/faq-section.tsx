@@ -70,34 +70,36 @@ export function FaqSection({
 }: FaqSectionProps) {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={cn("section-y", className)}>
-      <div className="container-page grid-page gap-y-12">
+      {/* Phones read heading, questions, then the call to action; desktop keeps it under the heading. */}
+      <div className="container-page grid-page gap-y-head lg:grid-rows-[auto_1fr]">
         <Reveal className="col-span-12 lg:col-span-5">
           <h2 id={`${id}-heading`} className="type-h2">
             {title}
           </h2>
-          {description && <p className="mt-6 max-w-sm text-muted-foreground">{description}</p>}
+          {description && <p className="mt-4 max-w-sm text-muted-foreground">{description}</p>}
           {moreHref && (
             <Link
               href={moreHref}
-              className="mt-6 inline-flex min-h-12 items-center font-semibold text-accent"
+              className="mt-2 inline-flex min-h-12 items-center font-semibold text-accent"
             >
               <span className="link-underline">More questions</span>
             </Link>
           )}
-          {withCta && (
-            <div className="mt-12 border-t pt-8">
-              <h3 className="font-heading type-h3">Still have a question?</h3>
-              <p className="mt-2 text-muted-foreground">
-                Call or message us. We answer day and night.
-              </p>
-              <CtaPair className="mt-6" />
-            </div>
-          )}
         </Reveal>
 
-        <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7">
+        <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
           <FaqList faqs={faqs} />
         </Reveal>
+
+        {withCta && (
+          <Reveal className="col-span-12 lg:col-span-5 lg:row-start-2">
+            <div className="border-t pt-6">
+              <h3 className="font-heading type-h3 font-bold">Still have a question?</h3>
+              <p className="mt-2 text-muted-foreground">Call or message us and we will help.</p>
+              <CtaPair className="mt-6" />
+            </div>
+          </Reveal>
+        )}
       </div>
     </section>
   );

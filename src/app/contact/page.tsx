@@ -39,9 +39,9 @@ export default function ContactPage() {
         <h2 id="channels-heading" className="sr-only">
           Ways to reach us
         </h2>
-        <div className="container-page grid gap-y-16">
-          <Reveal className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-lg border bg-card p-8 lg:p-12">
+        <div className="container-page grid gap-y-head">
+          <Reveal className="grid gap-grid md:grid-cols-2">
+            <div className="flex flex-col items-start rounded-lg border bg-card p-6 shadow-soft lg:p-8">
               <p className="eyebrow text-muted-foreground">Phone</p>
               <a
                 href={contactLinks.phone}
@@ -53,9 +53,9 @@ export default function ContactPage() {
               <p className="mt-4 text-muted-foreground">
                 Call to book a journey or change one you have.
               </p>
-              <CallButton size="lg" className="mt-8" />
+              <CallButton size="md" className="mt-6" />
             </div>
-            <div className="rounded-lg border bg-card p-8 lg:p-12">
+            <div className="flex flex-col items-start rounded-lg border bg-card p-6 shadow-soft lg:p-8">
               <p className="eyebrow text-muted-foreground">WhatsApp</p>
               <a
                 href={buildGeneralWhatsAppUrl()}
@@ -69,12 +69,12 @@ export default function ContactPage() {
               <p className="mt-4 text-muted-foreground">
                 Send your journey in writing and we reply with your fare.
               </p>
-              <WhatsAppButton size="lg" className="mt-8" />
+              <WhatsAppButton size="md" className="mt-6" />
             </div>
           </Reveal>
 
           <Reveal>
-            <dl className="grid gap-y-8 sm:grid-cols-3 sm:gap-x-8">
+            <dl className="grid gap-y-6 sm:grid-cols-3 sm:gap-x-8">
               {details.map(({ label, value }) => (
                 <div key={label}>
                   <dt className="eyebrow text-muted-foreground">{label}</dt>
@@ -97,7 +97,7 @@ export default function ContactPage() {
       </section>
 
       <section aria-labelledby="checklist-heading" className="border-t bg-subtle section-y">
-        <div className="container-page grid-page gap-y-12">
+        <div className="container-page grid-page gap-y-head">
           <Reveal className="col-span-12 lg:col-span-5">
             <h2 id="checklist-heading" className="type-h2">
               What to include in your message.
@@ -109,7 +109,7 @@ export default function ContactPage() {
           <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7">
             <ul className="border-t">
               {messageChecklist.map((item) => (
-                <li key={item} className="flex items-center gap-4 border-b py-6 type-lead">
+                <li key={item} className="flex items-center gap-4 border-b py-4 type-lead">
                   <Check aria-hidden className="size-5 shrink-0 text-muted-foreground" />
                   {item}
                 </li>

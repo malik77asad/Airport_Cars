@@ -33,15 +33,11 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center justify-end gap-2 lg:gap-3">
+        {/* Below lg the header is the logo and the menu button; the floating buttons handle contact. */}
+        <div className="flex items-center justify-end gap-3">
           <div className="hidden items-center gap-3 lg:flex">
             <CallButton size="sm" />
             <WhatsAppButton size="sm" />
-          </div>
-          {/* Small screens: icon buttons from 400px; narrower phones rely on the bottom bar. */}
-          <div className="hidden items-center gap-2 min-[400px]:flex lg:hidden">
-            <CallButton size="icon" />
-            <WhatsAppButton size="icon" />
           </div>
           <MobileMenu />
         </div>

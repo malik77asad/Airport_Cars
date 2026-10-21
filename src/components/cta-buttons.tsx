@@ -4,17 +4,23 @@ import { contactLinks, siteConfig } from "@/config/site";
 import { buildGeneralWhatsAppUrl } from "@/lib/booking-search";
 import { cn } from "@/lib/utils";
 
-type CtaSize = "sm" | "lg" | "icon";
+/*
+ * Sizes: sm (44px) for the desktop header, md (48px) for every pair of buttons in the page
+ * content and the mobile menu, lg (56px) only for the booking form's full-width submit.
+ */
+type ButtonSize = "sm" | "md";
+type CtaSize = ButtonSize | "lg";
 type CtaTone = "call" | "whatsapp";
 
 const sizeClass: Record<CtaSize, string> = {
   sm: "h-11 gap-2 pr-5 pl-2 text-sm",
+  md: "h-12 gap-2.5 pr-5 pl-2.5 text-[0.9375rem]",
   lg: "h-14 gap-3 pr-7 pl-2 text-base",
-  icon: "size-11 justify-center",
 };
 
-const chipSizeClass: Record<Exclude<CtaSize, "icon">, string> = {
+const chipSizeClass: Record<CtaSize, string> = {
   sm: "size-7 [&_svg]:size-4",
+  md: "size-7 [&_svg]:size-4",
   lg: "size-10 [&_svg]:size-5",
 };
 
@@ -46,7 +52,7 @@ export function CtaChip({
   children,
 }: {
   tone: CtaTone;
-  size: "sm" | "lg";
+  size: CtaSize;
   children: React.ReactNode;
 }) {
   return (
@@ -73,51 +79,31 @@ export function WhatsAppIcon({ className }: { className?: string }) {
 }
 
 type CtaButtonProps = {
-  size?: CtaSize;
+  size?: ButtonSize;
   className?: string;
 };
 
 /*
- * Accessible names. Icon-only buttons are named by aria-label. Labelled buttons keep their
- * visible text as the start of the name (WCAG 2.5.3, so voice control users can say what they
- * see) and add the rest as screen-reader-only text: "Call Now to reach Airport Cars on ...".
+ * Accessible names: each button keeps its visible text as the start of the name (WCAG 2.5.3, so
+ * voice control users can say what they see) and adds the rest as screen-reader-only text:
+ * "Call Now to reach Airport Cars on ...".
  */
 
 export function CallButton({ size = "sm", className }: CtaButtonProps) {
   const { phone } = siteConfig.contact;
-  const label = "Call Now";
-
-  if (size === "icon") {
-    return (
-      <a
-        href={contactLinks.phone}
-        aria-label={`Call ${siteConfig.name} on ${phone.display}`}
-        className={cn(ctaClassName("call", size), className)}
-      >
-        <Phone aria-hidden className="size-5" />
-      </a>
-    );
-  }
 
   return (
     <a href={contactLinks.phone} className={cn(ctaClassName("call", size), className)}>
       <CtaChip tone="call" size={size}>
         <Phone />
       </CtaChip>
-      {size === "lg" ? (
-        <span className="flex flex-col items-start gap-1 leading-none">
-          <span>{label}</span>
-          <span className="sr-only">to reach {siteConfig.name} on</span>
-          <span className="text-sm font-medium tabular-nums">{phone.display}</span>
+      <span>
+        Call Now
+        <span className="sr-only">
+          {" "}
+          to reach {siteConfig.name} on {phone.display}
         </span>
-      ) : (
-        <span>
-          {label}
-          <span className="sr-only">
-            to reach {siteConfig.name} on {phone.display}
-          </span>
-        </span>
-      )}
+      </span>
     </a>
   );
 }
@@ -125,7 +111,7 @@ export function CallButton({ size = "sm", className }: CtaButtonProps) {
 type WhatsAppButtonProps = CtaButtonProps & {
   /** Defaults to the general quote request. */
   href?: string;
-  /** The visible label; defaults to "WhatsApp", or "WhatsApp Us" on large buttons. */
+  /** The visible label. */
   label?: string;
   /** Read after the visible label by screen readers, e.g. "to ask about the Saloon". */
   purpose?: string;
@@ -136,37 +122,28 @@ export function WhatsAppButton({
   className,
   href = buildGeneralWhatsAppUrl(),
   purpose = `to message ${siteConfig.name}`,
-  label = size === "lg" ? "WhatsApp Us" : "WhatsApp",
+  label = "WhatsApp",
 }: WhatsAppButtonProps) {
-  const linkProps = { href, target: "_blank", rel: "noopener noreferrer" } as const;
-
-  if (size === "icon") {
-    return (
-      <a
-        {...linkProps}
-        aria-label={`Message ${siteConfig.name} on WhatsApp`}
-        className={cn(ctaClassName("whatsapp", size), className)}
-      >
-        <WhatsAppIcon />
-      </a>
-    );
-  }
-
   return (
-    <a {...linkProps} className={cn(ctaClassName("whatsapp", size), className)}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(ctaClassName("whatsapp", size), className)}
+    >
       <CtaChip tone="whatsapp" size={size}>
         <WhatsAppIcon />
       </CtaChip>
       <span>
         {label}
-        <span className="sr-only">{purpose}</span>
+        <span className="sr-only"> {purpose}</span>
       </span>
     </a>
   );
 }
 
 type CtaPairProps = {
-  size?: Exclude<CtaSize, "icon">;
+  size?: ButtonSize;
   /** Defaults to the general quote request. */
   whatsappUrl?: string;
   className?: string;
@@ -175,16 +152,14 @@ type CtaPairProps = {
 };
 
 /**
- * Call Now and WhatsApp side by side, wrapping onto two lines when space runs out. On phones
- * each button stretches to fill its row, so stacked buttons line up.
+ * Call Now and WhatsApp side by side at their natural width, left-aligned. Two md buttons fit on
+ * one row from about 340px; below that the second wraps under the first.
  */
-export function CtaPair({ size = "lg", whatsappUrl, className, buttonClassName }: CtaPairProps) {
-  const buttonClass = cn("max-sm:flex-1 max-sm:justify-center", buttonClassName);
-
+export function CtaPair({ size = "md", whatsappUrl, className, buttonClassName }: CtaPairProps) {
   return (
-    <div className={cn("flex flex-wrap gap-4", className)}>
-      <CallButton size={size} className={buttonClass} />
-      <WhatsAppButton size={size} href={whatsappUrl} className={buttonClass} />
+    <div className={cn("flex flex-wrap gap-3", className)}>
+      <CallButton size={size} className={buttonClassName} />
+      <WhatsAppButton size={size} href={whatsappUrl} className={buttonClassName} />
     </div>
   );
 }

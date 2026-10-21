@@ -13,7 +13,7 @@ import { siteConfig } from "@/config/site";
 import { pageOpenGraph } from "@/lib/utils";
 
 const title = `${siteConfig.airport.name} Taxi Transfers | ${siteConfig.name}`;
-const description = `Taxis to and from ${siteConfig.airport.name}, ${siteConfig.airport.terminals.join(" and ")}. Open 24 hours. Send your journey on WhatsApp or call us for a quote.`;
+const description = `Taxis to and from ${siteConfig.airport.name}, ${siteConfig.airport.terminals.join(" and ")}. Send your journey on WhatsApp or call us for a quote.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },

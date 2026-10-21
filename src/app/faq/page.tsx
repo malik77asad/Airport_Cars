@@ -28,16 +28,16 @@ export default function FaqPage() {
           { name: "FAQ", path: "/faq" },
         ]}
         title="Questions before you book."
-        lead="Fares, pickups, flights and payment. If your question is not here, call or message us. We answer day and night."
+        lead="Fares, pickups, flights and payment. If your question is not here, call or message us."
       />
 
       <div className="section-y">
-        <div className="container-page grid gap-24 lg:gap-32">
+        <div className="container-page grid gap-section">
           {faqGroups.map((group) => (
             <section
               key={group.title}
               aria-labelledby={groupId(group.title)}
-              className="grid-page gap-y-8"
+              className="grid-page gap-y-head"
             >
               <Reveal className="col-span-12 lg:col-span-5">
                 <h2 id={groupId(group.title)} className="type-h2">
@@ -52,10 +52,7 @@ export default function FaqPage() {
         </div>
       </div>
 
-      <FinalCta
-        title="Still have a question?"
-        lead="Call or message us. We answer day and night, and we quote your fare before you book."
-      />
+      <FinalCta title="Still have a question?" lead="Call or message us and we will help." />
     </main>
   );
 }

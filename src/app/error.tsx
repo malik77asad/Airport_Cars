@@ -14,7 +14,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   return (
     <main
       id="main"
-      className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-6 px-4 py-20 text-center"
+      className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-6 px-gutter py-section text-center"
     >
       <h1 className="text-3xl font-bold">Something went wrong</h1>
       <p className="text-muted-foreground">

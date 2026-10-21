@@ -33,7 +33,7 @@ export default function ServicesPage() {
               key={id}
               id={id}
               aria-labelledby={`${id}-heading`}
-              className="grid-page gap-y-8 py-16 not-first:border-t first:pt-0 last:pb-0 lg:py-24"
+              className="grid-page gap-y-head py-section not-first:border-t first:pt-0 last:pb-0"
             >
               <Reveal className="col-span-12 lg:col-span-4">
                 <p
@@ -48,7 +48,7 @@ export default function ServicesPage() {
               </Reveal>
               <Reveal className="col-span-12 lg:col-span-7 lg:col-start-6">
                 <p className="type-lead">{body}</p>
-                <h3 className="mt-10 eyebrow text-muted-foreground">When you message, tell us</h3>
+                <h3 className="mt-8 eyebrow text-muted-foreground">When you message, tell us</h3>
                 <ul className="mt-4 border-t">
                   {tellUs.map((item) => (
                     <li key={item} className="flex items-center gap-4 border-b py-4">

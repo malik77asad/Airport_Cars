@@ -16,22 +16,22 @@ const serviceIcons: Record<string, typeof Plane> = {
 export function ServicesSection() {
   return (
     <section id="services" aria-labelledby="services-heading" className="bg-subtle section-y">
-      <div className="container-page grid-page gap-y-16">
+      <div className="container-page grid-page gap-y-head">
         <Reveal className="col-span-12 lg:col-span-4">
           <p className="eyebrow text-accent">What we do</p>
-          <h2 id="services-heading" className="mt-6 type-h2">
+          <h2 id="services-heading" className="mt-4 type-h2">
             Whatever the trip, we can help.
           </h2>
-          <p className="mt-8 max-w-md type-lead text-muted-foreground">
-            We drive people between home and {siteConfig.airport.name}, day and night. Tell us what
-            you need and we will sort the rest.
+          <p className="mt-5 max-w-md type-lead text-muted-foreground">
+            We drive people between home and {siteConfig.airport.name}. Tell us what you need and we
+            will sort the rest.
           </p>
-          <ArrowLink href="/services" className="mt-6">
+          <ArrowLink href="/services" className="mt-4">
             All services
           </ArrowLink>
         </Reveal>
 
-        <RevealList className="col-span-12 grid gap-4 sm:grid-cols-2 lg:col-span-8 lg:gap-6">
+        <RevealList className="col-span-12 grid gap-grid sm:grid-cols-2 lg:col-span-8">
           {services.map(({ id, title, description }) => {
             const Icon = serviceIcons[id] ?? Plane;
             return (

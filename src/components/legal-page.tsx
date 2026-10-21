@@ -16,7 +16,7 @@ type LegalPageProps = {
 export function LegalPage({ title, intro, children }: LegalPageProps) {
   return (
     <main id="main" className="flex-1">
-      <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <article className="mx-auto max-w-3xl px-gutter py-section">
         <header className="border-b pb-8">
           <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">Last updated: {lastUpdated}</p>

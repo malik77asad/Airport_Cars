@@ -399,6 +399,10 @@ export const faqGroups: readonly FaqGroup[] = [
           "We quote the fare for your journey before you book. If the journey changes on the day, for example extra stops or a different drop-off address, the fare may change to match the new journey.",
       },
       {
+        question: "When can I call or message you?",
+        answer: "Any time. We are open 24 hours a day, every day, on the phone and on WhatsApp.",
+      },
+      {
         question: "How far in advance should I book?",
         answer: `Bookings are made by WhatsApp or phone, and we need at least ${MIN_LEAD_TIME_HOURS} hours' notice. Booking earlier is always best, especially for early-morning flights and busy holiday periods.`,
       },

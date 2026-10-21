@@ -121,54 +121,72 @@
   --type-display: clamp(2.5rem, 1rem + 3.6vw, 5rem);
   --type-h2: clamp(2rem, 1.3rem + 2.2vw, 3.25rem);
   --type-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-  --type-numeral: clamp(4.5rem, 3rem + 5vw, 8rem);
+  /* The phone number in the closing call to action: 28px on a 360px phone, 56px at most. */
+  --type-phone: clamp(1.75rem, 1.1rem + 3vw, 3.5rem);
   --type-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
   --type-body: 1.0625rem;
   --type-eyebrow: 0.75rem;
 }
 
+/*
+ * Spacing system, mobile first. Each step is a custom property that changes at the breakpoints,
+ * mapped to Tailwind below, so px-gutter, mt-head, gap-grid and the rest stay responsive without
+ * per-component overrides. Everything else uses even steps of the default 4px scale.
+ */
+:root {
+  /* Container side padding: 20px, 32px from md, 48px from lg. */
+  --space-gutter: 1.25rem;
+  /* Section top and bottom padding: 56px, 80px from sm, 104px from lg, 120px from xl. */
+  --space-section: 3.5rem;
+  /* Between a section's heading block and its content: 28px, 40px from lg. */
+  --space-head: 1.75rem;
+  /* Between cards in a grid: 16px, 24px from lg. */
+  --space-grid: 1rem;
+
+  @media (width >= 40rem) {
+    --space-section: 5rem;
+  }
+
+  @media (width >= 48rem) {
+    --space-gutter: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    --space-gutter: 3rem;
+    --space-section: 6.5rem;
+    --space-head: 2.5rem;
+    --space-grid: 1.5rem;
+  }
+
+  @media (width >= 80rem) {
+    --space-section: 7.5rem;
+  }
+}
+
+@theme inline {
+  --spacing-gutter: var(--space-gutter);
+  --spacing-section: var(--space-section);
+  --spacing-head: var(--space-head);
+  --spacing-grid: var(--space-grid);
+}
+
 @theme {
-  /*
-   * Spacing system on an 8pt grid. Components use these tokens plus even steps of the default
-   * scale (2 = 8px, 4 = 16px, 6 = 24px, 8 = 32px, 12 = 48px, 16 = 64px, 24 = 96px, ...).
-   */
-  --spacing-gutter: 1.5rem;
-  --spacing-gutter-lg: 3rem;
-  --spacing-section: 6rem;
-  --spacing-section-lg: 8rem;
   --container-page: 80rem;
 }
 
-/* Page container: 1280px max, 24px gutters on mobile and 48px from the desktop breakpoint. */
+/* Page container: 1280px max, with the responsive gutter. */
 @utility container-page {
   width: 100%;
   max-width: var(--container-page);
   margin-inline: auto;
-  padding-inline: var(--spacing-gutter);
-
-  @media (width >= 64rem) {
-    padding-inline: var(--spacing-gutter-lg);
-  }
+  padding-inline: var(--space-gutter);
 }
 
-/*
- * Lets the browser skip layout and paint for a block while it is far off screen. The block stays
- * in the accessibility tree and in find-in-page, and "auto" remembers its real height once seen.
- */
-@utility defer-render {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 60rem;
-}
-
-/* Vertical rhythm for full sections: 96px on mobile, 128px on desktop. Rendering is deferred. */
+/* Vertical rhythm for full sections. Rendering is deferred while far off screen. */
 @utility section-y {
-  padding-block: var(--spacing-section);
+  padding-block: var(--space-section);
   content-visibility: auto;
   contain-intrinsic-size: auto 60rem;
-
-  @media (width >= 64rem) {
-    padding-block: var(--spacing-section-lg);
-  }
 }
 
 /* The 12-column layout grid used inside containers. */
@@ -227,7 +245,7 @@
  * to spare, keeping the headline to three lines on phones. From lg it tops out at 4.75rem.
  */
 @utility type-hero {
-  font-size: min(calc((100vw - 2 * var(--spacing-gutter)) / 10), 4.25rem);
+  font-size: min(calc((100vw - 2 * var(--space-gutter)) / 10), 4.25rem);
   line-height: 1.04;
   letter-spacing: -0.035em;
 
@@ -248,10 +266,10 @@
   letter-spacing: -0.01em;
 }
 
-@utility type-numeral {
-  font-size: var(--type-numeral);
-  line-height: 1;
-  letter-spacing: -0.04em;
+@utility type-phone {
+  font-size: var(--type-phone);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 @utility type-lead {

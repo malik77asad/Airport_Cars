@@ -12,7 +12,7 @@ const { airport } = siteConfig;
 export const metadata: Metadata = pageMetadata(
   "/areas",
   `Pickup Areas for ${airport.name} Taxis`,
-  `The areas we drive from to ${airport.name}, with the usual journey time from each. Fares quoted before you book, open 24 hours.`,
+  `The areas we drive from to ${airport.name}, with the usual journey time from each. Fares quoted before you book.`,
 );
 
 export default function AreasPage() {

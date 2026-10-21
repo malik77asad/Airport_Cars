@@ -15,7 +15,7 @@ const airport = {
 export const siteConfig = {
   name,
   tagline: `Airport taxis to and from ${airport.name}`,
-  description: `Taxis to and from ${airport.name}, ${airport.terminals.join(" and ")}. Your fare is quoted before you book, and we run 24 hours a day.`,
+  description: `Taxis to and from ${airport.name}, ${airport.terminals.join(" and ")}. Your fare is quoted before you book.`,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
   locale: "en_GB",
   themeColor: "#FFFFFF",

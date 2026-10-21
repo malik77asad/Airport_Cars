@@ -37,17 +37,17 @@ export function Hero() {
           />
         </div>
 
-        <div className="container-page flex min-h-svh flex-col justify-center pt-[calc(var(--header-height)+3rem)] pb-40 lg:min-h-[min(100svh,60rem)] lg:pb-48">
+        {/*
+         * The bottom padding is the booking card's overlap plus a 32px gap, so the card always sits
+         * 32px below the last line of the hero. Full height only from lg.
+         */}
+        <div className="container-page flex flex-col pt-[calc(var(--header-height)+2.5rem)] pb-32 lg:min-h-[min(100svh,56rem)] lg:justify-center lg:pt-[calc(var(--header-height)+4rem)] lg:pb-44">
           <Reveal onLoad>
-            <p className="inline-flex items-center gap-3 rounded-full glass-dark py-2 pr-4 pl-3 text-sm font-medium">
-              <span aria-hidden className="relative flex size-2.5">
-                <span className="absolute inset-0 animate-ping rounded-full bg-whatsapp opacity-60 motion-reduce:animate-none" />
-                <span className="relative size-2.5 rounded-full bg-whatsapp" />
-              </span>
-              Open 24 hours · {airport.terminals.map(noBreak).join(" and ")}
+            <p className="eyebrow text-foreground/80">
+              {airport.terminals.map(noBreak).join(" and ")}
             </p>
           </Reveal>
-          <h1 id="hero-heading" className="mt-8 max-w-4xl type-hero font-bold">
+          <h1 id="hero-heading" className="mt-5 max-w-4xl type-hero font-bold">
             {headline.map((line, index) => (
               <MaskLine
                 key={line}
@@ -60,18 +60,19 @@ export function Hero() {
             ))}
           </h1>
           <Reveal onLoad fade={false} delay={0.2 + afterHeadline}>
-            <p className="mt-8 max-w-xl type-lead text-foreground/85">
+            <p className="mt-6 max-w-xl type-lead text-foreground/85">
               Tell us where and when, and we send you a quote before you book. Landing late? We
               follow your flight, so your driver is there when you land.
             </p>
           </Reveal>
-          <Reveal onLoad delay={0.3 + afterHeadline}>
-            <CtaPair className="mt-10" />
+          {/* Phones get the booking card and the floating buttons instead of a second pair. */}
+          <Reveal onLoad delay={0.3 + afterHeadline} className="hidden lg:block">
+            <CtaPair className="mt-8" />
           </Reveal>
         </div>
       </div>
 
-      <div id="booking" className="relative z-10 container-page -mt-28 lg:-mt-32">
+      <div id="booking" className="relative z-10 container-page -mt-24 lg:-mt-36">
         <Reveal onLoad delay={0.45 + afterHeadline}>
           <BookingCard />
         </Reveal>
