@@ -35,7 +35,7 @@ export function SiteFooter() {
           >
             <Logo className="text-2xl" />
           </Link>
-          <p className="mt-6 max-w-xs">Fixed-fare taxis to and from {siteConfig.airport.name}.</p>
+          <p className="mt-6 max-w-xs">Airport taxis to and from {siteConfig.airport.name}.</p>
         </div>
 
         <nav aria-label="Footer" className="col-span-6 sm:col-span-3 lg:col-span-2">

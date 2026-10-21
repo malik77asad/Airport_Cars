@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/utils";
 export const metadata: Metadata = pageMetadata(
   "/faq",
   "Frequently Asked Questions",
-  `Answers about fixed fares, booking, flight delays, terminals, child seats, payment and changes for taxis to and from ${siteConfig.airport.name}.`,
+  `Answers about fares, booking, flight delays, terminals, child seats, payment and changes for taxis to and from ${siteConfig.airport.name}.`,
 );
 
 function groupId(title: string) {
@@ -56,7 +56,7 @@ export default function FaqPage() {
 
         <FinalCta
           title="Still have a question?"
-          lead="Call or message us. We answer day and night, and we confirm your fixed fare before you book."
+          lead="Call or message us. We answer day and night, and we quote your fare before you book."
         />
       </main>
       <MobileCtaBar />

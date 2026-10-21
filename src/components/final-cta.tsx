@@ -34,7 +34,7 @@ export function FinalCta({
           </a>
           <CtaPair whatsappUrl={whatsappUrl} className="mt-12 lg:mt-16" />
           <p className="mt-8 text-sm text-muted-foreground">
-            Open 24 hours. Your fixed fare is confirmed before you book.
+            Open 24 hours. Your fare is quoted before you book.
           </p>
         </div>
       </Reveal>

@@ -7,7 +7,7 @@ import { noBreak } from "@/lib/utils";
 
 const { airport } = siteConfig;
 
-const headline = ["Taxis to and from", `${airport.name},`, "at a fixed price."];
+const headline = ["Taxis to and from", `${airport.name},`, "quoted upfront."];
 const LINE_STAGGER = 0.08;
 const afterHeadline = headline.length * LINE_STAGGER;
 

@@ -85,7 +85,7 @@ export const steps: readonly Step[] = [
       "Fill in the form and send it on WhatsApp, or call us with where, when and how many.",
   },
   {
-    title: "Get your fixed fare",
+    title: "Get your quote",
     description: "We reply with the price and check the details with you before you book.",
   },
   {
@@ -160,7 +160,7 @@ export const services: readonly Service[] = [
     id: "airport-transfers",
     title: "Airport transfers",
     description: `Your door to ${airport.name} and back, at a fare agreed before you book.`,
-    body: `We drive you from your door to ${airport.name}, ${terminalsOr}, and collect you from the terminal when you come home. Your fare is fixed and confirmed before you book, and it does not change because of traffic or a longer route on the day. On airport pickups we monitor your flight, so the pickup is planned around when you actually land.`,
+    body: `We drive you from your door to ${airport.name}, ${terminalsOr}, and collect you from the terminal when you come home. We quote your fare before you book. If the journey changes on the day, for example extra stops or a different drop-off, the fare may change to match. On airport pickups we monitor your flight, so the pickup is planned around when you actually land.`,
     tellUs: [
       "Pickup or drop-off address",
       "Date and time",
@@ -198,7 +198,7 @@ export const services: readonly Service[] = [
     id: "executive-corporate",
     title: "Executive and corporate",
     description: "Executive cars for business trips and corporate travel.",
-    body: `Executive cars for business trips and corporate travel. Our executive car is a ${executive.example}. As with every journey, the fare is fixed and confirmed before you book.`,
+    body: `Executive cars for business trips and corporate travel. Our executive car is a ${executive.example}. As with every journey, the fare is quoted before you book.`,
     tellUs: [
       "Pickup address and time",
       "Flight number for airport pickups",
@@ -298,7 +298,7 @@ export const areas: readonly Area[] = [
       {
         question: "Is it worth booking a taxi for such a short trip?",
         answer:
-          "Many people do, especially for early flights or with heavy luggage. You get a fixed fare agreed in advance and a driver at your door at the agreed time.",
+          "Many people do, especially for early flights or with heavy luggage. You get a quote in advance and a driver at your door at the agreed time.",
       },
       {
         question: "Do you cover Handforth and Styal?",
@@ -328,7 +328,7 @@ export const areas: readonly Area[] = [
       {
         question: "Do you also cover Hale, Hale Barns and Timperley?",
         answer:
-          "We do. Message us with the street and postcode and we will come back to you with the fixed fare.",
+          "We do. Message us with the street and postcode and we will come back to you with a quote.",
       },
     ],
     nearby: ["sale", "wilmslow", "didsbury"],
@@ -377,8 +377,7 @@ export const areas: readonly Area[] = [
       },
       {
         question: "Do you cover Brooklands and Ashton upon Mersey?",
-        answer:
-          "Yes, both are part of Sale. Send your address on WhatsApp or call us for a fixed fare.",
+        answer: "Yes, both are part of Sale. Send your address on WhatsApp or call us for a quote.",
       },
     ],
     nearby: ["altrincham", "didsbury", "salford"],
@@ -395,9 +394,9 @@ export const faqGroups: readonly FaqGroup[] = [
     title: "Fares and booking",
     faqs: [
       {
-        question: "How do fixed fares work?",
+        question: "How is the fare worked out?",
         answer:
-          "We confirm the full fare for your journey before you book, and that is the price you pay. It does not change because of traffic or a longer route on the day.",
+          "We quote the fare for your journey before you book. If the journey changes on the day, for example extra stops or a different drop-off address, the fare may change to match the new journey.",
       },
       {
         question: "How far in advance should I book?",
@@ -445,7 +444,7 @@ export const faqs: readonly Faq[] = faqGroups.flatMap((group) => group.faqs);
 
 // The questions people ask most, shown on the home page.
 const homeFaqQuestions = new Set([
-  "How do fixed fares work?",
+  "How is the fare worked out?",
   "What happens if my flight is delayed?",
   "Which terminal should I choose?",
   "How far in advance should I book?",

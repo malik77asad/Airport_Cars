@@ -14,8 +14,8 @@ import { homeFaqs } from "@/config/content";
 import { siteConfig } from "@/config/site";
 import { pageOpenGraph } from "@/lib/utils";
 
-const title = `${siteConfig.airport.name} Taxi with Fixed Fares | ${siteConfig.name}`;
-const description = `Fixed-fare taxis to and from ${siteConfig.airport.name}, ${siteConfig.airport.terminals.join(" and ")}. Open 24 hours. Send your journey on WhatsApp or call us for a quote.`;
+const title = `${siteConfig.airport.name} Taxi Transfers | ${siteConfig.name}`;
+const description = `Taxis to and from ${siteConfig.airport.name}, ${siteConfig.airport.terminals.join(" and ")}. Open 24 hours. Send your journey on WhatsApp or call us for a quote.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },

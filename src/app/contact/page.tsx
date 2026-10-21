@@ -34,7 +34,7 @@ export default function ContactPage() {
             { name: "Contact", path: "/contact" },
           ]}
           title="Call or message us, day or night."
-          lead="Tell us your journey and we reply with your fixed fare. The phone is answered 24 hours a day."
+          lead="Tell us your journey and we reply with a quote. The phone is answered 24 hours a day."
         />
 
         <section aria-labelledby="channels-heading" className="section-y">
@@ -105,7 +105,7 @@ export default function ContactPage() {
                 What to include in your message.
               </h2>
               <p className="mt-6 max-w-sm text-muted-foreground">
-                With these details we can work out your fixed fare.
+                With these details we can work out your fare.
               </p>
             </Reveal>
             <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7">

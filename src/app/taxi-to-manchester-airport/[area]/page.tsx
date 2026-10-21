@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: AreaPageProps): Promise<Metad
   const baseTitle = `${area.area} to ${airport.name} Taxi`;
   const brandedTitle = `${baseTitle} | ${siteConfig.name}`;
   const title = brandedTitle.length <= MAX_TITLE_LENGTH ? brandedTitle : baseTitle;
-  const description = `Fixed-fare taxi between ${area.area} and ${airport.name}, ${airport.terminals.join(" and ")}. About ${area.approxTime}. Book by WhatsApp or phone, 24/7.`;
+  const description = `Taxi between ${area.area} and ${airport.name}, ${airport.terminals.join(" and ")}. About ${area.approxTime}. Book by WhatsApp or phone, 24/7.`;
   const path = areaPath(area.slug);
 
   return {
@@ -148,8 +148,8 @@ export default async function AreaPage({ params }: AreaPageProps) {
           title="How to book"
           lead={
             <>
-              Send us your journey on WhatsApp or give us a call. We reply with your fixed fare and
-              confirm the details with you before you book. You can also use the{" "}
+              Send us your journey on WhatsApp or give us a call. We reply with a quote and confirm
+              the details with you before you book. You can also use the{" "}
               <Link
                 href="/#booking"
                 className="font-semibold text-accent underline underline-offset-4"

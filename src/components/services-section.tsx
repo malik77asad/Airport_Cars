@@ -21,8 +21,7 @@ export function ServicesSection() {
             {airport.terminals.map(noBreak).join(" or ")}, day and night.
           </p>
           <p className="mt-6 max-w-md text-muted-foreground">
-            Send us the journey and we reply with a fixed fare. That is the price you pay, whatever
-            the traffic does on the day.
+            Send us the journey and we reply with a quote, so you know the fare before you book.
           </p>
           <ArrowLink href="/services" className="mt-6">
             All services

@@ -209,7 +209,7 @@ export function BookingCard() {
 
   return (
     <div className="rounded-lg border bg-card p-6 text-card-foreground sm:p-8">
-      <h2 className="font-heading type-h3">Get your fixed fare</h2>
+      <h2 className="font-heading type-h3">Get your quote</h2>
 
       <form noValidate onSubmit={handleSubmit} className="mt-6 grid gap-6 [counter-reset:step]">
         <fieldset className="grid gap-2">
@@ -297,9 +297,7 @@ export function BookingCard() {
             <ButtonArrow />
           </button>
           <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
-            <p className="py-2 text-muted-foreground">
-              No payment now. We reply with your fixed fare.
-            </p>
+            <p className="py-2 text-muted-foreground">No payment now. We reply with a quote.</p>
             <a
               href={contactLinks.phone}
               className="inline-flex min-h-12 items-center font-semibold whitespace-nowrap"

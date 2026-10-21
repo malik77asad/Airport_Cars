@@ -28,12 +28,11 @@ export default function TermsPage() {
         {siteConfig.airport.name}.
       </p>
 
-      <h2>Quotes and fixed fares</h2>
+      <h2>Quotes and fares</h2>
       <p>
-        Your fare is as confirmed at booking. It is fixed for the journey as booked and does not
-        change because of traffic or the route taken on the day. If the journey details change, for
-        example a different pickup address, extra stops or more passengers, we will confirm any
-        change to the fare with you before the journey.
+        Your fare is quoted before you book and is based on the journey as booked. If the journey
+        details change, for example a different pickup or drop-off address, extra stops, waiting
+        time or more passengers, the fare may change and we will tell you about the change.
       </p>
 
       <h2>Making a booking</h2>

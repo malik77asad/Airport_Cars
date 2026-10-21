@@ -137,7 +137,7 @@ function formatReadableDateTime(value: string) {
   return `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute}`;
 }
 
-const DEFAULT_WHATSAPP_MESSAGE = `Hello ${siteConfig.name}, I would like a fixed price quote.`;
+const DEFAULT_WHATSAPP_MESSAGE = `Hello ${siteConfig.name}, I would like a quote.`;
 
 /** A wa.me link that opens WhatsApp with the given message ready to send. */
 export function buildGeneralWhatsAppUrl(text = DEFAULT_WHATSAPP_MESSAGE) {
@@ -147,14 +147,14 @@ export function buildGeneralWhatsAppUrl(text = DEFAULT_WHATSAPP_MESSAGE) {
 /** A WhatsApp quote request for one vehicle type. */
 export function buildVehicleWhatsAppUrl(vehicle: string) {
   return buildGeneralWhatsAppUrl(
-    `Hello ${siteConfig.name}, I am interested in the ${vehicle}. Please send me a fixed price quote.`,
+    `Hello ${siteConfig.name}, I am interested in the ${vehicle}. Please send me a quote.`,
   );
 }
 
 /** A WhatsApp quote request that names the pickup area. */
 export function buildAreaWhatsAppUrl(area: string) {
   return buildGeneralWhatsAppUrl(
-    `Hello ${siteConfig.name}, I would like a fixed price quote for a taxi between ${area} and ${siteConfig.airport.name}.`,
+    `Hello ${siteConfig.name}, I would like a quote for a taxi between ${area} and ${siteConfig.airport.name}.`,
   );
 }
 

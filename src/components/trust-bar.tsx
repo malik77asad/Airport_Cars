@@ -2,7 +2,7 @@ import { siteConfig } from "@/config/site";
 
 const items = [
   ...(siteConfig.licensed ? ["Licensed operator"] : []),
-  "Fixed price confirmed before you book",
+  "Fare quoted before you book",
   "Open 24 hours",
   "Flight monitoring on airport pickups",
 ];
