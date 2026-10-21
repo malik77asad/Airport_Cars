@@ -41,7 +41,7 @@ fails to build if it is missing or points to localhost.
 - **Large screens**: the sticky header carries the Call Now and WhatsApp buttons, so no other pair
   is shown on the page at the same time.
 - **Phones and tablets**: round Call and WhatsApp buttons float on the bottom right of every page.
-  On the home page a "Get a price" pill on the bottom left brings the visitor back to the booking
+  On the home page a "Get a quote" pill on the bottom left brings the visitor back to the booking
   card once it has scrolled away.
 
 ## Editing the site

@@ -4,7 +4,7 @@ import { AreasSection } from "@/components/areas-section";
 import { FaqSection } from "@/components/faq-section";
 import { FinalCta } from "@/components/final-cta";
 import { FleetSection } from "@/components/fleet-section";
-import { GetPricePill } from "@/components/get-price-pill";
+import { GetQuotePill } from "@/components/get-quote-pill";
 import { Hero } from "@/components/hero";
 import { HowItWorks } from "@/components/how-it-works";
 import { ServicesSection } from "@/components/services-section";
@@ -45,7 +45,7 @@ export default function HomePage() {
         showPhoneNumber={false}
         className="bg-subtle"
       />
-      <GetPricePill />
+      <GetQuotePill />
     </main>
   );
 }

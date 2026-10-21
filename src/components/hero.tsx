@@ -1,8 +1,9 @@
-import { MapPin, MessageCircle, Smartphone, Wallet } from "lucide-react";
+import { ArrowDown, MapPin, MessageCircle, Smartphone, Wallet } from "lucide-react";
 
 import { BookingCard } from "@/components/booking-card";
 import { ParallaxImage } from "@/components/parallax-image";
 import { MaskLine, Reveal } from "@/components/reveal";
+import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { noBreak } from "@/lib/utils";
 
@@ -44,19 +45,26 @@ export function Hero() {
             aria-hidden
             className="absolute -top-1/4 -left-1/4 size-[60rem] max-w-none rounded-full bg-[radial-gradient(closest-side,rgb(31_94_255/0.35),transparent)]"
           />
+          {/* Below lg the photo's bottom edge fades into the page, ahead of the booking card. */}
+          <div
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-b from-transparent to-background lg:hidden"
+          />
         </div>
 
         {/*
-         * The bottom padding is the booking card's overlap plus a 32px gap, so the card always sits
-         * 32px below the last line of the hero on every screen. The booking card is the hero's
-         * action; phones read headline, one line, then the card, with its direction toggle and
-         * first field above the fold.
+         * Below lg the hero fills the first screen on its own: the band starts under the
+         * transparent header, so a 100svh minimum leaves 100svh minus the header for the hero's
+         * content (a minimum, so short phones still fit everything). The content sits at the
+         * bottom, ending with a "Get a quote" button that jumps to the booking card below; the
+         * bottom padding keeps it clear of the fade. From lg the bottom padding is the booking
+         * card's overlap plus a 32px gap, so the card sits 32px below the last line of the hero.
          */}
-        <div className="container-page flex flex-col pt-[calc(var(--header-height)+1.25rem)] pb-24 lg:pt-[calc(var(--header-height)+4rem)] lg:pb-44">
-          <Reveal onLoad className="hidden lg:block">
+        <div className="container-page flex flex-col pt-[calc(var(--header-height)+1.5rem)] pb-24 max-lg:min-h-svh max-lg:justify-end lg:pt-[calc(var(--header-height)+4rem)] lg:pb-44">
+          <Reveal onLoad>
             <p className="badge">{airport.terminals.map(noBreak).join(" and ")}</p>
           </Reveal>
-          <h1 id="hero-heading" className="max-w-4xl type-hero font-extrabold lg:mt-5">
+          <h1 id="hero-heading" className="mt-4 max-w-4xl type-hero font-extrabold lg:mt-5">
             {headline.map((line, index) => (
               <MaskLine
                 key={line}
@@ -77,10 +85,20 @@ export function Hero() {
               </span>
             </p>
           </Reveal>
+          {/* Phones and tablets: the hero's one action. CSS smooth scrolling honours reduced motion. */}
+          <Reveal onLoad delay={0.15 + afterHeadline} className="mt-8 lg:hidden">
+            <Button asChild className="h-13 px-7">
+              <a href="#booking">
+                Get a quote
+                <ArrowDown aria-hidden className="size-4" />
+              </a>
+            </Button>
+          </Reveal>
         </div>
       </div>
 
-      <div id="booking" className="relative z-10 container-page -mt-16 lg:-mt-36">
+      {/* Below lg the card is its own block under the hero; from lg it overlaps the hero's foot. */}
+      <div id="booking" className="relative z-10 container-page mt-8 lg:-mt-36">
         <Reveal onLoad delay={0.15 + afterHeadline}>
           <BookingCard />
         </Reveal>
