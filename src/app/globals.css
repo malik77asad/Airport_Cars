@@ -12,50 +12,57 @@
 @custom-variant can-hover (@media (hover: hover) and (pointer: fine));
 
 /*
- * Brand palette: the single place to edit for a rebrand. The site is dark-first; semantic tokens
- * below (background, primary, accent, ...) are derived from these and mapped to Tailwind.
+ * Brand palette: the single place to edit for a rebrand. The site is light-first: white canvas,
+ * ink text and an electric blue accent. Semantic tokens below are derived from these and mapped
+ * to Tailwind. Dark bands (hero photo, closing call to action, footer) use the on-dark utility.
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --brand-ink: #07090d;
-  --brand-graphite: #0e131b;
-  --brand-surface: #151b26;
-  --brand-line: #243044;
-  --brand-text: #f4f7fb;
-  --brand-muted: #9aa7ba;
-  --brand-blue: #2563eb;
-  --brand-blue-hover: #1d4ed8;
-  --brand-accent: #60a5fa;
+  --brand-ink: #0b1220;
+  --brand-canvas: #ffffff;
+  --brand-subtle: #f4f7fc;
+  --brand-tint: #eaf0ff;
+  --brand-line: #e2e8f2;
+  --brand-field: #7b879b;
+  --brand-muted: #5b6b82;
+  --brand-blue: #1f5eff;
+  --brand-blue-hover: #1648d6;
+  --brand-blue-soft: #7ea6ff;
   --brand-whatsapp: #25d366;
   --brand-whatsapp-ink: #06210f;
-  --brand-danger: #f87171;
-  /* The one light band (the home fleet section) and the colours that stay AA on it. */
-  --brand-ice: #f2f6fc;
-  --brand-ice-muted: #475569;
-  --brand-ice-line: #d5deea;
-  --brand-ice-raised: #e3eaf4;
+  --brand-danger: #dc2626;
+  /* Dark bands and the colours that stay AA on them. */
+  --brand-night: #0b1220;
+  --brand-night-raised: #131c2e;
+  --brand-night-line: #26324a;
+  --brand-night-muted: #a9b6cc;
+  --brand-night-danger: #fca5a5;
+  /* The logo mark. */
+  --brand-amber: #f5b301;
+  --brand-orange: #f97316;
+  --brand-sky: #38bdf8;
 
-  --background: var(--brand-ink);
-  --foreground: var(--brand-text);
-  --card: var(--brand-surface);
-  --card-foreground: var(--brand-text);
-  --popover: var(--brand-surface);
-  --popover-foreground: var(--brand-text);
+  --background: var(--brand-canvas);
+  --foreground: var(--brand-ink);
+  --card: var(--brand-canvas);
+  --card-foreground: var(--brand-ink);
+  --popover: var(--brand-canvas);
+  --popover-foreground: var(--brand-ink);
   --primary: var(--brand-blue);
   --primary-hover: var(--brand-blue-hover);
   --primary-foreground: #ffffff;
-  --accent: var(--brand-accent);
-  --accent-foreground: var(--brand-ink);
-  --muted: var(--brand-graphite);
+  --accent: var(--brand-blue);
+  --accent-foreground: #ffffff;
+  --muted: var(--brand-subtle);
   --muted-foreground: var(--brand-muted);
   --destructive: var(--brand-danger);
   --whatsapp: var(--brand-whatsapp);
   --whatsapp-foreground: var(--brand-whatsapp-ink);
   --border: var(--brand-line);
-  --input: var(--brand-line);
-  --ring: var(--brand-accent);
-  --radius: 1rem;
+  --input: var(--brand-field);
+  --ring: var(--brand-blue);
+  --radius: 1.5rem;
 
   --header-height: 4.5rem;
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -81,16 +88,27 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-graphite: var(--brand-graphite);
+  --color-subtle: var(--brand-subtle);
+  --color-tint: var(--brand-tint);
+  --color-night: var(--brand-night);
+  --color-brand-amber: var(--brand-amber);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-navy: var(--brand-ink);
+  --color-brand-sky: var(--brand-sky);
 
-  --font-sans: var(--font-manrope);
-  --font-heading: var(--font-sora);
+  --font-sans: var(--font-jakarta);
+  --font-heading: var(--font-jakarta);
+
+  /* Soft, layered shadows tinted with ink; "glow" is the blue lift under primary actions. */
+  --shadow-soft: 0 1px 2px rgb(11 18 32 / 0.04), 0 8px 24px -12px rgb(11 18 32 / 0.12);
+  --shadow-float: 0 2px 6px rgb(11 18 32 / 0.04), 0 32px 64px -24px rgb(11 18 32 / 0.28);
+  --shadow-lift: 0 2px 6px rgb(11 18 32 / 0.05), 0 28px 48px -20px rgb(31 94 255 / 0.35);
 
   --ease-out-quart: var(--ease-out-quart);
 
-  /* Radii: buttons are pills (rounded-full), inputs 12px, cards 16px. */
+  /* Radii: buttons are pills (rounded-full), fields 16px, cards 24px. */
   --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
+  --radius-md: 1rem;
   --radius-lg: var(--radius);
 }
 
@@ -117,7 +135,7 @@
   --spacing-gutter: 1.5rem;
   --spacing-gutter-lg: 3rem;
   --spacing-section: 6rem;
-  --spacing-section-lg: 10rem;
+  --spacing-section-lg: 8rem;
   --container-page: 80rem;
 }
 
@@ -142,7 +160,7 @@
   contain-intrinsic-size: auto 60rem;
 }
 
-/* Vertical rhythm for full sections: 96px on mobile, 160px on desktop. Rendering is deferred. */
+/* Vertical rhythm for full sections: 96px on mobile, 128px on desktop. Rendering is deferred. */
 @utility section-y {
   padding-block: var(--spacing-section);
   content-visibility: auto;
@@ -165,47 +183,63 @@
 }
 
 /*
- * The single light band. Re-points the semantic tokens inside it, so text, muted text,
- * hairlines, links and focus rings all stay AA on the ice background.
+ * Dark bands: the hero photo, the closing call to action and the footer. Re-points the semantic
+ * tokens inside, so text, muted text, hairlines, links and focus rings all stay AA on ink. It
+ * sets no background, so it also works over a photo.
  */
-@utility on-light {
-  color-scheme: light;
-  --foreground: var(--brand-ink);
-  --muted: var(--brand-ice-raised);
-  --muted-foreground: var(--brand-ice-muted);
-  --border: var(--brand-ice-line);
-  --accent: var(--brand-blue);
-  --ring: var(--brand-blue);
-  background-color: var(--brand-ice);
-  color: var(--brand-ink);
+@utility on-dark {
+  color-scheme: dark;
+  --foreground: #ffffff;
+  --card: var(--brand-night-raised);
+  --card-foreground: #ffffff;
+  --muted: var(--brand-night-raised);
+  --muted-foreground: var(--brand-night-muted);
+  --border: var(--brand-night-line);
+  --input: var(--brand-night-muted);
+  --accent: var(--brand-blue-soft);
+  --ring: var(--brand-blue-soft);
+  --destructive: var(--brand-night-danger);
+  color: var(--foreground);
+}
+
+/* Frosted glass: translucent white over whatever sits behind, with a hairline edge. */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+
+/* The same frosted glass, tinted for use on photos and dark bands. */
+@utility glass-dark {
+  background-color: rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
 }
 
 @utility type-display {
   font-size: var(--type-display);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
 }
 
 /*
  * The home hero headline. Below lg it scales with the screen so its longest line,
- * "Manchester Airport," (about 9.9em wide in Sora), always fits with a little room to spare,
- * keeping the headline to three lines on phones. From lg it shares a row with the booking card
- * and tops out at 4rem.
+ * "Manchester Airport" (about 9.4em wide in Plus Jakarta Sans), always fits with a little room
+ * to spare, keeping the headline to three lines on phones. From lg it tops out at 4.75rem.
  */
 @utility type-hero {
-  font-size: min(calc((100vw - 2 * var(--spacing-gutter)) / 10.5), 4.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-size: min(calc((100vw - 2 * var(--spacing-gutter)) / 10), 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
 
   @media (width >= 64rem) {
-    font-size: clamp(2.75rem, 0.25rem + 4.1vw, 4rem);
+    font-size: clamp(3.5rem, 0.5rem + 4.6vw, 4.75rem);
   }
 }
 
 @utility type-h2 {
   font-size: var(--type-h2);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
 @utility type-h3 {
@@ -313,16 +347,6 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-
-  /*
-   * Phones keep room under the footer for the fixed call-to-action bar. The bar is rendered just
-   * before the footer, so a sibling selector finds it without an expensive :has() on the body.
-   */
-  @media (width < 48rem) {
-    [data-slot="mobile-cta-bar"] ~ footer {
-      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
-    }
-  }
 }
 
 /*
@@ -396,14 +420,95 @@
   }
 }
 
-/* Numbered steps in the booking form: the form resets the counter, each step-number adds one. */
-@utility step-number {
-  font-size: var(--type-eyebrow);
-  font-variant-numeric: tabular-nums;
-  color: var(--muted-foreground);
+/*
+ * 3D tilt for fleet cards. TiltCard sets --tilt-x, --tilt-y and the glare position from the
+ * pointer; the card eases back flat when the pointer leaves. Off with reduced motion.
+ */
+@utility tilt {
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    translateY(var(--tilt-lift, 0px));
+  transition:
+    transform 600ms var(--ease-out-quart),
+    box-shadow 600ms var(--ease-out-quart);
 
-  &::before {
-    counter-increment: step;
-    content: counter(step, decimal-leading-zero);
+  &[data-tilting] {
+    transition:
+      transform 120ms linear,
+      box-shadow 600ms var(--ease-out-quart);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition: none;
+  }
+}
+
+@utility tilt-glare {
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 0%),
+    rgb(255 255 255 / 0.45),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out-quart);
+
+  :where([data-tilting]) & {
+    opacity: 1;
+  }
+}
+
+/*
+ * Floating contact buttons. Each scales in after load (WhatsApp 100ms after Call), then a ripple
+ * ring in the button's colour pulses out three times and stops. --fab-color, --fab-delay and
+ * --ripple-delay are set per button. Reduced motion: no entrance and no ripple.
+ */
+@keyframes fab-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fab-ripple {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@utility fab-enter {
+  animation: fab-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--fab-delay, 600ms) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility fab-ripple {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 2px solid var(--fab-color);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: fab-ripple 1.6s var(--ease-out-quart) var(--ripple-delay, 1300ms) 3;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
   }
 }

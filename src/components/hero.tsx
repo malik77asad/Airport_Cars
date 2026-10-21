@@ -7,42 +7,47 @@ import { noBreak } from "@/lib/utils";
 
 const { airport } = siteConfig;
 
-const headline = ["Taxis to and from", `${airport.name},`, "quoted upfront."];
+const headline = ["Relax, your ride to", airport.name, "is sorted."];
 const LINE_STAGGER = 0.08;
 const afterHeadline = headline.length * LINE_STAGGER;
 
 export function Hero() {
   return (
-    <section
-      aria-labelledby="hero-heading"
-      className="relative isolate -mt-(--header-height) bg-background"
-    >
-      {/* Below lg the photo fills the first screen only; the booking card follows on ink. */}
-      <div className="absolute inset-x-0 top-0 -z-10 h-svh lg:h-full">
-        <ParallaxImage
-          mode="hero"
-          settle
-          src="/images/hero.jpg"
-          alt="View from an aircraft window of the wing tip above a busy motorway lined with trees"
-          priority
-          fetchPriority="high"
-          sizes="(max-width: 1023px) 150vw, 100vw"
-          imageClassName="object-cover object-[60%_45%]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-linear-to-b from-background/60 via-background/75 to-background lg:bg-linear-to-r lg:from-background/90 lg:via-background/70 lg:to-background/45"
-        />
-      </div>
+    <section aria-labelledby="hero-heading" className="relative isolate -mt-(--header-height)">
+      <div className="relative isolate overflow-hidden on-dark">
+        <div className="absolute inset-0 -z-10 bg-night">
+          <ParallaxImage
+            mode="hero"
+            settle
+            src="/images/hero.jpg"
+            alt="View from an aircraft window of the wing tip above a busy motorway lined with trees"
+            priority
+            fetchPriority="high"
+            sizes="(max-width: 1023px) 150vw, 100vw"
+            imageClassName="object-cover object-[60%_45%]"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-linear-to-b from-night/70 via-night/55 to-night/85 lg:bg-linear-to-r lg:from-night/90 lg:via-night/60 lg:to-night/20"
+          />
+          {/* A soft blue bloom behind the headline. */}
+          <div
+            aria-hidden
+            className="absolute -top-1/4 -left-1/4 size-[60rem] max-w-none rounded-full bg-[radial-gradient(closest-side,rgb(31_94_255/0.35),transparent)]"
+          />
+        </div>
 
-      <div className="container-page grid-page gap-y-12 pt-(--header-height) lg:min-h-svh lg:content-end lg:items-end lg:pb-16">
-        <div className="col-span-12 flex flex-col justify-end pt-24 md:min-h-[calc(100svh-var(--header-height))] md:pt-0 md:pb-16 lg:col-span-7 lg:min-h-0 lg:pb-0">
+        <div className="container-page flex min-h-svh flex-col justify-center pt-[calc(var(--header-height)+3rem)] pb-40 lg:min-h-[min(100svh,60rem)] lg:pb-48">
           <Reveal onLoad>
-            <p className="eyebrow text-foreground/80">
-              {airport.terminals.map(noBreak).join(" and ")}
+            <p className="inline-flex items-center gap-3 rounded-full glass-dark py-2 pr-4 pl-3 text-sm font-medium">
+              <span aria-hidden className="relative flex size-2.5">
+                <span className="absolute inset-0 animate-ping rounded-full bg-whatsapp opacity-60 motion-reduce:animate-none" />
+                <span className="relative size-2.5 rounded-full bg-whatsapp" />
+              </span>
+              Open 24 hours · {airport.terminals.map(noBreak).join(" and ")}
             </p>
           </Reveal>
-          <h1 id="hero-heading" className="mt-6 type-hero">
+          <h1 id="hero-heading" className="mt-8 max-w-4xl type-hero font-bold">
             {headline.map((line, index) => (
               <MaskLine
                 key={line}
@@ -56,23 +61,20 @@ export function Hero() {
           </h1>
           <Reveal onLoad fade={false} delay={0.2 + afterHeadline}>
             <p className="mt-8 max-w-xl type-lead text-foreground/85">
-              Tell us where and when. We confirm the fare before you book, and on airport pickups we
-              follow your flight so your driver is there when you land.
+              Tell us where and when, and we send you a quote before you book. Landing late? We
+              follow your flight, so your driver is there when you land.
             </p>
           </Reveal>
           <Reveal onLoad delay={0.3 + afterHeadline}>
             <CtaPair className="mt-10" />
           </Reveal>
         </div>
+      </div>
 
-        <div
-          id="booking"
-          className="relative z-10 col-span-12 -mb-20 md:col-span-9 lg:col-span-5 lg:mb-0"
-        >
-          <Reveal onLoad delay={0.45 + afterHeadline}>
-            <BookingCard />
-          </Reveal>
-        </div>
+      <div id="booking" className="relative z-10 container-page -mt-28 lg:-mt-32">
+        <Reveal onLoad delay={0.45 + afterHeadline}>
+          <BookingCard />
+        </Reveal>
       </div>
     </section>
   );

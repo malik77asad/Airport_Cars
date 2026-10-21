@@ -6,10 +6,8 @@ import { FinalCta } from "@/components/final-cta";
 import { FleetSection } from "@/components/fleet-section";
 import { Hero } from "@/components/hero";
 import { HowItWorks } from "@/components/how-it-works";
-import { MobileCtaBar } from "@/components/mobile-cta-bar";
-import { PhotoBand } from "@/components/photo-band";
 import { ServicesSection } from "@/components/services-section";
-import { TrustBar } from "@/components/trust-bar";
+import { WhyChooseUs } from "@/components/why-choose-us";
 import { homeFaqs } from "@/config/content";
 import { siteConfig } from "@/config/site";
 import { pageOpenGraph } from "@/lib/utils";
@@ -26,27 +24,23 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <>
-      <main id="main" className="flex-1">
-        <Hero />
-        <TrustBar />
-        <ServicesSection />
-        <PhotoBand />
-        <FleetSection />
-        <HowItWorks />
-        <AreasSection />
-        <FaqSection
-          id="faq"
-          title="Before you book."
-          description="The questions we hear most, answered in a line or two."
-          faqs={homeFaqs}
-          moreHref="/faq"
-          withCta
-          className="bg-graphite"
-        />
-        <FinalCta />
-      </main>
-      <MobileCtaBar />
-    </>
+    <main id="main" className="flex-1">
+      <Hero />
+      <WhyChooseUs />
+      <FleetSection />
+      <HowItWorks />
+      <ServicesSection />
+      <AreasSection />
+      <FaqSection
+        id="faq"
+        title="Before you book."
+        description="The questions we hear most, answered in a line or two."
+        faqs={homeFaqs}
+        moreHref="/faq"
+        withCta
+        className="bg-subtle"
+      />
+      <FinalCta />
+    </main>
   );
 }

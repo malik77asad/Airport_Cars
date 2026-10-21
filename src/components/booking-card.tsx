@@ -6,8 +6,6 @@ import * as z from "zod/mini";
 
 import { ctaClassName, CtaChip, WhatsAppIcon } from "@/components/cta-buttons";
 import { ButtonArrow } from "@/components/ui/button";
-import { fieldClassName, Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { contactLinks, siteConfig } from "@/config/site";
 import {
   bookingSearchSchema,
@@ -32,8 +30,8 @@ type FieldName = Exclude<keyof BookingSearch, "direction">;
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const directionOptions = [
-  { value: "to-airport", label: "To airport", icon: PlaneTakeoff },
-  { value: "from-airport", label: "From airport", icon: PlaneLanding },
+  { value: "to-airport", label: "To the airport", icon: PlaneTakeoff },
+  { value: "from-airport", label: "From the airport", icon: PlaneLanding },
 ] as const;
 
 const passengerOptions = Array.from({ length: MAX_PASSENGERS }, (_, index) => String(index + 1));
@@ -44,21 +42,33 @@ function fieldOrder(direction: Direction): FieldName[] {
     : ["terminal", "location", "dateTime", "passengers"];
 }
 
+/*
+ * Each field is a "segment": a rounded box holding a small label above a borderless control, so
+ * the whole box is the target and shows the focus ring. From xl the segments join into a single
+ * search bar, like the ones on travel sites, with the submit button at its end.
+ */
+const segmentClass =
+  "relative grid content-center gap-1 rounded-md border border-input bg-background px-4 py-2.5 transition-[border-color,box-shadow,background-color] duration-300 ease-out-quart hover:border-foreground/60 has-focus-visible:border-ring has-focus-visible:shadow-[0_0_0_1px_var(--ring)] has-aria-invalid:border-destructive motion-reduce:transition-none xl:min-h-16 xl:rounded-full xl:border-transparent xl:px-5 xl:hover:border-transparent xl:hover:bg-muted xl:has-focus-visible:border-transparent xl:has-focus-visible:bg-muted xl:has-focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] xl:has-aria-invalid:border-transparent xl:has-aria-invalid:shadow-[inset_0_0_0_2px_var(--destructive)]";
+
+/* A hairline between neighbouring segments in the xl search bar. */
+const dividerClass =
+  "xl:after:absolute xl:after:top-1/4 xl:after:-right-px xl:after:h-1/2 xl:after:w-px xl:after:bg-border";
+
+const controlClass =
+  "h-7 w-full min-w-0 border-0 bg-transparent p-0 text-base font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none";
+
+const segmentLabelClass = "text-xs font-semibold tracking-wide text-muted-foreground";
+
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
     <p
       id={id}
-      className="animate-in text-sm font-medium text-destructive duration-300 fade-in-0 motion-reduce:animate-none"
+      className="animate-in text-xs font-medium text-destructive duration-300 fade-in-0 motion-reduce:animate-none"
     >
       {message}
     </p>
   );
-}
-
-/** Step number before a label. CSS counts in document order, so the direction flip renumbers. */
-function StepNumber() {
-  return <span aria-hidden className="step-number" />;
 }
 
 function NativeSelect({ className, ...props }: ComponentProps<"select">) {
@@ -66,15 +76,15 @@ function NativeSelect({ className, ...props }: ComponentProps<"select">) {
     <div className="relative">
       <select
         className={cn(
-          fieldClassName,
-          "cursor-pointer appearance-none pr-10 invalid:text-muted-foreground [&_option]:text-foreground",
+          controlClass,
+          "cursor-pointer appearance-none pr-8 invalid:font-normal invalid:text-muted-foreground [&_option]:text-foreground",
           className,
         )}
         {...props}
       />
       <ChevronDown
         aria-hidden
-        className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 right-0 size-4 -translate-y-1/2 text-muted-foreground"
       />
     </div>
   );
@@ -145,12 +155,11 @@ export function BookingCard() {
   }
 
   const locationField = (
-    <div key="location" className="grid gap-2">
-      <Label htmlFor={fieldId("location")}>
-        <StepNumber />
-        {toAirport ? "Pickup address or postcode" : "Drop-off address or postcode"}
-      </Label>
-      <Input
+    <div key="location" className={cn(segmentClass, dividerClass)}>
+      <label htmlFor={fieldId("location")} className={segmentLabelClass}>
+        {toAirport ? "Pickup address" : "Drop-off address"}
+      </label>
+      <input
         ref={locationRef}
         id={fieldId("location")}
         name="location"
@@ -160,73 +169,56 @@ export function BookingCard() {
         required
         value={values.location}
         onChange={(event) => update("location", event.target.value)}
+        className={controlClass}
         {...errorProps("location")}
       />
       <FieldError id={errorId("location")} message={errors.location} />
     </div>
   );
 
-  const airportField = (
-    <div key="airport" className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
-      <div className="grid gap-2">
-        <p className="flex items-center gap-2 text-sm leading-none font-medium">
-          <StepNumber />
-          {toAirport ? "Drop-off airport" : "Pickup airport"}
-        </p>
-        <p className="flex min-h-12 items-center gap-2 rounded-md bg-muted px-4 font-medium">
-          {toAirport ? (
-            <PlaneTakeoff aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-          ) : (
-            <PlaneLanding aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-          )}
-          {siteConfig.airport.name}
-        </p>
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor={fieldId("terminal")}>Terminal</Label>
-        <NativeSelect
-          ref={terminalRef}
-          id={fieldId("terminal")}
-          name="terminal"
-          required
-          value={values.terminal}
-          onChange={(event) => update("terminal", event.target.value)}
-          {...errorProps("terminal")}
-        >
-          <option value="" disabled hidden>
-            Select terminal
+  const terminalField = (
+    <div key="terminal" className={cn(segmentClass, dividerClass)}>
+      <label htmlFor={fieldId("terminal")} className={segmentLabelClass}>
+        {siteConfig.airport.name}
+      </label>
+      <NativeSelect
+        ref={terminalRef}
+        id={fieldId("terminal")}
+        name="terminal"
+        required
+        value={values.terminal}
+        onChange={(event) => update("terminal", event.target.value)}
+        {...errorProps("terminal")}
+      >
+        <option value="" disabled hidden>
+          Select terminal
+        </option>
+        {siteConfig.airport.terminals.map((terminal) => (
+          <option key={terminal} value={terminal}>
+            {terminal}
           </option>
-          {siteConfig.airport.terminals.map((terminal) => (
-            <option key={terminal} value={terminal}>
-              {terminal}
-            </option>
-          ))}
-        </NativeSelect>
-        <FieldError id={errorId("terminal")} message={errors.terminal} />
-      </div>
+        ))}
+      </NativeSelect>
+      <FieldError id={errorId("terminal")} message={errors.terminal} />
     </div>
   );
 
   return (
-    <div className="rounded-lg border bg-card p-6 text-card-foreground sm:p-8">
-      <h2 className="font-heading type-h3">Get your quote</h2>
-
-      <form noValidate onSubmit={handleSubmit} className="mt-6 grid gap-6 [counter-reset:step]">
-        <fieldset className="grid gap-2">
-          <legend className="mb-2 flex items-center gap-2 text-sm leading-none font-medium">
-            <StepNumber />
-            Journey
-          </legend>
-          <div className="relative grid grid-cols-2 rounded-full border bg-background p-1">
+    <div className="rounded-lg bg-card p-4 shadow-float ring-1 ring-foreground/5 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="px-1 font-heading text-xl font-bold tracking-tight">Get your quote</h2>
+        <fieldset>
+          <legend className="sr-only">Journey</legend>
+          <div className="relative grid grid-cols-2 rounded-full bg-muted p-1 sm:w-80">
             <span
               aria-hidden
               data-from-airport={toAirport ? undefined : ""}
-              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-primary transition-transform duration-500 ease-out-quart data-from-airport:translate-x-full motion-reduce:transition-none"
+              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-background shadow-soft transition-transform duration-500 ease-out-quart data-from-airport:translate-x-full motion-reduce:transition-none"
             />
             {directionOptions.map(({ value, label, icon: Icon }) => (
               <label
                 key={value}
-                className="relative flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold text-muted-foreground transition-colors duration-300 select-none hover:text-foreground has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+                className="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-300 select-none hover:text-foreground has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
               >
                 <input
                   type="radio"
@@ -236,77 +228,86 @@ export function BookingCard() {
                   onChange={() => update("direction", value)}
                   className="sr-only"
                 />
-                <Icon aria-hidden className="size-4" />
+                <Icon aria-hidden className="size-4 max-[399px]:hidden" />
                 {label}
               </label>
             ))}
           </div>
         </fieldset>
+      </div>
 
-        {toAirport ? [locationField, airportField] : [airportField, locationField]}
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.8fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1.05fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_auto] xl:items-center xl:gap-0 xl:rounded-full xl:border xl:border-input xl:bg-background xl:p-2"
+      >
+        {toAirport ? [locationField, terminalField] : [terminalField, locationField]}
 
-        <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
-          <div className="grid gap-2">
-            <Label htmlFor={fieldId("dateTime")}>
-              <StepNumber />
-              Pickup date and time
-            </Label>
-            <Input
-              ref={dateTimeRef}
-              id={fieldId("dateTime")}
-              name="dateTime"
-              type="datetime-local"
-              min={minDateTime}
-              required
-              value={values.dateTime}
-              onChange={(event) => update("dateTime", event.target.value)}
-              {...errorProps("dateTime")}
-            />
-            <FieldError id={errorId("dateTime")} message={errors.dateTime} />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor={fieldId("passengers")}>
-              <StepNumber />
-              Passengers
-            </Label>
-            <NativeSelect
-              ref={passengersRef}
-              id={fieldId("passengers")}
-              name="passengers"
-              required
-              value={values.passengers}
-              onChange={(event) => update("passengers", event.target.value)}
-              {...errorProps("passengers")}
-            >
-              {passengerOptions.map((count) => (
-                <option key={count} value={count}>
-                  {count}
-                </option>
-              ))}
-            </NativeSelect>
-            <FieldError id={errorId("passengers")} message={errors.passengers} />
-          </div>
+        <div className={cn(segmentClass, dividerClass)}>
+          <label htmlFor={fieldId("dateTime")} className={segmentLabelClass}>
+            Pickup date and time
+          </label>
+          <input
+            ref={dateTimeRef}
+            id={fieldId("dateTime")}
+            name="dateTime"
+            type="datetime-local"
+            min={minDateTime}
+            required
+            value={values.dateTime}
+            onChange={(event) => update("dateTime", event.target.value)}
+            className={controlClass}
+            {...errorProps("dateTime")}
+          />
+          <FieldError id={errorId("dateTime")} message={errors.dateTime} />
         </div>
 
-        <div className="grid gap-2 border-t pt-6">
-          <button type="submit" className={cn(ctaClassName("whatsapp", "lg"), "w-full")}>
-            <CtaChip tone="whatsapp" size="lg">
-              <WhatsAppIcon />
-            </CtaChip>
-            <span className="flex-1 text-left">Send on WhatsApp</span>
-            <ButtonArrow />
-          </button>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
-            <p className="py-2 text-muted-foreground">No payment now. We reply with a quote.</p>
-            <a
-              href={contactLinks.phone}
-              className="inline-flex min-h-12 items-center font-semibold whitespace-nowrap"
-            >
-              <span className="link-underline">Or call {siteConfig.contact.phone.display}</span>
-            </a>
-          </div>
+        <div className={segmentClass}>
+          <label htmlFor={fieldId("passengers")} className={segmentLabelClass}>
+            Passengers
+          </label>
+          <NativeSelect
+            ref={passengersRef}
+            id={fieldId("passengers")}
+            name="passengers"
+            required
+            value={values.passengers}
+            onChange={(event) => update("passengers", event.target.value)}
+            {...errorProps("passengers")}
+          >
+            {passengerOptions.map((count) => (
+              <option key={count} value={count}>
+                {count}
+              </option>
+            ))}
+          </NativeSelect>
+          <FieldError id={errorId("passengers")} message={errors.passengers} />
         </div>
+
+        <button
+          type="submit"
+          className={cn(
+            ctaClassName("whatsapp", "lg"),
+            "mt-1 w-full sm:col-span-2 lg:col-span-4 xl:col-span-1 xl:mt-0 xl:ml-2 xl:h-16 xl:w-auto",
+          )}
+        >
+          <CtaChip tone="whatsapp" size="lg">
+            <WhatsAppIcon />
+          </CtaChip>
+          <span className="flex-1 text-left">Send on WhatsApp</span>
+          <ButtonArrow />
+        </button>
       </form>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 px-1 text-sm">
+        <p className="py-2 text-muted-foreground">No payment now. We reply with a quote.</p>
+        <a
+          href={contactLinks.phone}
+          className="inline-flex min-h-12 items-center font-semibold whitespace-nowrap text-accent"
+        >
+          <span className="link-underline">Or call {siteConfig.contact.phone.display}</span>
+        </a>
+      </div>
     </div>
   );
 }

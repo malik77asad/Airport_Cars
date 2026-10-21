@@ -18,10 +18,17 @@ type PageHeroProps = {
   children?: React.ReactNode;
 };
 
-/** The compact dark hero that opens every inner page, with its breadcrumb trail and JSON-LD. */
+/** The compact hero that opens every inner page, with its breadcrumb trail and JSON-LD. */
 export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) {
   return (
-    <section aria-labelledby="page-heading" className="bg-graphite">
+    <section
+      aria-labelledby="page-heading"
+      className="relative isolate overflow-hidden border-b bg-subtle"
+    >
+      <div
+        aria-hidden
+        className="absolute -top-1/2 -right-1/4 -z-10 size-[48rem] max-w-none rounded-full bg-[radial-gradient(closest-side,rgb(31_94_255/0.14),transparent)]"
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -66,7 +73,7 @@ export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) 
             </ol>
           </nav>
         </Reveal>
-        <h1 id="page-heading" className="mt-6 max-w-4xl type-display">
+        <h1 id="page-heading" className="mt-6 max-w-4xl type-display font-bold">
           {title}
         </h1>
         <p className="mt-8 max-w-2xl type-lead text-foreground/85">{lead}</p>

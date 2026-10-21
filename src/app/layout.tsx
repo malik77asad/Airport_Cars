@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
+import { FloatingContact } from "@/components/floating-contact";
 import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -10,11 +11,11 @@ import { cn, toJsonLd } from "@/lib/utils";
 
 import "./globals.css";
 
-const manrope = Manrope({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
-  variable: "--font-manrope",
+  variable: "--font-jakarta",
 });
 
 const defaultTitle = `${siteConfig.name} | ${siteConfig.tagline}`;
@@ -87,12 +88,7 @@ const taxiServiceJsonLd = toJsonLd({
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en-GB"
-      data-scroll-behavior="smooth"
-      className={cn(manrope.variable)}
-      style={{ "--font-sora": "var(--font-manrope)" } as React.CSSProperties}
-    >
+    <html lang="en-GB" data-scroll-behavior="smooth" className={cn(jakarta.variable)}>
       <head>
         <noscript>
           <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
@@ -117,6 +113,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
           <SiteFooter />
         </MotionProvider>
+        <FloatingContact />
       </body>
     </html>
   );

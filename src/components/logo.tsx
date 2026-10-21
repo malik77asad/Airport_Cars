@@ -63,8 +63,8 @@ export function Logo({ showWordmark = true, className }: LogoProps) {
     >
       <LogoMark className="size-[1.6em]" />
       <span className="font-sans font-extrabold tracking-tight whitespace-nowrap">
-        <span className="text-white">{first}</span>
-        {rest.length > 0 && <span className="text-brand-amber">{` ${rest.join(" ")}`}</span>}
+        <span className="text-foreground">{first}</span>
+        {rest.length > 0 && <span className="text-accent">{` ${rest.join(" ")}`}</span>}
       </span>
     </span>
   );

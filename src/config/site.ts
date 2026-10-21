@@ -4,6 +4,9 @@
  */
 const name = "Airport Cars";
 
+// The one business number. Calls and WhatsApp both use it.
+const phone = { display: "07402 916760", e164: "+447402916760" } as const;
+
 const airport = {
   name: "Manchester Airport",
   terminals: ["Terminal 2", "Terminal 3"],
@@ -15,7 +18,7 @@ export const siteConfig = {
   description: `Taxis to and from ${airport.name}, ${airport.terminals.join(" and ")}. Your fare is quoted before you book, and we run 24 hours a day.`,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
   locale: "en_GB",
-  themeColor: "#07090D",
+  themeColor: "#FFFFFF",
 
   airport,
 
@@ -35,9 +38,9 @@ export const siteConfig = {
   ],
 
   contact: {
-    phone: { display: "07402 916760", e164: "+447402916760" },
+    phone,
     // Digits only, international format, as https://wa.me/ expects.
-    whatsapp: "447402916760",
+    whatsapp: phone.e164.slice(1),
     // Optional: the email address is shown only when set.
     email: undefined as string | undefined,
     // No office: the business operates from the airport.

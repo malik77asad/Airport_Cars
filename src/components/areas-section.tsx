@@ -29,7 +29,10 @@ function AreaMarquee() {
   );
 
   return (
-    <div aria-hidden className="marquee flex overflow-hidden border-y py-8 font-heading type-h2">
+    <div
+      aria-hidden
+      className="marquee flex overflow-hidden border-y py-8 font-heading type-h2 font-bold text-foreground/90"
+    >
       {track}
       {track}
     </div>
@@ -37,7 +40,7 @@ function AreaMarquee() {
 }
 
 const tileClass =
-  "group flex h-full items-center justify-between gap-6 py-6 sm:min-h-40 sm:flex-col sm:items-stretch sm:gap-8";
+  "group flex h-full items-center justify-between gap-6 py-6 transition-colors duration-300 hover:text-accent sm:min-h-40 sm:flex-col sm:items-stretch sm:gap-8";
 
 /**
  * Every pickup area with its usual drive time. Areas with their own page link to it; the rest
@@ -52,7 +55,7 @@ export function AreaGrid({ notListed }: { notListed: React.ReactNode }) {
           const content = (
             <>
               <span>
-                <span className="block font-heading type-h3">{area}</span>
+                <span className="block font-heading type-h3 font-bold">{area}</span>
                 <span className="mt-2 block text-sm text-muted-foreground">
                   About {approxTime}
                   {fare !== undefined && `, from ${gbp.format(fare)}`}
@@ -107,9 +110,12 @@ export function AreasSection() {
     <section id="areas" aria-labelledby="areas-heading" className="section-y">
       <div className="container-page">
         <Reveal className="grid-page gap-y-8 lg:items-end">
-          <h2 id="areas-heading" className="col-span-12 type-h2 lg:col-span-7">
-            Where we pick up.
-          </h2>
+          <div className="col-span-12 lg:col-span-7">
+            <p className="eyebrow text-accent">Areas</p>
+            <h2 id="areas-heading" className="mt-6 type-h2">
+              Where we pick up.
+            </h2>
+          </div>
           <div className="col-span-12 lg:col-span-4 lg:col-start-9">
             <p className="max-w-md type-lead text-muted-foreground">
               Popular areas and the usual drive to {siteConfig.airport.name}.

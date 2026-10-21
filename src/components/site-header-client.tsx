@@ -19,13 +19,14 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { siteConfig } from "@/config/site";
+import { cn } from "@/lib/utils";
 
 const SOLID_AFTER_PX = 40;
 
 /*
- * On the home page the header floats transparently over the hero photo and turns solid ink once
- * the page has scrolled a little; every other page starts solid. A thin blue bar under it shows
- * how far down the page the visitor is.
+ * On the home page the header floats transparently over the hero photo, with light text, and
+ * turns to frosted white glass once the page has scrolled a little; every other page starts as
+ * glass. A thin blue bar under it shows how far down the page the visitor is.
  */
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   const overHero = usePathname() === "/";
@@ -37,10 +38,15 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
   }, [scrollY]);
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > SOLID_AFTER_PX));
 
+  const solid = !overHero || scrolled;
+
   return (
     <header
-      data-solid={!overHero || scrolled ? "" : undefined}
-      className="sticky top-0 z-40 h-(--header-height) border-b border-transparent transition-[background-color,border-color] duration-500 ease-out-quart data-solid:border-border data-solid:bg-background motion-reduce:transition-none"
+      data-solid={solid ? "" : undefined}
+      className={cn(
+        "sticky top-0 z-40 h-(--header-height) border-b border-transparent transition-[background-color,border-color,box-shadow] duration-500 ease-out-quart data-solid:border-border data-solid:glass data-solid:shadow-soft motion-reduce:transition-none",
+        !solid && "on-dark",
+      )}
     >
       {children}
       <m.span

@@ -273,7 +273,7 @@ export const areas: readonly Area[] = [
       {
         question: "Which route do you take from Stockport?",
         answer:
-          "It depends on where you start and on the traffic. From the south of Stockport the A555 is often the most direct; from the town centre the M60 can be quicker. Your fare stays the same either way.",
+          "It depends on where you start and on the traffic. From the south of Stockport the A555 is often the most direct; from the town centre the M60 can be quicker.",
       },
       {
         question: "Can you pick up from Hazel Grove, Bramhall or Cheadle Hulme?",

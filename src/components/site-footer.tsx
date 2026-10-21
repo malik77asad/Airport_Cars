@@ -24,8 +24,9 @@ const legalLine = [
   .join(" · ");
 
 export function SiteFooter() {
+  // The bottom padding keeps the last line clear of the floating contact buttons.
   return (
-    <footer className="bg-graphite text-muted-foreground">
+    <footer className="bg-night pb-20 on-dark text-muted-foreground lg:pb-24">
       <div className="container-page grid-page gap-y-16 py-24 lg:py-32">
         <div className="col-span-12 sm:col-span-6 lg:col-span-3">
           <Link
@@ -68,7 +69,7 @@ export function SiteFooter() {
           <FooterHeading>Contact</FooterHeading>
           <a
             href={contactLinks.phone}
-            className="mt-6 inline-flex min-h-12 items-center font-heading type-h2 whitespace-nowrap text-foreground tabular-nums"
+            className="mt-6 inline-flex min-h-12 items-center font-heading type-h2 font-bold whitespace-nowrap text-foreground tabular-nums"
           >
             <span className="sr-only">Call </span>
             <span className="link-underline">{contact.phone.display}</span>
