@@ -4,6 +4,7 @@ import { Briefcase, Users } from "lucide-react";
 import { ArrowLink } from "@/components/arrow-link";
 import { CtaPair } from "@/components/cta-buttons";
 import { Reveal, RevealItem, RevealList } from "@/components/reveal";
+import { SnapCarousel } from "@/components/snap-carousel";
 import { TiltCard } from "@/components/tilt-card";
 import { fleet } from "@/config/content";
 import { buildVehicleWhatsAppUrl } from "@/lib/booking-search";
@@ -22,7 +23,9 @@ export function AskAboutVehicle({ name, className }: { name: string; className?:
 export function FleetHelp({ className }: { className?: string }) {
   return (
     <Reveal className={className}>
-      <p className="font-semibold">Not sure which car? Tell us how many people and bags.</p>
+      <p className="font-heading text-lg font-extrabold">
+        Not sure which car? Tell us how many people and bags.
+      </p>
       <CtaPair className="mt-4" />
     </Reveal>
   );
@@ -34,7 +37,7 @@ export function FleetSection() {
       <div className="container-page">
         <Reveal className="grid-page gap-y-5 lg:items-end">
           <div className="col-span-12 lg:col-span-7">
-            <p className="eyebrow text-accent">The fleet</p>
+            <p className="badge">The fleet</p>
             <h2 id="fleet-heading" className="mt-4 type-h2">
               Pick the car that fits your luggage.
             </h2>
@@ -49,71 +52,78 @@ export function FleetSection() {
           </div>
         </Reveal>
 
-        {/* A swipeable row below lg, a four-column grid above it. */}
-        <RevealList className="-mx-gutter mt-head flex snap-x snap-mandatory scroll-px-gutter gap-grid overflow-x-auto px-gutter pt-2 pb-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0">
-          {fleet.map((vehicle) => (
-            <RevealItem
-              key={vehicle.slug}
-              className="w-[82%] shrink-0 snap-start sm:w-[45%] lg:w-auto"
-            >
-              <TiltCard className="h-full rounded-lg bg-card shadow-soft ring-1 ring-border can-hover:hover:shadow-lift">
-                <article
-                  aria-labelledby={`fleet-${vehicle.slug}`}
-                  className="flex h-full flex-col p-3"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-muted">
-                    <Image
-                      src={vehicle.image}
-                      alt={vehicle.imageAlt}
-                      fill
-                      sizes="(min-width: 1280px) 290px, (min-width: 1024px) 22vw, (min-width: 640px) 45vw, 82vw"
-                      className="object-cover"
-                      style={{ objectPosition: vehicle.imagePosition }}
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col px-3 pt-6 pb-3">
-                    <h3 id={`fleet-${vehicle.slug}`} className="font-heading type-h3 font-bold">
-                      {vehicle.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{vehicle.example}</p>
-                    <dl className="mt-5 flex flex-wrap gap-2 text-sm">
-                      <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-1.5">
-                        <dt>
-                          <Users aria-hidden className="size-4 text-accent" />
-                          <span className="sr-only">Passengers</span>
-                        </dt>
-                        <dd className="font-semibold tabular-nums">
-                          {vehicle.passengers}
-                          <span aria-hidden className="font-normal text-muted-foreground">
-                            {" "}
-                            seats
-                          </span>
-                        </dd>
-                      </div>
-                      <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-1.5">
-                        <dt>
-                          <Briefcase aria-hidden className="size-4 text-accent" />
-                          <span className="sr-only">Bags</span>
-                        </dt>
-                        <dd className="font-semibold tabular-nums">
-                          {vehicle.bags}
-                          <span aria-hidden className="font-normal text-muted-foreground">
-                            {" "}
-                            bags
-                          </span>
-                        </dd>
-                      </div>
-                    </dl>
-                    <p className="mt-5 text-muted-foreground">{vehicle.description}</p>
-                    <div className="mt-auto pt-4">
-                      <AskAboutVehicle name={vehicle.name} className="-mb-3" />
+        {/*
+         * A swipeable row below lg, where each card is 82% of the screen so the next one peeks in;
+         * a four-column grid above it. The list is as wide as its cards so the end padding shows.
+         */}
+        <SnapCarousel count={fleet.length} className="mt-head">
+          <RevealList className="flex w-max gap-grid lg:grid lg:w-auto lg:grid-cols-4">
+            {fleet.map((vehicle) => (
+              <RevealItem key={vehicle.slug} className="w-[82vw] snap-start sm:w-[45vw] lg:w-auto">
+                <TiltCard className="h-full rounded-lg bg-card shadow-heavy ring-1 ring-border can-hover:hover:shadow-lift">
+                  <article
+                    aria-labelledby={`fleet-${vehicle.slug}`}
+                    className="flex h-full flex-col p-3"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-muted">
+                      <Image
+                        src={vehicle.image}
+                        alt={vehicle.imageAlt}
+                        fill
+                        sizes="(min-width: 1280px) 290px, (min-width: 1024px) 22vw, (min-width: 640px) 45vw, 82vw"
+                        className="object-cover"
+                        style={{ objectPosition: vehicle.imagePosition }}
+                      />
                     </div>
-                  </div>
-                </article>
-              </TiltCard>
-            </RevealItem>
-          ))}
-        </RevealList>
+                    <div className="flex flex-1 flex-col px-3 pt-4 pb-3 sm:pt-6">
+                      <h3
+                        id={`fleet-${vehicle.slug}`}
+                        className="font-heading type-h3 font-extrabold"
+                      >
+                        {vehicle.name}
+                      </h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{vehicle.example}</p>
+                      <dl className="mt-4 flex flex-wrap gap-2 text-sm sm:mt-5">
+                        <div className="flex items-center gap-2 rounded-full bg-tint px-3 py-1.5 text-primary">
+                          <dt>
+                            <Users aria-hidden className="size-4" />
+                            <span className="sr-only">Passengers</span>
+                          </dt>
+                          <dd className="font-bold tabular-nums">
+                            {vehicle.passengers}
+                            <span aria-hidden className="font-medium">
+                              {" "}
+                              seats
+                            </span>
+                          </dd>
+                        </div>
+                        <div className="flex items-center gap-2 rounded-full bg-tint px-3 py-1.5 text-primary">
+                          <dt>
+                            <Briefcase aria-hidden className="size-4" />
+                            <span className="sr-only">Bags</span>
+                          </dt>
+                          <dd className="font-bold tabular-nums">
+                            {vehicle.bags}
+                            <span aria-hidden className="font-medium">
+                              {" "}
+                              bags
+                            </span>
+                          </dd>
+                        </div>
+                      </dl>
+                      <p className="mt-5 text-muted-foreground max-sm:hidden">
+                        {vehicle.description}
+                      </p>
+                      <div className="mt-auto pt-4">
+                        <AskAboutVehicle name={vehicle.name} className="-mb-3" />
+                      </div>
+                    </div>
+                  </article>
+                </TiltCard>
+              </RevealItem>
+            ))}
+          </RevealList>
+        </SnapCarousel>
 
         <FleetHelp className="mt-head" />
       </div>

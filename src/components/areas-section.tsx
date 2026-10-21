@@ -15,7 +15,10 @@ const gbp = new Intl.NumberFormat("en-GB", {
 
 const areaPages = new Map<string, string>(areas.map((area) => [area.slug, areaPath(area.slug)]));
 
-/* Decorative only: the same names follow as real links, so screen readers skip the marquee. */
+/*
+ * Decorative only: the same names follow as real links, so screen readers skip the marquee. Shown
+ * from lg only; phones get the area chips instead, so nothing animates there.
+ */
 function AreaMarquee() {
   const track = (
     <ul className="flex shrink-0 marquee-track items-center gap-8 pr-8 lg:gap-12 lg:pr-12">
@@ -31,7 +34,7 @@ function AreaMarquee() {
   return (
     <div
       aria-hidden
-      className="marquee flex overflow-hidden border-y py-5 font-heading type-h2 font-bold text-foreground/90 lg:py-6"
+      className="marquee hidden overflow-hidden border-y py-6 font-heading type-h2 font-bold text-foreground/90 lg:flex"
     >
       {track}
       {track}
@@ -39,8 +42,27 @@ function AreaMarquee() {
   );
 }
 
+/* A swipeable row of chips, one per area page, with the usual drive time. Below lg only. */
+function AreaChips() {
+  return (
+    <ul className="-mx-gutter no-scrollbar flex gap-2 overflow-x-auto px-gutter lg:hidden">
+      {areas.map(({ slug, area, approxTime }) => (
+        <li key={slug} className="shrink-0">
+          <Link
+            href={areaPath(slug)}
+            className="flex min-h-12 press items-center gap-2 rounded-full bg-night px-4 text-sm font-bold whitespace-nowrap text-white transition-[background-color,scale] duration-300 active:bg-night/85 motion-reduce:transition-none"
+          >
+            {area}
+            <span className="font-medium text-(--brand-night-muted)">{approxTime}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const tileClass =
-  "group flex h-full items-center justify-between gap-6 py-6 transition-colors duration-300 hover:text-accent sm:flex-col sm:items-stretch sm:gap-6";
+  "group flex h-full press flex-col justify-between gap-3 py-4 transition-[color,scale] duration-300 hover:text-accent active:text-accent motion-reduce:transition-none sm:gap-6 sm:py-6";
 
 /**
  * Every pickup area with its usual drive time. Areas with their own page link to it; the rest
@@ -49,19 +71,22 @@ const tileClass =
 export function AreaGrid({ notListed }: { notListed: React.ReactNode }) {
   return (
     <>
-      <RevealList className="grid border-t sm:grid-cols-2 lg:grid-cols-4">
+      {/* Phones: a two-column grid of small cards. From sm: hairline tiles. */}
+      <RevealList className="grid grid-cols-2 gap-3 sm:gap-0 sm:border-t lg:grid-cols-4">
         {routes.map(({ slug, area, approxTime, fare }) => {
           const page = areaPages.get(slug);
           const content = (
             <>
               <span>
-                <span className="block font-heading type-h3 font-bold">{area}</span>
-                <span className="mt-2 block text-sm text-muted-foreground">
+                <span className="block font-heading text-base leading-snug font-extrabold sm:type-h3">
+                  {area}
+                </span>
+                <span className="mt-1 block text-sm text-muted-foreground sm:mt-2">
                   About {approxTime}
                   {fare !== undefined && `, from ${gbp.format(fare)}`}
                 </span>
               </span>
-              <span className="flex items-center justify-between text-sm font-semibold">
+              <span className="flex items-center justify-end text-sm font-semibold text-accent sm:justify-between sm:text-current">
                 <span className="link-underline max-sm:sr-only">
                   {page ? "Journey details" : "Ask on WhatsApp"}
                 </span>
@@ -76,7 +101,7 @@ export function AreaGrid({ notListed }: { notListed: React.ReactNode }) {
           return (
             <RevealItem
               key={slug}
-              className="border-b sm:pr-6 sm:even:border-l sm:even:pl-6 lg:border-l lg:pl-6 lg:nth-[4n+1]:border-l-0 lg:nth-[4n+1]:pl-0"
+              className="rounded-lg border bg-card px-4 shadow-heavy sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:px-0 sm:pr-6 sm:shadow-none sm:even:border-l sm:even:pl-6 lg:border-l lg:pl-6 lg:nth-[4n+1]:border-l-0 lg:nth-[4n+1]:pl-0"
             >
               {page ? (
                 <Link href={page} className={tileClass}>
@@ -111,7 +136,7 @@ export function AreasSection() {
       <div className="container-page">
         <Reveal className="grid-page gap-y-5 lg:items-end">
           <div className="col-span-12 lg:col-span-7">
-            <p className="eyebrow text-accent">Areas</p>
+            <p className="badge">Areas</p>
             <h2 id="areas-heading" className="mt-4 type-h2">
               Where we pick up.
             </h2>
@@ -127,7 +152,10 @@ export function AreasSection() {
         </Reveal>
       </div>
 
-      <div className="mt-head">
+      <div className="container-page mt-head lg:hidden">
+        <AreaChips />
+      </div>
+      <div className="mt-head hidden lg:block">
         <AreaMarquee />
       </div>
 

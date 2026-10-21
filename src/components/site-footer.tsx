@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const { contact } = siteConfig;
 const linkClass =
-  "inline-flex min-h-10 items-center text-muted-foreground transition-colors duration-300 hover:text-foreground";
+  "inline-flex min-h-12 items-center text-muted-foreground transition-colors duration-300 hover:text-foreground active:text-foreground";
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
   return <h2 className="eyebrow text-muted-foreground">{children}</h2>;
@@ -48,7 +48,7 @@ export function SiteFooter() {
           <FooterHeading>Contact</FooterHeading>
           <a
             href={contactLinks.phone}
-            className="mt-3 inline-flex min-h-10 items-center gap-2 text-lg font-semibold text-foreground tabular-nums"
+            className="mt-3 inline-flex min-h-12 items-center gap-2 text-lg font-semibold text-foreground tabular-nums"
           >
             <Phone aria-hidden className="size-4 text-accent" />
             <span className="sr-only">Call </span>
@@ -60,7 +60,7 @@ export function SiteFooter() {
             </a>
           )}
           <p className="mt-1">Operating from {siteConfig.airport.name}.</p>
-          <CtaPair size="sm" className="mt-4" />
+          <CtaPair className="mt-4" />
         </div>
 
         <nav aria-label="Footer">

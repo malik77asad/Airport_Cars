@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
  */
 
 export const EASE_OUT = [0.25, 1, 0.5, 1] as const;
-const DURATION = 0.7;
-const STAGGER = 0.08;
+const DURATION = 0.4;
+const STAGGER = 0.06;
 const VIEWPORT = { once: true, margin: "0px 0px -12% 0px" } as const;
 
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 16 },
   visible: { opacity: 1, y: 0, transition: { duration: DURATION, ease: EASE_OUT } },
 };
 
@@ -50,7 +50,7 @@ export function Reveal({
     <m.div
       data-reveal
       className={className}
-      initial={{ opacity: fade ? 0 : 1, y: 24 }}
+      initial={{ opacity: fade ? 0 : 1, y: 16 }}
       {...(onLoad ? { animate: shown } : { whileInView: shown, viewport: VIEWPORT })}
     >
       {children}

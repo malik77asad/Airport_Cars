@@ -26,9 +26,9 @@ const chipSizeClass: Record<CtaSize, string> = {
 
 const toneClass: Record<CtaTone, string> = {
   // Both lift a little on hover; the call button, the primary action, gets the blue glow.
-  call: "bg-primary text-primary-foreground shadow-[0_8px_20px_-10px_var(--brand-blue)] hover:bg-primary-hover can-hover:hover:shadow-[0_16px_32px_-12px_var(--brand-blue)]",
+  call: "bg-primary text-primary-foreground shadow-[0_8px_20px_-10px_var(--brand-blue)] hover:bg-primary-hover active:bg-primary-hover can-hover:hover:shadow-[0_16px_32px_-12px_var(--brand-blue)]",
   whatsapp:
-    "bg-whatsapp text-whatsapp-foreground shadow-[0_8px_20px_-12px_rgb(37_211_102/0.9)] hover:bg-[color-mix(in_oklab,var(--whatsapp),black_8%)] can-hover:hover:shadow-[0_16px_32px_-14px_rgb(37_211_102/0.9)]",
+    "bg-whatsapp text-whatsapp-foreground shadow-[0_8px_20px_-12px_rgb(37_211_102/0.9)] hover:bg-[color-mix(in_oklab,var(--whatsapp),black_8%)] active:bg-[color-mix(in_oklab,var(--whatsapp),black_8%)] can-hover:hover:shadow-[0_16px_32px_-14px_rgb(37_211_102/0.9)]",
 };
 
 const chipToneClass: Record<CtaTone, string> = {
@@ -39,7 +39,7 @@ const chipToneClass: Record<CtaTone, string> = {
 /** Shared look of every call and WhatsApp button; also used for the booking form's submit. */
 export function ctaClassName(tone: CtaTone, size: CtaSize) {
   return cn(
-    "group/cta inline-flex shrink-0 items-center rounded-full font-semibold whitespace-nowrap transition-[background-color,box-shadow,translate] duration-300 ease-out-quart select-none active:translate-y-0 active:duration-100 can-hover:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:can-hover:hover:translate-y-0",
+    "group/cta press inline-flex shrink-0 items-center rounded-full font-semibold whitespace-nowrap transition-[background-color,box-shadow,translate,scale] duration-300 ease-out-quart select-none active:translate-y-0 active:duration-100 can-hover:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:can-hover:hover:translate-y-0",
     sizeClass[size],
     toneClass[tone],
   );

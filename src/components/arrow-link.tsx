@@ -23,7 +23,7 @@ export function ArrowLink({ href, children, external = false, className }: Arrow
     </>
   );
   const linkClass = cn(
-    "group/arrow inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-accent",
+    "group/arrow press inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-accent transition-[opacity,scale] duration-300 active:opacity-80 motion-reduce:transition-none",
     className,
   );
 

@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-import { CtaPair } from "@/components/cta-buttons";
+import { ArrowLink } from "@/components/arrow-link";
 import { Reveal } from "@/components/reveal";
 import {
   Accordion,
@@ -38,7 +36,9 @@ export function FaqList({ faqs }: { faqs: readonly Faq[] }) {
     <Accordion type="single" collapsible className="border-t">
       {faqs.map(({ question, answer }) => (
         <AccordionItem key={question} value={question}>
-          <AccordionTrigger className="py-6 text-lg">{question}</AccordionTrigger>
+          <AccordionTrigger className="py-4 text-lg leading-snug font-bold sm:py-6">
+            {question}
+          </AccordionTrigger>
           <AccordionContent className="max-w-2xl pb-8 text-muted-foreground">
             {answer}
           </AccordionContent>
@@ -54,52 +54,28 @@ type FaqSectionProps = {
   description?: string;
   faqs: readonly Faq[];
   moreHref?: string;
-  /** Adds a "Still have a question?" block with the call and WhatsApp buttons. */
-  withCta?: boolean;
   className?: string;
 };
 
-export function FaqSection({
-  id,
-  title,
-  description,
-  faqs,
-  moreHref,
-  withCta = false,
-  className,
-}: FaqSectionProps) {
+export function FaqSection({ id, title, description, faqs, moreHref, className }: FaqSectionProps) {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={cn("section-y", className)}>
-      {/* Phones read heading, questions, then the call to action; desktop keeps it under the heading. */}
-      <div className="container-page grid-page gap-y-head lg:grid-rows-[auto_1fr]">
+      <div className="container-page grid-page gap-y-head">
         <Reveal className="col-span-12 lg:col-span-5">
           <h2 id={`${id}-heading`} className="type-h2">
             {title}
           </h2>
           {description && <p className="mt-4 max-w-sm text-muted-foreground">{description}</p>}
+        </Reveal>
+
+        <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7">
+          <FaqList faqs={faqs} />
           {moreHref && (
-            <Link
-              href={moreHref}
-              className="mt-2 inline-flex min-h-12 items-center font-semibold text-accent"
-            >
-              <span className="link-underline">More questions</span>
-            </Link>
+            <ArrowLink href={moreHref} className="mt-4 text-base">
+              More questions
+            </ArrowLink>
           )}
         </Reveal>
-
-        <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
-          <FaqList faqs={faqs} />
-        </Reveal>
-
-        {withCta && (
-          <Reveal className="col-span-12 lg:col-span-5 lg:row-start-2">
-            <div className="border-t pt-6">
-              <h3 className="font-heading type-h3 font-bold">Still have a question?</h3>
-              <p className="mt-2 text-muted-foreground">Call or message us and we will help.</p>
-              <CtaPair className="mt-6" />
-            </div>
-          </Reveal>
-        )}
       </div>
     </section>
   );

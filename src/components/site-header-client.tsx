@@ -1,25 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { m, useMotionValueEvent, useScroll } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { useMotionValueEvent, useScroll } from "motion/react";
+import { Menu } from "lucide-react";
 
-import { CtaPair } from "@/components/cta-buttons";
-import { Logo } from "@/components/logo";
-import { NavLink } from "@/components/nav-link";
-import { EASE_OUT } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+
+const MobileMenuSheet = dynamic(
+  () => import("@/components/mobile-menu-sheet").then((module) => module.MobileMenuSheet),
+  { ssr: false },
+);
 
 const SOLID_AFTER_PX = 40;
 
@@ -53,65 +46,36 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-const sheetLinkClass =
-  "flex min-h-16 items-center justify-between border-b font-heading type-h3 text-foreground/80 aria-[current=page]:text-accent";
-
+/*
+ * The menu button is in the first download; the sheet's code loads when the button is first
+ * touched or focused, which is just ahead of the tap that opens it, so page load stays light.
+ */
 export function MobileMenu() {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+  const load = () => setReady(true);
+
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="-mr-2 lg:hidden" aria-label="Open menu">
-          <Menu aria-hidden className="size-6" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent
-        showCloseButton={false}
-        aria-describedby={undefined}
-        className="inset-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-background p-0 text-foreground ring-0 duration-300 motion-reduce:animate-none sm:max-w-none lg:hidden data-open:zoom-in-100 data-closed:zoom-out-100"
+    <>
+      <Button
+        ref={triggerRef}
+        variant="ghost"
+        size="icon"
+        className="-mr-2 lg:hidden"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onPointerDown={load}
+        onFocus={load}
+        onClick={() => {
+          load();
+          setOpen(true);
+        }}
       >
-        <DialogTitle className="sr-only">Menu</DialogTitle>
-        <div className="container-page flex h-(--header-height) shrink-0 items-center justify-between border-b">
-          <DialogClose asChild>
-            <Link
-              href="/"
-              aria-label={`${siteConfig.name} home`}
-              className="inline-flex h-12 items-center"
-            >
-              <Logo className="text-xl" />
-            </Link>
-          </DialogClose>
-          <DialogClose asChild>
-            <Button variant="ghost" size="icon" className="-mr-2" aria-label="Close menu">
-              <X aria-hidden className="size-6" />
-            </Button>
-          </DialogClose>
-        </div>
-
-        <nav aria-label="Mobile" className="container-page flex-1 overflow-y-auto py-8">
-          <ul>
-            {siteConfig.nav.map((item, index) => (
-              <m.li
-                key={item.href}
-                data-reveal
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.1 + index * 0.06 }}
-              >
-                <DialogClose asChild>
-                  <NavLink href={item.href} className={sheetLinkClass}>
-                    {item.label}
-                  </NavLink>
-                </DialogClose>
-              </m.li>
-            ))}
-          </ul>
-        </nav>
-
-        <CtaPair
-          className="container-page shrink-0 border-t pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
-          buttonClassName="flex-1 justify-center"
-        />
-      </DialogContent>
-    </Dialog>
+        <Menu aria-hidden className="size-6" />
+      </Button>
+      {ready && <MobileMenuSheet open={open} onOpenChange={setOpen} trigger={triggerRef} />}
+    </>
   );
 }

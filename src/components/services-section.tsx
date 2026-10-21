@@ -18,36 +18,40 @@ export function ServicesSection() {
     <section id="services" aria-labelledby="services-heading" className="bg-subtle section-y">
       <div className="container-page grid-page gap-y-head">
         <Reveal className="col-span-12 lg:col-span-4">
-          <p className="eyebrow text-accent">What we do</p>
+          <p className="badge">What we do</p>
           <h2 id="services-heading" className="mt-4 type-h2">
             Whatever the trip, we can help.
           </h2>
-          <p className="mt-5 max-w-md type-lead text-muted-foreground">
+          <p className="mt-5 max-w-md type-lead text-muted-foreground max-lg:hidden">
             We drive people between home and {siteConfig.airport.name}. Tell us what you need and we
             will sort the rest.
           </p>
-          <ArrowLink href="/services" className="mt-4">
-            All services
+          <ArrowLink href="/services" className="mt-2 lg:mt-4">
+            See all services
           </ArrowLink>
         </Reveal>
 
-        <RevealList className="col-span-12 grid gap-grid sm:grid-cols-2 lg:col-span-8">
-          {services.map(({ id, title, description }) => {
+        {/* Phones: one card holding a compact list. From sm: a grid of cards. */}
+        <RevealList className="col-span-12 grid rounded-lg border bg-card px-4 shadow-heavy sm:grid-cols-2 sm:gap-grid sm:border-0 sm:bg-transparent sm:px-0 sm:shadow-none lg:col-span-8">
+          {services.map(({ id, title, summary, description }) => {
             const Icon = serviceIcons[id] ?? Plane;
             return (
               <RevealItem
                 key={id}
-                className="flex gap-5 rounded-lg border bg-card p-6 shadow-soft first:sm:col-span-2 lg:p-8"
+                className="flex gap-4 py-4 not-last:border-b sm:gap-5 sm:rounded-lg sm:border sm:bg-card sm:p-6 sm:shadow-heavy first:sm:col-span-2 lg:p-8"
               >
                 <span
                   aria-hidden
-                  className="grid size-12 shrink-0 place-items-center rounded-2xl bg-tint text-primary"
+                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_8px_18px_-8px_var(--brand-blue)] sm:size-12 sm:rounded-2xl"
                 >
-                  <Icon className="size-6" />
+                  <Icon className="size-5 sm:size-6" />
                 </span>
                 <div>
-                  <h3 className="font-heading type-h3 font-bold">{title}</h3>
-                  <p className="mt-2 text-muted-foreground">{description}</p>
+                  <h3 className="font-heading text-base leading-snug font-extrabold sm:type-h3">
+                    {title}
+                  </h3>
+                  <p className="mt-0.5 text-sm text-muted-foreground sm:hidden">{summary}</p>
+                  <p className="mt-2 text-muted-foreground max-sm:hidden">{description}</p>
                 </div>
               </RevealItem>
             );

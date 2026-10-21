@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
-import { ChevronDown, PlaneLanding, PlaneTakeoff } from "lucide-react";
+import { ChevronDown, CircleAlert, Phone, PlaneLanding, PlaneTakeoff } from "lucide-react";
 import * as z from "zod/mini";
 
 import { ctaClassName, CtaChip, WhatsAppIcon } from "@/components/cta-buttons";
@@ -13,6 +13,7 @@ import {
   formatBookingDateTime,
   getEarliestPickup,
   MAX_PASSENGERS,
+  UNSURE_TERMINAL,
   type BookingSearch,
   type Direction,
 } from "@/lib/booking-search";
@@ -44,18 +45,22 @@ function fieldOrder(direction: Direction): FieldName[] {
 
 /*
  * Each field is a "segment": a rounded box holding a small label above a borderless control, so
- * the whole box is the target and shows the focus ring. From xl the segments join into a single
- * search bar, like the ones on travel sites, with the submit button at its end.
+ * the whole box is the target and shows the focus ring. On phones each box is 52px tall, like a
+ * native app form. From xl the segments join into a single search bar, like the ones on travel
+ * sites, with the submit button at its end.
  */
 const segmentClass =
-  "relative grid content-center gap-1 rounded-md border border-input bg-background px-4 py-2.5 transition-[border-color,box-shadow,background-color] duration-300 ease-out-quart hover:border-foreground/60 has-focus-visible:border-ring has-focus-visible:shadow-[0_0_0_1px_var(--ring)] has-aria-invalid:border-destructive motion-reduce:transition-none xl:min-h-16 xl:rounded-full xl:border-transparent xl:px-5 xl:hover:border-transparent xl:hover:bg-muted xl:has-focus-visible:border-transparent xl:has-focus-visible:bg-muted xl:has-focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] xl:has-aria-invalid:border-transparent xl:has-aria-invalid:shadow-[inset_0_0_0_2px_var(--destructive)]";
+  "relative grid min-h-13 content-center gap-1 rounded-md border border-input bg-background px-3.5 py-1 transition-[border-color,box-shadow,background-color] sm:px-4 sm:py-2.5 duration-300 ease-out-quart hover:border-foreground/60 has-focus-visible:border-ring has-focus-visible:shadow-[0_0_0_1px_var(--ring)] has-aria-invalid:border-destructive motion-reduce:transition-none xl:min-h-16 xl:rounded-full xl:border-transparent xl:px-5 xl:hover:border-transparent xl:hover:bg-muted xl:has-focus-visible:border-transparent xl:has-focus-visible:bg-muted xl:has-focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] xl:has-aria-invalid:border-transparent xl:has-aria-invalid:shadow-[inset_0_0_0_2px_var(--destructive)]";
 
 /* A hairline between neighbouring segments in the xl search bar. */
 const dividerClass =
   "xl:after:absolute xl:after:top-1/4 xl:after:-right-px xl:after:h-1/2 xl:after:w-px xl:after:bg-border";
 
 const controlClass =
-  "h-7 w-full min-w-0 border-0 bg-transparent p-0 text-base font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none";
+  "h-6 w-full min-w-0 border-0 bg-transparent p-0 text-base font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none sm:h-7";
+
+/* From 375px the date and passengers share a row, so the address and terminal span both columns. */
+const wideFieldClass = "min-[375px]:col-span-2 sm:col-span-1";
 
 const segmentLabelClass = "text-xs font-semibold tracking-wide text-muted-foreground";
 
@@ -64,8 +69,9 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   return (
     <p
       id={id}
-      className="animate-in text-xs font-medium text-destructive duration-300 fade-in-0 motion-reduce:animate-none"
+      className="flex animate-in items-start gap-1.5 pb-1 text-sm leading-snug font-medium text-destructive duration-300 fade-in-0 motion-reduce:animate-none"
     >
+      <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
       {message}
     </p>
   );
@@ -155,7 +161,7 @@ export function BookingCard() {
   }
 
   const locationField = (
-    <div key="location" className={cn(segmentClass, dividerClass)}>
+    <div key="location" className={cn(segmentClass, dividerClass, wideFieldClass)}>
       <label htmlFor={fieldId("location")} className={segmentLabelClass}>
         {toAirport ? "Pickup address" : "Drop-off address"}
       </label>
@@ -177,7 +183,7 @@ export function BookingCard() {
   );
 
   const terminalField = (
-    <div key="terminal" className={cn(segmentClass, dividerClass)}>
+    <div key="terminal" className={cn(segmentClass, dividerClass, wideFieldClass)}>
       <label htmlFor={fieldId("terminal")} className={segmentLabelClass}>
         {siteConfig.airport.name}
       </label>
@@ -198,15 +204,16 @@ export function BookingCard() {
             {terminal}
           </option>
         ))}
+        <option value={UNSURE_TERMINAL}>Not sure</option>
       </NativeSelect>
       <FieldError id={errorId("terminal")} message={errors.terminal} />
     </div>
   );
 
   return (
-    <div className="rounded-lg bg-card p-4 shadow-float ring-1 ring-foreground/5 sm:p-6">
+    <div className="rounded-lg bg-card p-4 shadow-heavy ring-1 ring-foreground/5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="px-1 font-heading text-xl font-bold tracking-tight">Get your quote</h2>
+        <h2 className="px-1 font-heading text-2xl font-extrabold tracking-tight">Get your quote</h2>
         <fieldset>
           <legend className="sr-only">Journey</legend>
           <div className="relative grid grid-cols-2 rounded-full bg-muted p-1 sm:w-80">
@@ -218,7 +225,7 @@ export function BookingCard() {
             {directionOptions.map(({ value, label, icon: Icon }) => (
               <label
                 key={value}
-                className="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-300 select-none hover:text-foreground has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+                className="relative flex min-h-12 press cursor-pointer items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[color,scale] duration-300 select-none hover:text-foreground active:text-foreground has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
               >
                 <input
                   type="radio"
@@ -239,7 +246,7 @@ export function BookingCard() {
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.8fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1.05fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_auto] xl:items-center xl:gap-0 xl:rounded-full xl:border xl:border-input xl:bg-background xl:p-2"
+        className="mt-4 grid gap-3 min-[375px]:grid-cols-[minmax(0,1fr)_6.5rem] sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.8fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1.05fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_auto] xl:items-center xl:gap-0 xl:rounded-full xl:border xl:border-input xl:bg-background xl:p-2"
       >
         {toAirport ? [locationField, terminalField] : [terminalField, locationField]}
 
@@ -288,7 +295,7 @@ export function BookingCard() {
           type="submit"
           className={cn(
             ctaClassName("whatsapp", "lg"),
-            "mt-1 w-full sm:col-span-2 lg:col-span-4 xl:col-span-1 xl:mt-0 xl:ml-2 xl:h-16 xl:w-auto",
+            "mt-1 w-full min-[375px]:col-span-2 lg:col-span-4 xl:col-span-1 xl:mt-0 xl:ml-2 xl:h-16 xl:w-auto",
           )}
         >
           <CtaChip tone="whatsapp" size="lg">
@@ -299,14 +306,22 @@ export function BookingCard() {
         </button>
       </form>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 px-1 text-sm">
-        <p className="py-2 text-muted-foreground">No payment now. We reply with a quote.</p>
+      {/*
+       * Phones: the call row, then the note. Wider: the note, then the call link, on one line. Both
+       * stay on the left until xl, so the floating contact buttons on the right never cover them.
+       */}
+      <div className="mt-2 grid text-sm sm:flex sm:flex-row-reverse sm:items-center sm:justify-end sm:gap-x-6 xl:justify-between">
         <a
           href={contactLinks.phone}
-          className="inline-flex min-h-12 items-center font-semibold whitespace-nowrap text-accent"
+          className="flex min-h-12 w-fit press items-center gap-2 px-1 whitespace-nowrap transition-[opacity,scale] duration-300 active:opacity-70 motion-reduce:transition-none"
         >
-          <span className="link-underline">Or call {siteConfig.contact.phone.display}</span>
+          <Phone aria-hidden className="size-4 text-accent" />
+          <span className="text-muted-foreground">Prefer to talk?</span>
+          <span className="link-underline font-semibold text-accent">
+            Call {siteConfig.contact.phone.display}
+          </span>
         </a>
+        <p className="px-1 text-muted-foreground sm:py-2">No payment now. We reply with a quote.</p>
       </div>
     </div>
   );

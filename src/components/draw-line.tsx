@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { m, useScroll } from "motion/react";
+import { m } from "motion/react";
 
+import { EASE_OUT } from "@/components/reveal";
 import { cn } from "@/lib/utils";
 
 type DrawLineProps = {
@@ -10,17 +10,17 @@ type DrawLineProps = {
   className?: string;
 };
 
-/** A hairline that draws itself as its track scrolls through the middle of the screen. */
+/** A hairline that draws itself once when it scrolls into view; reduced motion shows it whole. */
 export function DrawLine({ axis, className }: DrawLineProps) {
-  const trackRef = useRef<HTMLSpanElement>(null);
-  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start 85%", "end 55%"] });
-
   return (
-    <span ref={trackRef} aria-hidden className={cn("block bg-border", className)}>
+    <span aria-hidden className={cn("block bg-border", className)}>
       <m.span
         data-reveal
-        style={axis === "x" ? { scaleX: scrollYProgress } : { scaleY: scrollYProgress }}
-        className={cn("block size-full bg-accent", axis === "x" ? "origin-left" : "origin-top")}
+        initial={axis === "x" ? { scaleX: 0 } : { scaleY: 0 }}
+        whileInView={axis === "x" ? { scaleX: 1 } : { scaleY: 1 }}
+        viewport={{ once: true, margin: "0px 0px -20% 0px" }}
+        transition={{ duration: 0.45, ease: EASE_OUT }}
+        className={cn("block size-full bg-accent/50", axis === "x" ? "origin-left" : "origin-top")}
       />
     </span>
   );

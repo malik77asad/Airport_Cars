@@ -10,6 +10,10 @@ export const MAX_PASSENGERS = 16;
 const directions = ["to-airport", "from-airport"] as const;
 export type Direction = (typeof directions)[number];
 
+// The airport's terminals, plus "unsure" for passengers who do not know theirs yet.
+export const UNSURE_TERMINAL = "unsure";
+const terminals = [...siteConfig.airport.terminals, UNSURE_TERMINAL] as const;
+
 const DATE_TIME_LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 const MINUTE_MS = 60_000;
 
@@ -81,7 +85,7 @@ export const bookingSearchSchema = z.object({
       z.minLength(3, "Enter at least 3 characters"),
       z.maxLength(200, "Keep this under 200 characters"),
     ),
-  terminal: z.enum(siteConfig.airport.terminals, { error: "Choose a terminal" }),
+  terminal: z.enum(terminals, { error: "Choose a terminal" }),
   dateTime: z.string().check(
     z.superRefine((value, ctx) => {
       if (value === "") {
@@ -164,9 +168,12 @@ export function buildAreaWhatsAppUrl(area: string) {
  */
 export function buildWhatsAppUrl(values: BookingSearch, vehicle?: string) {
   const toAirport = values.direction === "to-airport";
+  const journey = `Journey: ${toAirport ? "To" : "From"} ${siteConfig.airport.name}`;
   const lines = [
     DEFAULT_WHATSAPP_MESSAGE,
-    `Journey: ${toAirport ? "To" : "From"} ${siteConfig.airport.name} (${values.terminal})`,
+    ...(values.terminal === UNSURE_TERMINAL
+      ? [journey, "Terminal: not sure yet"]
+      : [`${journey} (${values.terminal})`]),
     `${toAirport ? "Pickup address" : "Drop-off address"}: ${values.location}`,
     `Date and time: ${formatReadableDateTime(values.dateTime)}`,
     `Passengers: ${values.passengers}`,

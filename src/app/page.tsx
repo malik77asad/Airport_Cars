@@ -4,6 +4,7 @@ import { AreasSection } from "@/components/areas-section";
 import { FaqSection } from "@/components/faq-section";
 import { FinalCta } from "@/components/final-cta";
 import { FleetSection } from "@/components/fleet-section";
+import { GetPricePill } from "@/components/get-price-pill";
 import { Hero } from "@/components/hero";
 import { HowItWorks } from "@/components/how-it-works";
 import { ServicesSection } from "@/components/services-section";
@@ -37,10 +38,14 @@ export default function HomePage() {
         description="The questions we hear most, answered in a line or two."
         faqs={homeFaqs}
         moreHref="/faq"
-        withCta
         className="bg-subtle"
       />
-      <FinalCta />
+      <FinalCta
+        title="Your quote is one message away."
+        showPhoneNumber={false}
+        className="bg-subtle"
+      />
+      <GetPricePill />
     </main>
   );
 }

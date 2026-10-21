@@ -10,6 +10,8 @@ const { airport } = siteConfig;
 type Service = {
   readonly id: string;
   readonly title: string;
+  // One short line for the compact list on phones.
+  readonly summary: string;
   readonly description: string;
   // Long-form copy for the services page.
   readonly body: string;
@@ -159,6 +161,7 @@ export const services: readonly Service[] = [
   {
     id: "airport-transfers",
     title: "Airport transfers",
+    summary: "Your door to the airport and back.",
     description: `Your door to ${airport.name} and back, at a fare agreed before you book.`,
     body: `We drive you from your door to ${airport.name}, ${terminalsOr}, and collect you from the terminal when you come home. We quote your fare before you book. If the journey changes on the day, for example extra stops or a different drop-off, the fare may change to match. On airport pickups we monitor your flight, so the pickup is planned around when you actually land.`,
     tellUs: [
@@ -172,6 +175,7 @@ export const services: readonly Service[] = [
   {
     id: "meet-and-greet",
     title: "Meet and greet",
+    summary: "Your driver waits in the arrivals hall.",
     description: "Your driver waits for you in the arrivals hall, so there is no car park to find.",
     body: "Your driver waits for you in the arrivals hall, so you do not have to find the car park on your own. We monitor your flight, so the driver is there for when you actually land, not the original schedule. Waiting time arrangements are confirmed when you book.",
     tellUs: ["Flight number", "Terminal", "Passengers and luggage"],
@@ -179,6 +183,7 @@ export const services: readonly Service[] = [
   {
     id: "child-seats",
     title: "Child seats",
+    summary: "Ask when you book, with the children's ages.",
     description: "Ask when you book and tell us the ages of the children travelling.",
     body: "Ask for child seats when you book and tell us the ages of the children travelling. The seats for your journey are confirmed when you book.",
     tellUs: ["How many child seats you need", "The age of each child"],
@@ -186,6 +191,7 @@ export const services: readonly Service[] = [
   {
     id: "group-travel",
     title: "Group travel",
+    summary: "MPVs and minibuses for families and groups.",
     description: "MPVs and minibuses for families and groups who want to travel together.",
     body: `MPVs and minibuses for families and groups who want to travel together with their luggage. Our MPV is a ${mpv.example}, with room for up to ${mpv.passengers} passengers and ${mpv.bags} bags. Tell us the size of your group and your luggage, and we confirm the vehicle and the fare before you book.`,
     tellUs: [
@@ -197,6 +203,7 @@ export const services: readonly Service[] = [
   {
     id: "executive-corporate",
     title: "Executive and corporate",
+    summary: "Executive cars for business trips.",
     description: "Executive cars for business trips and corporate travel.",
     body: `Executive cars for business trips and corporate travel. Our executive car is a ${executive.example}. As with every journey, the fare is quoted before you book.`,
     tellUs: [
@@ -418,7 +425,7 @@ export const faqGroups: readonly FaqGroup[] = [
       },
       {
         question: "Which terminal should I choose?",
-        answer: `Choose the terminal shown on your booking confirmation or boarding pass. ${airport.name} operates ${airport.terminals.join(" and ")}; Terminal 1 is closed.`,
+        answer: `${airport.name} now has two terminals, ${airport.terminals.join(" and ")}. Terminal 1 is closed. Most airlines use Terminal 2 and Ryanair uses Terminal 3. To be sure, check your booking confirmation or ask your airline. If you are not sure, choose "Not sure" or tell us your airline and we will help.`,
       },
       {
         question: "Can I request child seats?",
@@ -446,13 +453,12 @@ export const faqGroups: readonly FaqGroup[] = [
 
 export const faqs: readonly Faq[] = faqGroups.flatMap((group) => group.faqs);
 
-// The questions people ask most, shown on the home page.
+// The four questions people ask most, shown on the home page.
 const homeFaqQuestions = new Set([
   "How is the fare worked out?",
   "What happens if my flight is delayed?",
   "Which terminal should I choose?",
   "How far in advance should I book?",
-  "How do I pay?",
 ]);
 
 export const homeFaqs = faqs.filter(({ question }) => homeFaqQuestions.has(question));
