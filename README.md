@@ -79,4 +79,4 @@ delete `.next/cache/images` (or use a new file name) so the old version is not s
 
 ## Developer
 
-Malik Asad Hayat
+Malik Asad Hayat (OG)
