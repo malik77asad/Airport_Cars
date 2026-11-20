@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { CircleAlert, PlaneLanding, PlaneTakeoff, Users, Briefcase } from "lucide-react";
 
 import {
@@ -60,6 +60,11 @@ export function BookingCard() {
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [suggestionError, setSuggestionError] = useState("");
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [suggestionPlacement, setSuggestionPlacement] = useState<{
+    side: "above" | "below";
+    maxHeight: number;
+  }>({ side: "below", maxHeight: 240 });
+  const addressInputRef = useRef<HTMLInputElement>(null);
   const [terminal, setTerminal] = useState("");
   const [dateTime, setDateTime] = useState("");
   const [passengers, setPassengers] = useState("1");
@@ -118,6 +123,45 @@ export function BookingCard() {
       controller.abort();
     };
   }, [address, selectedPlace]);
+
+  useEffect(() => {
+    if (!suggestionsOpen || suggestions.length === 0) return;
+    const input = addressInputRef.current;
+    if (!input) return;
+
+    const updatePlacement = () => {
+      const rect = input.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+      const spaceAbove = Math.max(0, rect.top - viewportTop - 8);
+      const spaceBelow = Math.max(0, viewportBottom - rect.bottom - 8);
+      const side = spaceBelow < Math.min(180, spaceAbove) ? "above" : "below";
+      const maxHeight = Math.max(
+        48,
+        Math.min(240, Math.floor(side === "above" ? spaceAbove : spaceBelow)),
+      );
+
+      setSuggestionPlacement((current) =>
+        current.side === side && current.maxHeight === maxHeight
+          ? current
+          : { side, maxHeight },
+      );
+    };
+
+    updatePlacement();
+    window.addEventListener("resize", updatePlacement);
+    window.addEventListener("scroll", updatePlacement, { passive: true });
+    window.visualViewport?.addEventListener("resize", updatePlacement);
+    window.visualViewport?.addEventListener("scroll", updatePlacement);
+
+    return () => {
+      window.removeEventListener("resize", updatePlacement);
+      window.removeEventListener("scroll", updatePlacement);
+      window.visualViewport?.removeEventListener("resize", updatePlacement);
+      window.visualViewport?.removeEventListener("scroll", updatePlacement);
+    };
+  }, [suggestionsOpen, suggestions.length]);
 
   function choosePlace(place: PlaceSuggestion) {
     setAddress(place.label);
@@ -237,6 +281,7 @@ export function BookingCard() {
           <div className="relative mt-2">
             <input
               id={`${fieldId}-address`}
+              ref={addressInputRef}
               role="combobox"
               aria-label={`${fieldLabel} address`}
               aria-autocomplete="list"
@@ -268,7 +313,11 @@ export function BookingCard() {
                 id={`${id}-places-list`}
                 role="listbox"
                 aria-label="Address suggestions"
-                className="absolute inset-x-0 top-full z-50 mt-1 max-h-60 overflow-auto rounded-md border bg-background p-1 shadow-heavy"
+                className={cn(
+                  "absolute inset-x-0 z-50 overflow-auto rounded-md border bg-background p-1 shadow-heavy",
+                  suggestionPlacement.side === "above" ? "bottom-full mb-1" : "top-full mt-1",
+                )}
+                style={{ maxHeight: suggestionPlacement.maxHeight }}
               >
                 {suggestions.map((place, index) => (
                   <button
