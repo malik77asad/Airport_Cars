@@ -96,6 +96,7 @@ export function SiteFooter() {
           <p className="py-2">
             &copy; {new Date().getFullYear()} {siteConfig.name}
             {legalLine && ` · ${legalLine}`}
+            {" · Built by Soon Core"}
           </p>
           <nav aria-label="Legal">
             <ul className="flex gap-6">
