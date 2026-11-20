@@ -14,6 +14,12 @@ export type Direction = (typeof directions)[number];
 export const UNSURE_TERMINAL = "unsure";
 const terminals = [...siteConfig.airport.terminals, UNSURE_TERMINAL] as const;
 
+export function formatQuoteRoute(direction: Direction, address: string, terminal: string) {
+  const terminalLabel = terminal === UNSURE_TERMINAL ? "Terminal not sure" : terminal;
+  const airport = `${siteConfig.airport.name} (${terminalLabel})`;
+  return direction === "to-airport" ? `${address} → ${airport}` : `${airport} → ${address}`;
+}
+
 const DATE_TIME_LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 const MINUTE_MS = 60_000;
 
@@ -53,7 +59,7 @@ export function formatBookingDateTime(date: Date) {
 }
 
 /** Reads a `datetime-local` value as UK time. Returns null when it is not a real date. */
-function parseBookingDateTime(value: string) {
+export function parseBookingDateTime(value: string) {
   const match = DATE_TIME_LOCAL.exec(value);
   if (!match) return null;
 

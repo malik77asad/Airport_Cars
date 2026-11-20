@@ -378,6 +378,7 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
+    scroll-padding-top: var(--header-height);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -387,8 +388,8 @@
     }
   }
 
-  [id] {
-    scroll-margin-top: var(--header-height);
+  html:has(#booking form :focus) {
+    scroll-behavior: auto;
   }
 
   /* clip, not hidden: nothing can widen the page sideways, and the sticky header keeps working. */

@@ -1,10 +1,10 @@
 # Airport Cars
 
-Static website for an airport taxi business serving Manchester Airport. Customers get a quote by
-sending their journey on WhatsApp or by phone; the site has no database, backend or payments.
+Website for an airport taxi business serving Manchester Airport. Customers can get an instant fare
+and complete their booking by WhatsApp or phone; the site has no database or online payments.
 
-Built with Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4 and shadcn/ui. Every page
-is generated at build time.
+Built with Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4 and shadcn/ui. Site pages
+are generated at build time; quote and address-search API routes run on demand.
 
 ## Getting started
 
@@ -25,19 +25,48 @@ npm run dev
 | `npm run typecheck`    | TypeScript type check                |
 | `npm run format`       | Format all files with Prettier       |
 | `npm run format:check` | Check formatting without changing it |
+| `npm run test`         | Run pricing unit tests               |
 
-## Environment variable
+## Environment variables
 
-There is one: `NEXT_PUBLIC_SITE_URL`, the public address of the site without a trailing slash
-(for example `https://www.your-domain.co.uk`). It is used for canonical URLs, the sitemap and
-structured data. Locally it can be `http://localhost:3000`. A production deployment on Vercel
-fails to build if it is missing or points to localhost.
+- `NEXT_PUBLIC_SITE_URL`: the public address of the site without a trailing slash (for example
+  `https://www.your-domain.co.uk`). It is used for canonical URLs, the sitemap and structured
+  data. Locally it can be `http://localhost:3000`.
+- `MAPS_PROVIDER`: `ors` (default) or `google`. Selects the server-side autocomplete and driving
+  route provider.
+- `ORS_API_KEY`: server-only OpenRouteService key, used when `MAPS_PROVIDER=ors`.
+- `GOOGLE_MAPS_API_KEY`: server-only Google key, used when `MAPS_PROVIDER=google`. It is never
+  exposed to the browser.
+
+Add values to `.env.local` for local development. A production deployment fails to build if
+`NEXT_PUBLIC_SITE_URL` is missing or points to localhost.
+
+### OpenRouteService free key
+
+Create a free account at [openrouteservice.org](https://openrouteservice.org/) and generate an API
+key in the dashboard. Add it as `ORS_API_KEY` in `.env.local`; no Google Cloud account or credit
+card is needed for the ORS provider. The key stays on the server and is used by `/api/places` and
+`/api/quote`.
+
+To switch to Google later, set `MAPS_PROVIDER=google` and configure `GOOGLE_MAPS_API_KEY` with
+Places and Routes API access. Both calls run on the server, so no browser key is used.
 
 ## How customers get in touch
 
-- **Booking card** (home page): the visitor picks a direction, address, terminal ("Not sure" is
-  allowed), date, time and passengers, and "Send on WhatsApp" opens WhatsApp with the journey
-  written out. The details only travel inside that link; nothing is stored or sent elsewhere.
+- **Instant quote card** (home page): the visitor chooses a direction and enters the journey in
+  clearly labelled **From** and **To** fields. Manchester Airport is fixed at the airport end;
+  its terminal selector appears in that same field. The other end uses UK-only address
+  autocomplete. A swap control reverses the direction without discarding the entered address,
+  terminal, date/time or passenger count. The server calls the configured maps provider and
+  returns an instant fare for every suitable vehicle. Selecting a vehicle opens WhatsApp with the
+  complete route (including the airport terminal) and quoted price.
+
+## Changing rates
+
+Vehicle fixed rates, per-mile rates, capacities and the 10-mile fixed-fare threshold are in
+`src/lib/pricing.ts`. Set `ROUND_MILES_UP` to `true` to round route miles up to the next whole
+mile, or `false` to keep the API's decimal miles.
+
 - **Large screens**: the sticky header carries the Call Now and WhatsApp buttons, so no other pair
   is shown on the page at the same time.
 - **Phones and tablets**: round Call and WhatsApp buttons float on the bottom right of every page.
@@ -55,8 +84,8 @@ fails to build if it is missing or points to localhost.
   text it sends).
 - **Colours and fonts**: `src/app/globals.css` (brand tokens) and `src/app/layout.tsx`.
 
-Fares are always described as quoted before booking, never as fixed, because the fare can change
-if the journey changes on the day.
+Quote prices are fixed one-way fares for the route details shown. Tolls, waiting time and child
+seats are confirmed when booking, and changes to the journey can change the quoted fare.
 
 ## Photos
 

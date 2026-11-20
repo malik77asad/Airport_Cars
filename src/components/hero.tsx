@@ -101,7 +101,7 @@ export function Hero() {
           </h1>
           <Reveal onLoad fade={false} delay={0.1 + afterHeadline}>
             <p className="mt-3 max-w-xl type-lead font-medium text-foreground/90 lg:mt-6">
-              Tell us where and when, and we send you a quote before you book.
+              Enter where and when, and see an instant fare for every vehicle before you book.
               <span className="max-lg:hidden">
                 {" "}
                 Landing late? We follow your flight, so your driver is there when you land.
@@ -112,7 +112,7 @@ export function Hero() {
           <Reveal onLoad delay={0.15 + afterHeadline} className="mt-6 lg:hidden">
             <Button asChild className="h-13 w-full px-7 sm:w-auto">
               <a href="#booking">
-                Get a quote
+                Get an instant fare
                 <ArrowDown aria-hidden className="size-4" />
               </a>
             </Button>
@@ -142,9 +142,7 @@ export function Hero() {
 
       {/* Below lg the card is its own block under the hero; from lg it overlaps the hero's foot. */}
       <div id="booking" className="relative z-10 container-page mt-8 lg:-mt-36">
-        <Reveal onLoad delay={0.15 + afterHeadline}>
-          <BookingCard />
-        </Reveal>
+        <BookingCard />
       </div>
 
       <div className="container-page">

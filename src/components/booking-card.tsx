@@ -1,238 +1,398 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
-import { ChevronDown, CircleAlert, Phone, PlaneLanding, PlaneTakeoff } from "lucide-react";
-import * as z from "zod/mini";
+import Image from "next/image";
+import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { CircleAlert, PlaneLanding, PlaneTakeoff, Users, Briefcase } from "lucide-react";
 
-import { ctaClassName, CtaChip, WhatsAppIcon } from "@/components/cta-buttons";
-import { ButtonArrow } from "@/components/ui/button";
-import { contactLinks, siteConfig } from "@/config/site";
 import {
-  bookingSearchSchema,
-  buildWhatsAppUrl,
+  CallButton,
+  CtaChip,
+  WhatsAppButton,
+  WhatsAppIcon,
+  ctaClassName,
+} from "@/components/cta-buttons";
+import { ButtonArrow } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
+import {
   formatBookingDateTime,
+  formatQuoteRoute,
   getEarliestPickup,
-  MAX_PASSENGERS,
   UNSURE_TERMINAL,
-  type BookingSearch,
-  type Direction,
 } from "@/lib/booking-search";
+import { formatPrice, type VehicleId } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
-type FormValues = {
-  direction: Direction;
-  location: string;
-  terminal: string;
-  dateTime: string;
-  passengers: string;
+type PlaceSuggestion = {
+  id: string;
+  label: string;
+  coordinates: { longitude: number; latitude: number };
 };
 
-type FieldName = Exclude<keyof BookingSearch, "direction">;
-type FieldErrors = Partial<Record<FieldName, string>>;
+type QuoteFare = {
+  vehicle: VehicleId;
+  name: string;
+  passengers: number;
+  bags: number;
+  image: string;
+  price: number;
+};
 
-const directionOptions = [
-  { value: "to-airport", label: "To the airport", icon: PlaneTakeoff },
-  { value: "from-airport", label: "From the airport", icon: PlaneLanding },
-] as const;
-
-const passengerOptions = Array.from({ length: MAX_PASSENGERS }, (_, index) => String(index + 1));
-
-function fieldOrder(direction: Direction): FieldName[] {
-  return direction === "to-airport"
-    ? ["location", "terminal", "dateTime", "passengers"]
-    : ["terminal", "location", "dateTime", "passengers"];
-}
-
-/*
- * Each field is a "segment": a rounded box holding a small label above a borderless control, so
- * the whole box is the target and shows the focus ring. On phones each box is 52px tall, like a
- * native app form. From xl the segments join into a single search bar, like the ones on travel
- * sites, with the submit button at its end.
- */
-const segmentClass =
-  "relative grid min-h-13 content-center gap-1 rounded-md border border-input bg-background px-3.5 py-1 transition-[border-color,box-shadow,background-color] sm:px-4 sm:py-2.5 duration-300 ease-out-quart hover:border-foreground/60 has-focus-visible:border-ring has-focus-visible:shadow-[0_0_0_1px_var(--ring)] has-aria-invalid:border-destructive motion-reduce:transition-none xl:min-h-16 xl:rounded-full xl:border-transparent xl:px-5 xl:hover:border-transparent xl:hover:bg-muted xl:has-focus-visible:border-transparent xl:has-focus-visible:bg-muted xl:has-focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] xl:has-aria-invalid:border-transparent xl:has-aria-invalid:shadow-[inset_0_0_0_2px_var(--destructive)]";
-
-/* A hairline between neighbouring segments in the xl search bar. */
-const dividerClass =
-  "xl:after:absolute xl:after:top-1/4 xl:after:-right-px xl:after:h-1/2 xl:after:w-px xl:after:bg-border";
-
-const controlClass =
-  "h-6 w-full min-w-0 border-0 bg-transparent p-0 text-base font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none sm:h-7";
-
-/* From 375px the date and passengers share a row, so the address and terminal span both columns. */
-const wideFieldClass = "min-[375px]:col-span-2 sm:col-span-1";
-
-const segmentLabelClass = "text-xs font-semibold tracking-wide text-muted-foreground";
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p
-      id={id}
-      className="flex animate-in items-start gap-1.5 pb-1 text-sm leading-snug font-medium text-destructive duration-300 fade-in-0 motion-reduce:animate-none"
-    >
-      <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-      {message}
-    </p>
-  );
-}
-
-function NativeSelect({ className, ...props }: ComponentProps<"select">) {
-  return (
-    <div className="relative">
-      <select
-        className={cn(
-          controlClass,
-          "cursor-pointer appearance-none pr-8 invalid:font-normal invalid:text-muted-foreground [&_option]:text-foreground",
-          className,
-        )}
-        {...props}
-      />
-      <ChevronDown
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 right-0 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-    </div>
-  );
-}
+type QuoteResult = {
+  direction: "to-airport" | "from-airport";
+  address: string;
+  terminal: string;
+  dateTime: string;
+  passengers: number;
+  origin: string;
+  destination: string;
+  miles: number;
+  durationSeconds?: number;
+  fares: QuoteFare[];
+};
 
 export function BookingCard() {
   const id = useId();
-  const [values, setValues] = useState<FormValues>({
-    direction: "to-airport",
-    location: "",
-    terminal: "",
-    dateTime: "",
-    passengers: "1",
-  });
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [minDateTime, setMinDateTime] = useState<string>();
-
-  const locationRef = useRef<HTMLInputElement>(null);
-  const terminalRef = useRef<HTMLSelectElement>(null);
-  const dateTimeRef = useRef<HTMLInputElement>(null);
-  const passengersRef = useRef<HTMLSelectElement>(null);
-  const fieldRefs = {
-    location: locationRef,
-    terminal: terminalRef,
-    dateTime: dateTimeRef,
-    passengers: passengersRef,
-  };
+  const [direction, setDirection] = useState<"to-airport" | "from-airport">("to-airport");
+  const [address, setAddress] = useState("");
+  const [selectedPlace, setSelectedPlace] = useState<PlaceSuggestion>();
+  const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [suggestionError, setSuggestionError] = useState("");
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [terminal, setTerminal] = useState("");
+  const [dateTime, setDateTime] = useState("");
+  const [passengers, setPassengers] = useState("1");
+  const [minDateTime, setMinDateTime] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [quote, setQuote] = useState<QuoteResult>();
+  const [selectedVehicle, setSelectedVehicle] = useState<VehicleId>();
 
   useEffect(() => {
     setMinDateTime(formatBookingDateTime(getEarliestPickup()));
   }, []);
 
-  const toAirport = values.direction === "to-airport";
-  const fieldId = (name: FieldName) => `${id}-${name}`;
-  const errorId = (name: FieldName) => `${id}-${name}-error`;
-  const errorProps = (name: FieldName) => ({
-    "aria-invalid": errors[name] ? true : undefined,
-    "aria-describedby": errors[name] ? errorId(name) : undefined,
-  });
-
-  function update<K extends keyof FormValues>(name: K, value: FormValues[K]) {
-    setValues((current) => ({ ...current, [name]: value }));
-    if (name !== "direction") {
-      setErrors((current) => ({ ...current, [name]: undefined }));
-    }
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const result = bookingSearchSchema.safeParse(values);
-
-    if (!result.success) {
-      const { fieldErrors } = z.flattenError(result.error);
-      const nextErrors: FieldErrors = {
-        location: fieldErrors.location?.[0],
-        terminal: fieldErrors.terminal?.[0],
-        dateTime: fieldErrors.dateTime?.[0],
-        passengers: fieldErrors.passengers?.[0],
-      };
-      setErrors(nextErrors);
-      const firstInvalid = fieldOrder(values.direction).find((name) => nextErrors[name]);
-      if (firstInvalid) fieldRefs[firstInvalid].current?.focus();
+  useEffect(() => {
+    const query = address.trim();
+    if (selectedPlace || query.length < 3) {
+      setSuggestions([]);
+      setSuggestionsOpen(false);
+      setSuggestionsLoading(false);
       return;
     }
 
-    setErrors({});
-    window.open(buildWhatsAppUrl(result.data), "_blank", "noopener,noreferrer");
+    const controller = new AbortController();
+    setSuggestionsLoading(true);
+    const timer = window.setTimeout(async () => {
+      setSuggestionError("");
+      try {
+        const response = await fetch(`/api/places?q=${encodeURIComponent(query)}`, {
+          signal: controller.signal,
+        });
+        const data = (await response.json()) as {
+          suggestions?: PlaceSuggestion[];
+          error?: string;
+        };
+        if (!response.ok)
+          throw new Error(data.error || "Address search is temporarily unavailable.");
+        setSuggestions(data.suggestions || []);
+        setSuggestionsOpen(true);
+        setActiveSuggestion(-1);
+      } catch (requestError) {
+        if (controller.signal.aborted) return;
+        setSuggestions([]);
+        setSuggestionsOpen(false);
+        setSuggestionError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Address search is temporarily unavailable.",
+        );
+      } finally {
+        if (!controller.signal.aborted) setSuggestionsLoading(false);
+      }
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [address, selectedPlace]);
+
+  function choosePlace(place: PlaceSuggestion) {
+    setAddress(place.label);
+    setSelectedPlace(place);
+    setSuggestions([]);
+    setSuggestionsOpen(false);
+    setSuggestionError("");
+    setActiveSuggestion(-1);
   }
 
-  const locationField = (
-    <div key="location" className={cn(segmentClass, dividerClass, wideFieldClass)}>
-      <label htmlFor={fieldId("location")} className={segmentLabelClass}>
-        {toAirport ? "Pickup address" : "Drop-off address"}
-      </label>
-      <input
-        ref={locationRef}
-        id={fieldId("location")}
-        name="location"
-        autoComplete="street-address"
-        placeholder="Street or postcode"
-        maxLength={200}
-        required
-        value={values.location}
-        onChange={(event) => update("location", event.target.value)}
-        className={controlClass}
-        {...errorProps("location")}
-      />
-      <FieldError id={errorId("location")} message={errors.location} />
-    </div>
-  );
+  function clearQuote() {
+    setQuote(undefined);
+    setSelectedVehicle(undefined);
+    setError("");
+  }
 
-  const terminalField = (
-    <div key="terminal" className={cn(segmentClass, dividerClass, wideFieldClass)}>
-      <label htmlFor={fieldId("terminal")} className={segmentLabelClass}>
-        {siteConfig.airport.name}
-      </label>
-      <NativeSelect
-        ref={terminalRef}
-        id={fieldId("terminal")}
-        name="terminal"
-        required
-        value={values.terminal}
-        onChange={(event) => update("terminal", event.target.value)}
-        {...errorProps("terminal")}
+  function changeDirection(nextDirection: "to-airport" | "from-airport") {
+    if (nextDirection === direction) return;
+    setDirection(nextDirection);
+    clearQuote();
+  }
+
+  function handleAddressKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown" && suggestions.length > 0) {
+      event.preventDefault();
+      setSuggestionsOpen(true);
+      setActiveSuggestion((current) => (current + 1) % suggestions.length);
+    } else if (event.key === "ArrowUp" && suggestions.length > 0) {
+      event.preventDefault();
+      setSuggestionsOpen(true);
+      setActiveSuggestion((current) => (current <= 0 ? suggestions.length - 1 : current - 1));
+    } else if (event.key === "Enter" && suggestionsOpen && activeSuggestion >= 0) {
+      event.preventDefault();
+      choosePlace(suggestions[activeSuggestion]);
+    } else if (event.key === "Escape") {
+      setSuggestionsOpen(false);
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setQuote(undefined);
+
+    const passengerCount = Number(passengers);
+    if (!address.trim() || !selectedPlace || !terminal || !dateTime) {
+      const addressField = direction === "to-airport" ? "From" : "To";
+      setError(
+        `Choose a ${addressField} address from the suggestions and complete the airport terminal and date and time.`,
+      );
+      return;
+    }
+    if (!Number.isInteger(passengerCount) || passengerCount < 1 || passengerCount > 8) {
+      if (passengerCount > 8) setError("Call us for a larger vehicle");
+      else setError("Please choose a valid passenger count.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          direction,
+          address: address.trim(),
+          coordinates: selectedPlace.coordinates,
+          terminal,
+          dateTime,
+          passengers: passengerCount,
+        }),
+      });
+      const data = (await response.json()) as QuoteResult & { error?: string; fallback?: string };
+      if (!response.ok) {
+        setError(
+          `${data.error || "We could not calculate this fare."}${data.fallback ? ` ${data.fallback}.` : ""}`,
+        );
+        return;
+      }
+      setQuote(data);
+      setSelectedVehicle(undefined);
+    } catch {
+      setError("We could not calculate this fare. Call or WhatsApp us for a quote.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const passengerCount = Number(passengers);
+  const noAddressSuggestions =
+    suggestionsOpen &&
+    !suggestionsLoading &&
+    suggestions.length === 0 &&
+    address.trim().length >= 3 &&
+    !suggestionError;
+  const durationText = quote?.durationSeconds
+    ? `About ${Math.max(1, Math.round(quote.durationSeconds / 60))} min drive`
+    : undefined;
+  const dateTimeLabel =
+    direction === "from-airport" ? "Flight landing / pickup date and time" : "Pickup date and time";
+
+  function renderJourneyField(position: "from" | "to") {
+    const fieldLabel = position === "from" ? "From" : "To";
+    const addressPosition = direction === "to-airport" ? "from" : "to";
+    const fieldId = `${id}-${position}`;
+
+    return (
+      <div
+        role="group"
+        aria-labelledby={`${fieldId}-label`}
+        className="min-w-0 min-h-42 rounded-lg border border-input bg-background p-3 sm:min-h-0"
       >
-        <option value="" disabled hidden>
-          Select terminal
-        </option>
-        {siteConfig.airport.terminals.map((terminal) => (
-          <option key={terminal} value={terminal}>
-            {terminal}
-          </option>
-        ))}
-        <option value={UNSURE_TERMINAL}>Not sure</option>
-      </NativeSelect>
-      <FieldError id={errorId("terminal")} message={errors.terminal} />
-    </div>
-  );
+        <p id={`${fieldId}-label`} className="text-sm font-semibold">
+          {fieldLabel}
+        </p>
+        {position === addressPosition ? (
+          <div className="relative mt-2">
+            <input
+              id={`${fieldId}-address`}
+              role="combobox"
+              aria-label={`${fieldLabel} address`}
+              aria-autocomplete="list"
+              aria-expanded={suggestionsOpen && suggestions.length > 0}
+              aria-controls={`${id}-places-list`}
+              aria-activedescendant={
+                activeSuggestion >= 0 ? `${id}-place-${activeSuggestion}` : undefined
+              }
+              value={address}
+              onChange={(event) => {
+                setAddress(event.target.value);
+                setSelectedPlace(undefined);
+                setSuggestionsOpen(true);
+                setSuggestionError("");
+                clearQuote();
+              }}
+              onKeyDown={handleAddressKeyDown}
+              onFocus={() => {
+                if (suggestions.length > 0) setSuggestionsOpen(true);
+              }}
+              autoComplete="street-address"
+              maxLength={200}
+              placeholder="Start typing a UK address or postcode"
+              required
+              className="min-h-13 w-full rounded-md border border-input px-4 outline-none focus:ring-2 focus:ring-ring"
+            />
+            {suggestionsOpen && suggestions.length > 0 && (
+              <div
+                id={`${id}-places-list`}
+                role="listbox"
+                aria-label="Address suggestions"
+                className="absolute inset-x-0 top-full z-50 mt-1 max-h-60 overflow-auto rounded-md border bg-background p-1 shadow-heavy"
+              >
+                {suggestions.map((place, index) => (
+                  <button
+                    type="button"
+                    key={place.id}
+                    id={`${id}-place-${index}`}
+                    role="option"
+                    aria-selected={activeSuggestion === index}
+                    className={cn(
+                      "min-h-11 w-full scroll-mt-[var(--header-height)] rounded px-3 py-2 text-left text-sm hover:bg-muted focus:bg-muted focus:outline-none",
+                      activeSuggestion === index && "bg-muted",
+                    )}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => choosePlace(place)}
+                  >
+                    {place.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="sr-only" aria-live="polite">
+              {suggestionsLoading
+                ? "Searching addresses"
+                : suggestionError ||
+                  (suggestionsOpen && suggestions.length === 0 && address.trim().length >= 3
+                    ? "No addresses found"
+                    : "")}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+              <p className="font-semibold">{siteConfig.airport.name}</p>
+              <p className="text-sm text-muted-foreground">Manchester M90 1QX</p>
+            </div>
+            <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:block">
+              <label
+                htmlFor={`${id}-terminal`}
+                className="text-sm font-semibold sm:mb-2 sm:block"
+              >
+                Terminal
+              </label>
+              <select
+                id={`${id}-terminal`}
+                aria-label={`${fieldLabel} airport terminal`}
+                value={terminal}
+                onChange={(event) => {
+                  setTerminal(event.target.value);
+                  clearQuote();
+                }}
+                required
+                className="min-h-13 w-full rounded-md border border-input bg-background px-3"
+              >
+                <option value="" disabled>
+                  Select terminal
+                </option>
+                {siteConfig.airport.terminals.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+                <option value={UNSURE_TERMINAL}>Not sure</option>
+              </select>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  function whatsappUrl() {
+    if (!quote || !selectedVehicle) return "#";
+    const fare = quote.fares.find((item) => item.vehicle === selectedVehicle);
+    if (!fare) return "#";
+    const toAirport = quote.direction === "to-airport";
+    const terminalText = quote.terminal === UNSURE_TERMINAL ? "Not sure" : quote.terminal;
+    const text = [
+      `Hello ${siteConfig.name}, I would like to book this quote.`,
+      `Route: ${formatQuoteRoute(quote.direction, quote.address, quote.terminal)}`,
+      `Direction: ${toAirport ? "To the airport" : "From the airport"}`,
+      `${toAirport ? "Pickup address" : "Drop-off address"}: ${quote.address}`,
+      `Terminal: ${terminalText}`,
+      `Date and time: ${quote.dateTime.replace("T", " ")}`,
+      `Passengers: ${quote.passengers}`,
+      `Distance: ${quote.miles} miles`,
+      `Vehicle: ${fare.name}`,
+      `Quoted price: ${formatPrice(fare.price)}`,
+    ].join("\n");
+    return `https://wa.me/${siteConfig.contact.whatsapp}?text=${encodeURIComponent(text)}`;
+  }
 
   return (
     <div className="rounded-lg bg-card p-4 shadow-heavy ring-1 ring-foreground/5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="px-1 font-heading text-2xl font-extrabold tracking-tight">Get your quote</h2>
+        <h2 className="px-1 font-heading text-2xl font-extrabold tracking-tight">
+          Get an instant fare
+        </h2>
         <fieldset>
-          <legend className="sr-only">Journey</legend>
+          <legend className="sr-only">Journey direction</legend>
           <div className="relative grid grid-cols-2 rounded-full bg-muted p-1 sm:w-80">
             <span
               aria-hidden
-              data-from-airport={toAirport ? undefined : ""}
-              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-background shadow-soft transition-transform duration-500 ease-out-quart data-from-airport:translate-x-full motion-reduce:transition-none"
+              className={cn(
+                "pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-background shadow-soft transition-transform duration-500",
+                direction === "from-airport" && "translate-x-full",
+              )}
             />
-            {directionOptions.map(({ value, label, icon: Icon }) => (
+            {(
+              [
+                ["to-airport", "To the airport", PlaneTakeoff],
+                ["from-airport", "From the airport", PlaneLanding],
+              ] as const
+            ).map(([value, label, Icon]) => (
               <label
                 key={value}
-                className="relative flex min-h-12 press cursor-pointer items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[color,scale] duration-300 select-none hover:text-foreground active:text-foreground has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+                className="relative flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold text-muted-foreground has-checked:text-foreground"
               >
                 <input
                   type="radio"
-                  name="direction"
+                  name={`${id}-direction`}
                   value={value}
-                  checked={values.direction === value}
-                  onChange={() => update("direction", value)}
+                  checked={direction === value}
+                  onChange={() => changeDirection(value)}
+                  disabled={loading}
                   className="sr-only"
                 />
                 <Icon aria-hidden className="size-4 max-[399px]:hidden" />
@@ -243,86 +403,221 @@ export function BookingCard() {
         </fieldset>
       </div>
 
-      <form
-        noValidate
-        onSubmit={handleSubmit}
-        className="mt-4 grid gap-3 min-[375px]:grid-cols-[minmax(0,1fr)_6.5rem] sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.8fr)] xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1.05fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_auto] xl:items-center xl:gap-0 xl:rounded-full xl:border xl:border-input xl:bg-background xl:p-2"
-      >
-        {toAirport ? [locationField, terminalField] : [terminalField, locationField]}
-
-        <div className={cn(segmentClass, dividerClass)}>
-          <label htmlFor={fieldId("dateTime")} className={segmentLabelClass}>
-            Pickup date and time
-          </label>
-          <input
-            ref={dateTimeRef}
-            id={fieldId("dateTime")}
-            name="dateTime"
-            type="datetime-local"
-            min={minDateTime}
-            required
-            value={values.dateTime}
-            onChange={(event) => update("dateTime", event.target.value)}
-            className={controlClass}
-            {...errorProps("dateTime")}
-          />
-          <FieldError id={errorId("dateTime")} message={errors.dateTime} />
-        </div>
-
-        <div className={segmentClass}>
-          <label htmlFor={fieldId("passengers")} className={segmentLabelClass}>
-            Passengers
-          </label>
-          <NativeSelect
-            ref={passengersRef}
-            id={fieldId("passengers")}
-            name="passengers"
-            required
-            value={values.passengers}
-            onChange={(event) => update("passengers", event.target.value)}
-            {...errorProps("passengers")}
+      <form noValidate onSubmit={handleSubmit} className="mt-5 grid gap-4">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
+          {renderJourneyField("from")}
+          <button
+            type="button"
+            aria-label="Swap journey direction"
+            title="Swap journey direction"
+            disabled={loading}
+            onClick={() =>
+              changeDirection(direction === "to-airport" ? "from-airport" : "to-airport")
+            }
+            className="mx-auto flex size-11 scroll-mt-[var(--header-height)] items-center justify-center rounded-full border bg-background text-2xl leading-none shadow-soft transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:mx-0"
           >
-            {passengerOptions.map((count) => (
-              <option key={count} value={count}>
-                {count}
-              </option>
-            ))}
-          </NativeSelect>
-          <FieldError id={errorId("passengers")} message={errors.passengers} />
+            <span aria-hidden>⇅</span>
+          </button>
+          {renderJourneyField("to")}
         </div>
 
-        <button
-          type="submit"
-          className={cn(
-            ctaClassName("whatsapp", "lg"),
-            "mt-1 w-full min-[375px]:col-span-2 lg:col-span-4 xl:col-span-1 xl:mt-0 xl:ml-2 xl:h-16 xl:w-auto",
+        {suggestionsLoading && (
+          <p className="text-sm text-muted-foreground" role="status">
+            Searching addresses…
+          </p>
+        )}
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end">
+          <div>
+            <label htmlFor={`${id}-date`} className="mb-2 block text-sm font-semibold">
+              {dateTimeLabel}
+            </label>
+            <input
+              id={`${id}-date`}
+              type="datetime-local"
+              min={minDateTime}
+              value={dateTime}
+              onChange={(event) => {
+                setDateTime(event.target.value);
+                clearQuote();
+              }}
+              required
+              className="min-h-13 w-full rounded-md border border-input px-3"
+            />
+          </div>
+          <div>
+            <label htmlFor={`${id}-passengers`} className="mb-2 block text-sm font-semibold">
+              Passengers
+            </label>
+            <select
+              id={`${id}-passengers`}
+              value={passengers}
+              onChange={(event) => {
+                setPassengers(event.target.value);
+                clearQuote();
+              }}
+              className="min-h-13 w-full rounded-md border border-input bg-background px-3"
+            >
+              {Array.from({ length: 8 }, (_, index) => index + 1).map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+              <option value="9">9 or more</option>
+            </select>
+          </div>
+          {passengerCount <= 8 && (
+            <button
+              type="submit"
+              disabled={loading}
+              className={cn(
+                ctaClassName("call", "lg"),
+                "min-h-13 scroll-mt-[var(--header-height)] transition-none sm:col-span-2 xl:col-span-1 xl:w-auto can-hover:hover:translate-y-0",
+              )}
+            >
+              {loading ? "Calculating..." : "Get instant fare"}
+              <ButtonArrow />
+            </button>
           )}
-        >
-          <CtaChip tone="whatsapp" size="lg">
-            <WhatsAppIcon />
-          </CtaChip>
-          <span className="flex-1 text-left">Send on WhatsApp</span>
-          <ButtonArrow />
-        </button>
+        </div>
       </form>
 
-      {/*
-       * Phones: the call row, then the note. Wider: the note, then the call link, on one line. Both
-       * stay on the left below lg, so the floating contact buttons on the right never cover them.
-       */}
-      <div className="mt-2 grid text-sm sm:flex sm:flex-row-reverse sm:items-center sm:justify-end sm:gap-x-6 lg:justify-between">
-        <a
-          href={contactLinks.phone}
-          className="flex min-h-12 w-fit press items-center gap-2 px-1 whitespace-nowrap transition-[opacity,scale] duration-300 active:opacity-70 motion-reduce:transition-none"
+      {passengerCount > 8 && (
+        <div role="status" aria-live="polite" className="mt-4 rounded-lg border bg-subtle p-5">
+          <h3 className="font-heading text-xl font-extrabold">Call us for a larger vehicle</h3>
+          <p className="mt-2 text-muted-foreground">
+            Our instant quote is for up to 8 passengers. We can arrange a larger vehicle.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <CallButton />
+            <WhatsAppButton />
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm font-medium text-destructive"
         >
-          <Phone aria-hidden className="size-4 text-accent" />
-          <span className="text-muted-foreground">Prefer to talk?</span>
-          <span className="link-underline font-semibold text-accent">
-            Call {siteConfig.contact.phone.display}
-          </span>
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> <span>{error}</span>
+        </div>
+      )}
+      {suggestionError && (
+        <p role="status" className="mt-2 text-sm text-destructive">
+          {suggestionError}
+        </p>
+      )}
+      {noAddressSuggestions && (
+        <p role="status" className="mt-2 text-sm text-muted-foreground">
+          No matching UK address found. Check the spelling or try a postcode.
+        </p>
+      )}
+      {(error || suggestionError || noAddressSuggestions) && (
+        <div className="mt-3 flex flex-wrap gap-3">
+          <CallButton />
+          <WhatsAppButton />
+        </div>
+      )}
+
+      {quote && (
+        <section aria-live="polite" className="mt-5 border-t pt-5">
+          <div className="rounded-lg bg-subtle p-4">
+            <p className="text-sm font-semibold text-muted-foreground">Your route</p>
+            <p className="mt-1 font-heading text-lg font-extrabold">
+              {formatQuoteRoute(quote.direction, quote.address, quote.terminal)}
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {quote.miles} miles{durationText ? ` · ${durationText}` : ""}
+            </p>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {quote.fares.map((fare) => {
+              const disabled = fare.passengers < quote.passengers;
+              return (
+                <label
+                  key={fare.vehicle}
+                  className={cn(
+                    "relative rounded-lg border bg-card p-3",
+                    disabled
+                      ? "opacity-50"
+                      : "cursor-pointer has-checked:ring-2 has-checked:ring-primary",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name={`${id}-vehicle`}
+                    checked={selectedVehicle === fare.vehicle}
+                    disabled={disabled}
+                    onChange={() => setSelectedVehicle(fare.vehicle)}
+                    className="sr-only"
+                  />
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-muted">
+                    <Image
+                      src={fare.image}
+                      alt={fare.name}
+                      fill
+                      sizes="(min-width: 1024px) 25vw, 50vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <h3 className="mt-3 font-heading text-lg font-extrabold">{fare.name}</h3>
+                  <dl className="mt-2 flex gap-3 text-sm">
+                    <div className="flex items-center gap-1">
+                      <Users aria-hidden className="size-4" />
+                      <dd>{fare.passengers} seats</dd>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Briefcase aria-hidden className="size-4" />
+                      <dd>{fare.bags} bags</dd>
+                    </div>
+                  </dl>
+                  {disabled ? (
+                    <p className="mt-3 text-sm font-semibold text-destructive">
+                      Too few seats for {quote.passengers} passengers
+                    </p>
+                  ) : (
+                    <p className="mt-3 font-heading text-2xl font-extrabold text-primary">
+                      {formatPrice(fare.price)}
+                    </p>
+                  )}
+                </label>
+              );
+            })}
+          </div>
+          {selectedVehicle && (
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <a
+                href={whatsappUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(ctaClassName("whatsapp", "lg"), "w-full sm:w-auto")}
+              >
+                <CtaChip tone="whatsapp" size="lg">
+                  <WhatsAppIcon />
+                </CtaChip>
+                <span>Book on WhatsApp</span>
+                <ButtonArrow />
+              </a>
+              <CallButton />
+            </div>
+          )}
+          <p className="mt-4 text-sm text-muted-foreground">
+            Fare quoted before you book. Prices are fixed one-way fares; tolls, waiting time and
+            child seats are confirmed on booking.
+          </p>
+        </section>
+      )}
+      <p className="mt-4 text-xs text-muted-foreground">
+        Map data ©{" "}
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2"
+        >
+          OpenStreetMap contributors
         </a>
-        <p className="px-1 text-muted-foreground sm:py-2">No payment now. We reply with a quote.</p>
-      </div>
+      </p>
     </div>
   );
 }
