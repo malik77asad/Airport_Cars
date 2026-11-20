@@ -89,17 +89,20 @@ seats are confirmed when booking, and changes to the journey can change the quot
 
 ## Photos
 
-| File                            | Used for   | Recommended size            |
-| ------------------------------- | ---------- | --------------------------- |
-| `public/images/hero.jpg`        | Home hero  | 2400 px wide, 3:2 landscape |
-| `public/vehicles/saloon.jpg`    | Fleet card | 1600 px wide                |
-| `public/vehicles/estate.jpg`    | Fleet card | 1600 px wide                |
-| `public/vehicles/executive.jpg` | Fleet card | 1600 px wide                |
-| `public/vehicles/mpv.jpg`       | Fleet card | 1600 px wide                |
+Vehicle photos are examples; the actual vehicle may vary. Vehicle images are shared by the fleet
+and instant-quote cards.
 
-Use JPEG at around quality 80, with no readable number plates, logos or text. Update the matching
-alt text in `src/config/content.ts` (vehicles) or `src/components/hero.tsx` (hero). Large screens
-show `hero.jpg` behind the headline (its crop is the `object-[...]` class in
+| File                            | Vehicle   | Pexels photo                                                                                                      |
+| ------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| `public/vehicles/saloon-genesis-example.jpg` | Saloon | [Black Genesis saloon (Pexels photo 3786091)](https://images.pexels.com/photos/3786091/pexels-photo-3786091.jpeg) |
+| `public/vehicles/estate-example.jpg`    | Estate    | [White Mercedes E-Class estate](https://www.pexels.com/photo/white-mercedes-e-class-18837782/)           |
+| `public/vehicles/executive-example.jpg` | Executive | [White Mercedes E-Class](https://www.pexels.com/photo/white-mercedes-e-class-17233277/)                  |
+| `public/vehicles/mpv-example.jpg`       | MPV       | [Black Mercedes-Benz Vito](https://www.pexels.com/photo/black-mercedes-benz-vito-in-back-view-17455630/) |
+
+These photos are from [Pexels](https://www.pexels.com/license/) and may be used for free, including
+commercial use; attribution is not required. Keep vehicle photos at 1600 × 1067 pixels (3:2
+landscape), avoid readable number plates, and update the matching alt text in `src/config/content.ts`.
+Large screens show `hero.jpg` behind the headline (its crop is the `object-[...]` class in
 `src/components/hero.tsx`); phones and tablets show a drawn route illustration instead
 (`src/components/hero-route-visual.tsx`), so they never download the hero photo.
 

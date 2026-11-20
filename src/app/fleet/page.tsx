@@ -42,7 +42,7 @@ export default function FleetPage() {
                     imageFirst ? "lg:col-start-1" : "lg:col-start-6",
                   )}
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
+                  <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-muted">
                     <Image
                       src={vehicle.image}
                       alt={vehicle.imageAlt}

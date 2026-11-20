@@ -600,7 +600,7 @@ export function BookingCard() {
                     onChange={() => setSelectedVehicle(fare.vehicle)}
                     className="sr-only"
                   />
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-muted">
+                  <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-muted">
                     <Image
                       src={fare.image}
                       alt={fare.name}

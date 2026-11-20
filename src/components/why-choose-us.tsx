@@ -60,8 +60,8 @@ export function WhyChooseUs() {
           <Reveal className="relative isolate hidden overflow-hidden rounded-lg bg-night on-dark lg:row-span-2 lg:block">
             <ParallaxImage
               mode="band"
-              src="/vehicles/executive.jpg"
-              alt="Rear view of a white Mercedes-Benz E-Class saloon parked on a tarmac drive with trees behind"
+              src="/vehicles/executive-example.jpg"
+              alt="White Mercedes-Benz E-Class executive saloon parked outdoors"
               sizes="(min-width: 1024px) 400px, 100vw"
               imageClassName="object-cover object-[45%_50%]"
             />

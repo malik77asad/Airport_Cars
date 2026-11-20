@@ -16,7 +16,7 @@ export const RATES: Record<VehicleId, VehicleRate> = {
     passengers: 4,
     bags: 2,
     name: "Saloon",
-    image: "/vehicles/saloon.jpg",
+    image: "/vehicles/saloon-genesis-example.jpg",
   },
   estate: {
     fixed: 40,
@@ -24,7 +24,7 @@ export const RATES: Record<VehicleId, VehicleRate> = {
     passengers: 4,
     bags: 4,
     name: "Estate",
-    image: "/vehicles/estate.jpg",
+    image: "/vehicles/estate-example.jpg",
   },
   executive: {
     fixed: 50,
@@ -32,7 +32,7 @@ export const RATES: Record<VehicleId, VehicleRate> = {
     passengers: 3,
     bags: 3,
     name: "Executive",
-    image: "/vehicles/executive.jpg",
+    image: "/vehicles/executive-example.jpg",
   },
   minibus: {
     fixed: 60,
@@ -40,7 +40,7 @@ export const RATES: Record<VehicleId, VehicleRate> = {
     passengers: 8,
     bags: 8,
     name: "Minibus",
-    image: "/vehicles/mpv.jpg",
+    image: "/vehicles/mpv-example.jpg",
   },
 };
 

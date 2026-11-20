@@ -69,7 +69,7 @@ export function FleetSection() {
                     aria-labelledby={`fleet-${vehicle.slug}`}
                     className="flex h-full flex-col p-3"
                   >
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-muted">
+                    <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-muted">
                       <Image
                         src={vehicle.image}
                         alt={vehicle.imageAlt}
