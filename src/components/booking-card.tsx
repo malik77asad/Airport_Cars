@@ -498,8 +498,23 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
         )}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end">
           <fieldset className="min-w-0">
-            <legend className="mb-2 text-sm font-semibold">{dateTimeLabel}</legend>
-            <div className="grid gap-2">
+            <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-semibold">
+              <span className="min-w-0 flex-1">{dateTimeLabel}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPickupDate("");
+                  setPickupHour("");
+                  setPickupMinute("");
+                  setPickupPeriod("");
+                  clearQuote();
+                }}
+                className="min-h-11 shrink-0 rounded-md px-2 text-sm font-semibold text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                Clear
+              </button>
+            </legend>
+            <div className="grid gap-2 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
               <input
                 id={`${id}-date`}
                 type="date"
@@ -565,19 +580,6 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
                   <option value="PM">PM</option>
                 </select>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setPickupDate("");
-                  setPickupHour("");
-                  setPickupMinute("");
-                  setPickupPeriod("");
-                  clearQuote();
-                }}
-                className="min-h-11 justify-self-start rounded-md px-2 text-sm font-semibold text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                Clear
-              </button>
             </div>
           </fieldset>
           <div>
@@ -607,7 +609,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
               disabled={loading}
               className={cn(
                 ctaClassName("call", "lg"),
-                "min-h-13 scroll-mt-[var(--header-height)] transition-none sm:col-span-2 xl:col-span-1 xl:w-auto can-hover:hover:translate-y-0",
+                "min-h-13 scroll-mt-[var(--header-height)] transition-none sm:col-span-2 xl:col-span-1 xl:h-13 xl:w-auto can-hover:hover:translate-y-0",
               )}
             >
               {loading ? "Calculating..." : "Get instant fare"}
