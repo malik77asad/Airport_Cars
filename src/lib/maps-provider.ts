@@ -1,5 +1,8 @@
 import "server-only";
 
+const ORS_DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car";
+const ORS_AUTOCOMPLETE_URL = "https://api.heigit.org/pelias/v1/autocomplete";
+
 export type Coordinates = {
   longitude: number;
   latitude: number;
@@ -62,7 +65,7 @@ function parseDurationSeconds(value: unknown) {
 
 const orsProvider: MapsProvider = {
   async autocomplete(query) {
-    const url = new URL("https://api.openrouteservice.org/geocode/autocomplete");
+    const url = new URL(ORS_AUTOCOMPLETE_URL);
     url.searchParams.set("text", query);
     url.searchParams.set("boundary.country", "GB");
     url.searchParams.set("size", "5");
@@ -72,7 +75,13 @@ const orsProvider: MapsProvider = {
       cache: "no-store",
       signal: AbortSignal.timeout(8_000),
     });
-    if (!response.ok) throw new Error(`OpenRouteService geocoding failed (${response.status})`);
+    if (!response.ok) {
+      console.error("OpenRouteService request failed", {
+        endpoint: "autocomplete",
+        status: response.status,
+      });
+      throw new Error(`OpenRouteService geocoding failed (${response.status})`);
+    }
     const data = (await response.json()) as OrsFeatureCollection;
 
     return (data.features || []).flatMap((feature) => {
@@ -98,24 +107,29 @@ const orsProvider: MapsProvider = {
   },
 
   async getDrivingDistance(origin, destination) {
-    const response = await fetch("https://api.openrouteservice.org/v2/directions/driving-car", {
-        method: "POST",
-        headers: {
-          Authorization: requiredEnv("ORS_API_KEY"),
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          coordinates: [
-            [origin.longitude, origin.latitude],
-            [destination.longitude, destination.latitude],
-          ],
-          instructions: false,
-        }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(10_000),
+    const response = await fetch(ORS_DIRECTIONS_URL, {
+      method: "POST",
+      headers: {
+        Authorization: requiredEnv("ORS_API_KEY"),
+        "Content-Type": "application/json",
       },
-    );
-    if (!response.ok) throw new Error(`OpenRouteService directions failed (${response.status})`);
+      body: JSON.stringify({
+        coordinates: [
+          [origin.longitude, origin.latitude],
+          [destination.longitude, destination.latitude],
+        ],
+        instructions: false,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) {
+      console.error("OpenRouteService request failed", {
+        endpoint: "directions",
+        status: response.status,
+      });
+      throw new Error(`OpenRouteService directions failed (${response.status})`);
+    }
     const data = (await response.json()) as {
       routes?: Array<{ summary?: { distance?: number; duration?: number } }>;
     };

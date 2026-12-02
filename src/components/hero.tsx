@@ -142,7 +142,7 @@ export function Hero() {
 
       {/* Below lg the card is its own block under the hero; from lg it overlaps the hero's foot. */}
       <div id="booking" className="relative z-10 container-page mt-8 lg:-mt-36">
-        <BookingCard />
+        <BookingCard showOrsAttribution={(process.env.MAPS_PROVIDER || "ors") === "ors"} />
       </div>
 
       <div className="container-page">

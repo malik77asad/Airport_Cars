@@ -50,7 +50,7 @@ type QuoteResult = {
   fares: QuoteFare[];
 };
 
-export function BookingCard() {
+export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolean }) {
   const id = useId();
   const [direction, setDirection] = useState<"to-airport" | "from-airport">("to-airport");
   const [address, setAddress] = useState("");
@@ -656,17 +656,28 @@ export function BookingCard() {
           </p>
         </section>
       )}
-      <p className="mt-4 text-xs text-muted-foreground">
-        Map data ©{" "}
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline underline-offset-2"
-        >
-          OpenStreetMap contributors
-        </a>
-      </p>
+      {showOrsAttribution && (
+        <p className="mt-4 text-xs text-muted-foreground">
+          ©{" "}
+          <a
+            href="https://openrouteservice.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2"
+          >
+            openrouteservice.org
+          </a>{" "}
+          by HeiGIT | Map data ©{" "}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2"
+          >
+            OpenStreetMap contributors
+          </a>
+        </p>
+      )}
     </div>
   );
 }
