@@ -101,7 +101,7 @@ export function Hero() {
           </h1>
           <Reveal onLoad fade={false} delay={0.1 + afterHeadline}>
             <p className="mt-3 max-w-xl type-lead font-medium text-foreground/90 lg:mt-6">
-              Enter where and when, and see an instant fare for every vehicle before you book.
+              Enter your route and see an instant fare for every vehicle before you book.
               <span className="max-lg:hidden">
                 {" "}
                 Landing late? We follow your flight, so your driver is there when you land.

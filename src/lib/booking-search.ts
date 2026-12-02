@@ -2,6 +2,7 @@
 import * as z from "zod/mini";
 
 import { siteConfig } from "@/config/site";
+import { formatBookingDateTimeForDisplay } from "@/lib/booking-time";
 
 const BOOKING_TIME_ZONE = "Europe/London";
 export const MIN_LEAD_TIME_HOURS = 2;
@@ -75,11 +76,30 @@ function formatUtc(ms: number) {
   return new Date(ms).toISOString().slice(0, 16);
 }
 
-/** The earliest bookable pickup: now plus the minimum lead time, rounded up to the next minute. */
-export function getEarliestPickup(now = new Date()) {
-  const earliest = now.getTime() + MIN_LEAD_TIME_HOURS * 60 * MINUTE_MS;
-  return new Date(Math.ceil(earliest / MINUTE_MS) * MINUTE_MS);
-}
+const bookingDateTimeValueSchema = z.string().check(
+  z.superRefine((value, ctx) => {
+    if (value === "") return;
+    const match = DATE_TIME_LOCAL.exec(value);
+    if (!match) {
+      ctx.addIssue({ code: "custom", message: "Enter a valid date and time" });
+      return;
+    }
+    if (!["00", "15", "30", "45"].includes(match[5])) {
+      ctx.addIssue({ code: "custom", message: "Choose minutes in 15-minute increments" });
+      return;
+    }
+    const pickup = parseBookingDateTime(value);
+    if (!pickup) {
+      ctx.addIssue({ code: "custom", message: "Enter a valid date and time" });
+      return;
+    }
+    if (pickup.getTime() < Date.now()) {
+      ctx.addIssue({ code: "custom", message: "Pickup date and time cannot be in the past" });
+    }
+  }),
+);
+
+export const bookingDateTimeSchema = z.optional(bookingDateTimeValueSchema);
 
 export const bookingSearchSchema = z.object({
   direction: z.enum(directions, { error: "Choose a journey direction" }),
@@ -92,25 +112,7 @@ export const bookingSearchSchema = z.object({
       z.maxLength(200, "Keep this under 200 characters"),
     ),
   terminal: z.enum(terminals, { error: "Choose a terminal" }),
-  dateTime: z.string().check(
-    z.superRefine((value, ctx) => {
-      if (value === "") {
-        ctx.addIssue({ code: "custom", message: "Choose a pickup date and time" });
-        return;
-      }
-      const pickup = parseBookingDateTime(value);
-      if (!pickup) {
-        ctx.addIssue({ code: "custom", message: "Enter a valid date and time" });
-        return;
-      }
-      if (pickup < getEarliestPickup()) {
-        ctx.addIssue({
-          code: "custom",
-          message: `Pickups must be at least ${MIN_LEAD_TIME_HOURS} hours from now (UK time)`,
-        });
-      }
-    }),
-  ),
+  dateTime: bookingDateTimeSchema,
   passengers: z.coerce
     .number({ error: "Choose the number of passengers" })
     .check(
@@ -121,31 +123,6 @@ export const bookingSearchSchema = z.object({
 });
 
 export type BookingSearch = z.infer<typeof bookingSearchSchema>;
-
-const readableDateTime = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/**
- * "2026-10-25T06:30" -> "Sun 25 Oct 2026, 06:30". The value is already UK wall-clock time,
- * so it is formatted as UTC to print those exact digits without any time zone shift.
- */
-function formatReadableDateTime(value: string) {
-  const [year, month, day, hour, minute] = (DATE_TIME_LOCAL.exec(value) ?? []).slice(1).map(Number);
-  const parts = Object.fromEntries(
-    readableDateTime
-      .formatToParts(new Date(Date.UTC(year, month - 1, day, hour, minute)))
-      .map(({ type, value: part }) => [type, part]),
-  );
-  return `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute}`;
-}
 
 const DEFAULT_WHATSAPP_MESSAGE = `Hello ${siteConfig.name}, I would like a quote.`;
 
@@ -181,7 +158,7 @@ export function buildWhatsAppUrl(values: BookingSearch, vehicle?: string) {
       ? [journey, "Terminal: not sure yet"]
       : [`${journey} (${values.terminal})`]),
     `${toAirport ? "Pickup address" : "Drop-off address"}: ${values.location}`,
-    `Date and time: ${formatReadableDateTime(values.dateTime)}`,
+    `Date and time: ${values.dateTime ? formatBookingDateTimeForDisplay(values.dateTime) : "To be confirmed"}`,
     `Passengers: ${values.passengers}`,
     ...(vehicle ? [`Vehicle: ${vehicle}`] : []),
   ];

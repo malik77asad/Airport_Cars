@@ -4,21 +4,16 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { CircleAlert, PlaneLanding, PlaneTakeoff, Users, Briefcase } from "lucide-react";
 
-import {
-  CallButton,
-  CtaChip,
-  WhatsAppButton,
-  WhatsAppIcon,
-  ctaClassName,
-} from "@/components/cta-buttons";
+import { CallButton, WhatsAppButton, ctaClassName } from "@/components/cta-buttons";
 import { ButtonArrow } from "@/components/ui/button";
-import { siteConfig } from "@/config/site";
+import { contactLinks, siteConfig } from "@/config/site";
 import {
+  bookingDateTimeSchema,
   formatBookingDateTime,
   formatQuoteRoute,
-  getEarliestPickup,
   UNSURE_TERMINAL,
 } from "@/lib/booking-search";
+import { buildBookingDateTime, formatBookingDateTimeForDisplay } from "@/lib/booking-time";
 import { formatPrice, type VehicleId } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +36,7 @@ type QuoteResult = {
   direction: "to-airport" | "from-airport";
   address: string;
   terminal: string;
-  dateTime: string;
+  dateTime?: string;
   passengers: number;
   origin: string;
   destination: string;
@@ -65,18 +60,33 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
     maxHeight: number;
   }>({ side: "below", maxHeight: 240 });
   const addressInputRef = useRef<HTMLInputElement>(null);
+  const selectedContactRef = useRef<HTMLDivElement>(null);
   const [terminal, setTerminal] = useState("");
-  const [dateTime, setDateTime] = useState("");
+  const [pickupDate, setPickupDate] = useState("");
+  const [pickupHour, setPickupHour] = useState("");
+  const [pickupMinute, setPickupMinute] = useState("");
+  const [pickupPeriod, setPickupPeriod] = useState("");
   const [passengers, setPassengers] = useState("1");
-  const [minDateTime, setMinDateTime] = useState("");
+  const [minDate, setMinDate] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [quote, setQuote] = useState<QuoteResult>();
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleId>();
 
   useEffect(() => {
-    setMinDateTime(formatBookingDateTime(getEarliestPickup()));
+    setMinDate(formatBookingDateTime(new Date()).slice(0, 10));
   }, []);
+
+  useEffect(() => {
+    if (!selectedVehicle) return;
+    const contactBlock = selectedContactRef.current;
+    if (!contactBlock) return;
+
+    const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+    const top = window.scrollY + contactBlock.getBoundingClientRect().top - headerHeight - 8;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
+  }, [selectedVehicle]);
 
   useEffect(() => {
     const query = address.trim();
@@ -143,9 +153,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
       );
 
       setSuggestionPlacement((current) =>
-        current.side === side && current.maxHeight === maxHeight
-          ? current
-          : { side, maxHeight },
+        current.side === side && current.maxHeight === maxHeight ? current : { side, maxHeight },
       );
     };
 
@@ -206,12 +214,26 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
     setError("");
     setQuote(undefined);
 
+    const bookingTime = buildBookingDateTime({
+      date: pickupDate,
+      hour: pickupHour,
+      minute: pickupMinute,
+      period: pickupPeriod,
+    });
+    if (bookingTime.error) {
+      setError(bookingTime.error);
+      return;
+    }
+    const dateTime = bookingTime.dateTime;
+    const timeValidation = bookingDateTimeSchema.safeParse(dateTime);
+    if (!timeValidation.success) {
+      setError(timeValidation.error.issues[0]?.message || "Enter a valid date and time");
+      return;
+    }
+
     const passengerCount = Number(passengers);
-    if (!address.trim() || !selectedPlace || !terminal || !dateTime) {
-      const addressField = direction === "to-airport" ? "From" : "To";
-      setError(
-        `Choose a ${addressField} address from the suggestions and complete the airport terminal and date and time.`,
-      );
+    if (!address.trim() || !selectedPlace || !terminal) {
+      setError("Choose an address from the suggestions and select the airport terminal.");
       return;
     }
     if (!Number.isInteger(passengerCount) || passengerCount < 1 || passengerCount > 8) {
@@ -230,7 +252,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
           address: address.trim(),
           coordinates: selectedPlace.coordinates,
           terminal,
-          dateTime,
+          ...(dateTime ? { dateTime } : {}),
           passengers: passengerCount,
         }),
       });
@@ -261,7 +283,9 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
     ? `About ${Math.max(1, Math.round(quote.durationSeconds / 60))} min drive`
     : undefined;
   const dateTimeLabel =
-    direction === "from-airport" ? "Flight landing / pickup date and time" : "Pickup date and time";
+    direction === "from-airport"
+      ? "Flight landing / pickup date and time (optional)"
+      : "Pickup date and time (optional)";
 
   function renderJourneyField(position: "from" | "to") {
     const fieldLabel = position === "from" ? "From" : "To";
@@ -272,7 +296,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
       <div
         role="group"
         aria-labelledby={`${fieldId}-label`}
-        className="min-w-0 min-h-42 rounded-lg border border-input bg-background p-3 sm:min-h-0"
+        className="min-h-42 min-w-0 rounded-lg border border-input bg-background p-3 sm:min-h-0"
       >
         <p id={`${fieldId}-label`} className="text-sm font-semibold">
           {fieldLabel}
@@ -354,10 +378,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
               <p className="text-sm text-muted-foreground">Manchester M90 1QX</p>
             </div>
             <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:block">
-              <label
-                htmlFor={`${id}-terminal`}
-                className="text-sm font-semibold sm:mb-2 sm:block"
-              >
+              <label htmlFor={`${id}-terminal`} className="text-sm font-semibold sm:mb-2 sm:block">
                 Terminal
               </label>
               <select
@@ -400,7 +421,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
       `Direction: ${toAirport ? "To the airport" : "From the airport"}`,
       `${toAirport ? "Pickup address" : "Drop-off address"}: ${quote.address}`,
       `Terminal: ${terminalText}`,
-      `Date and time: ${quote.dateTime.replace("T", " ")}`,
+      `Date and time: ${quote.dateTime ? formatBookingDateTimeForDisplay(quote.dateTime) : "To be confirmed"}`,
       `Passengers: ${quote.passengers}`,
       `Distance: ${quote.miles} miles`,
       `Vehicle: ${fare.name}`,
@@ -476,23 +497,89 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
           </p>
         )}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end">
-          <div>
-            <label htmlFor={`${id}-date`} className="mb-2 block text-sm font-semibold">
-              {dateTimeLabel}
-            </label>
-            <input
-              id={`${id}-date`}
-              type="datetime-local"
-              min={minDateTime}
-              value={dateTime}
-              onChange={(event) => {
-                setDateTime(event.target.value);
-                clearQuote();
-              }}
-              required
-              className="min-h-13 w-full rounded-md border border-input px-3"
-            />
-          </div>
+          <fieldset className="min-w-0">
+            <legend className="mb-2 text-sm font-semibold">{dateTimeLabel}</legend>
+            <div className="grid gap-2">
+              <input
+                id={`${id}-date`}
+                type="date"
+                aria-label="Pickup date"
+                min={minDate}
+                value={pickupDate}
+                onChange={(event) => {
+                  setPickupDate(event.target.value);
+                  clearQuote();
+                }}
+                className="min-h-13 w-full min-w-0 rounded-md border border-input px-3"
+              />
+              <div className="grid min-w-0 grid-cols-3 gap-2">
+                <select
+                  aria-label="Pickup hour"
+                  value={pickupHour}
+                  onChange={(event) => {
+                    setPickupHour(event.target.value);
+                    clearQuote();
+                  }}
+                  className="min-h-13 min-w-0 rounded-md border border-input bg-background px-2"
+                >
+                  <option value="" disabled>
+                    HH
+                  </option>
+                  {Array.from({ length: 12 }, (_, index) => String(index + 1)).map((hour) => (
+                    <option key={hour} value={hour}>
+                      {hour}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Pickup minute"
+                  value={pickupMinute}
+                  onChange={(event) => {
+                    setPickupMinute(event.target.value);
+                    clearQuote();
+                  }}
+                  className="min-h-13 min-w-0 rounded-md border border-input bg-background px-2"
+                >
+                  <option value="" disabled>
+                    MM
+                  </option>
+                  {["00", "15", "30", "45"].map((minute) => (
+                    <option key={minute} value={minute}>
+                      {minute}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="AM or PM"
+                  value={pickupPeriod}
+                  onChange={(event) => {
+                    setPickupPeriod(event.target.value);
+                    clearQuote();
+                  }}
+                  className="min-h-13 min-w-0 rounded-md border border-input bg-background px-2"
+                >
+                  <option value="" disabled>
+                    AM/PM
+                  </option>
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPickupDate("");
+                  setPickupHour("");
+                  setPickupMinute("");
+                  setPickupPeriod("");
+                  clearQuote();
+                }}
+                className="min-h-11 justify-self-start rounded-md px-2 text-sm font-semibold text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                Clear
+              </button>
+            </div>
+          </fieldset>
           <div>
             <label htmlFor={`${id}-passengers`} className="mb-2 block text-sm font-semibold">
               Passengers
@@ -578,77 +665,106 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
             <p className="mt-2 text-sm text-muted-foreground">
               {quote.miles} miles{durationText ? ` · ${durationText}` : ""}
             </p>
+            {quote.dateTime && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                Date and time: {formatBookingDateTimeForDisplay(quote.dateTime)}
+              </p>
+            )}
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {quote.fares.map((fare) => {
               const disabled = fare.passengers < quote.passengers;
               return (
-                <label
-                  key={fare.vehicle}
-                  className={cn(
-                    "relative rounded-lg border bg-card p-3",
-                    disabled
-                      ? "opacity-50"
-                      : "cursor-pointer has-checked:ring-2 has-checked:ring-primary",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name={`${id}-vehicle`}
-                    checked={selectedVehicle === fare.vehicle}
-                    disabled={disabled}
-                    onChange={() => setSelectedVehicle(fare.vehicle)}
-                    className="sr-only"
-                  />
-                  <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-muted">
-                    <Image
-                      src={fare.image}
-                      alt={fare.name}
-                      fill
-                      sizes="(min-width: 1024px) 25vw, 50vw"
-                      className="object-cover"
+                <div key={fare.vehicle} className="min-w-0">
+                  <label
+                    className={cn(
+                      "relative block rounded-lg border bg-card p-3",
+                      disabled
+                        ? "opacity-50"
+                        : "cursor-pointer has-checked:ring-2 has-checked:ring-primary",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name={`${id}-vehicle`}
+                      checked={selectedVehicle === fare.vehicle}
+                      disabled={disabled}
+                      onChange={() => setSelectedVehicle(fare.vehicle)}
+                      className="sr-only"
                     />
-                  </div>
-                  <h3 className="mt-3 font-heading text-lg font-extrabold">{fare.name}</h3>
-                  <dl className="mt-2 flex gap-3 text-sm">
-                    <div className="flex items-center gap-1">
-                      <Users aria-hidden className="size-4" />
-                      <dd>{fare.passengers} seats</dd>
+                    <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-muted">
+                      <Image
+                        src={fare.image}
+                        alt={fare.name}
+                        fill
+                        sizes="(min-width: 1024px) 25vw, 50vw"
+                        className="object-cover"
+                      />
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Briefcase aria-hidden className="size-4" />
-                      <dd>{fare.bags} bags</dd>
+                    <h3 className="mt-3 font-heading text-lg font-extrabold">{fare.name}</h3>
+                    <dl className="mt-2 flex gap-3 text-sm">
+                      <div className="flex items-center gap-1">
+                        <Users aria-hidden className="size-4" />
+                        <dd>{fare.passengers} seats</dd>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Briefcase aria-hidden className="size-4" />
+                        <dd>{fare.bags} bags</dd>
+                      </div>
+                    </dl>
+                    {disabled ? (
+                      <p className="mt-3 text-sm font-semibold text-destructive">
+                        Too few seats for {quote.passengers} passengers
+                      </p>
+                    ) : (
+                      <p className="mt-3 font-heading text-2xl font-extrabold text-primary">
+                        {formatPrice(fare.price)}
+                      </p>
+                    )}
+                  </label>
+                  {selectedVehicle === fare.vehicle && (
+                    <div
+                      ref={selectedContactRef}
+                      role="group"
+                      aria-label={`${fare.name} booking options`}
+                      className="mt-3 rounded-lg border bg-card p-3"
+                    >
+                      <p className="truncate text-sm font-semibold whitespace-nowrap">
+                        {fare.name}, {formatPrice(fare.price)}, {quote.miles} miles
+                      </p>
+                      <div className="mt-2 grid gap-2 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+                        <a
+                          href={whatsappUrl()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cn(
+                            ctaClassName("whatsapp", "md"),
+                            "w-full justify-center px-3 md:px-0 md:text-xs",
+                          )}
+                        >
+                          <span>Book on WhatsApp</span>
+                        </a>
+                        <a
+                          href={contactLinks.phone}
+                          aria-label={`Call now to reach ${siteConfig.name} on ${siteConfig.contact.phone.display}`}
+                          className={cn(
+                            ctaClassName("call", "md"),
+                            "w-full justify-center px-3 md:px-0 md:text-xs",
+                          )}
+                        >
+                          Call now
+                        </a>
+                      </div>
                     </div>
-                  </dl>
-                  {disabled ? (
-                    <p className="mt-3 text-sm font-semibold text-destructive">
-                      Too few seats for {quote.passengers} passengers
-                    </p>
-                  ) : (
-                    <p className="mt-3 font-heading text-2xl font-extrabold text-primary">
-                      {formatPrice(fare.price)}
-                    </p>
                   )}
-                </label>
+                </div>
               );
             })}
           </div>
-          {selectedVehicle && (
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <a
-                href={whatsappUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(ctaClassName("whatsapp", "lg"), "w-full sm:w-auto")}
-              >
-                <CtaChip tone="whatsapp" size="lg">
-                  <WhatsAppIcon />
-                </CtaChip>
-                <span>Book on WhatsApp</span>
-                <ButtonArrow />
-              </a>
-              <CallButton />
-            </div>
+          {!selectedVehicle && (
+            <p className="col-span-full text-sm text-muted-foreground">
+              Select a car to book by WhatsApp or call
+            </p>
           )}
           <p className="mt-4 text-sm text-muted-foreground">
             Fare quoted before you book. Prices are fixed one-way fares; tolls, waiting time and
@@ -663,7 +779,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
             href="https://openrouteservice.org"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-2"
+            className="relative inline-block underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']"
           >
             openrouteservice.org
           </a>{" "}
@@ -672,7 +788,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-2"
+            className="relative inline-block underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']"
           >
             OpenStreetMap contributors
           </a>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as z from "zod/mini";
 
-import { parseBookingDateTime } from "@/lib/booking-search";
+import { bookingDateTimeSchema } from "@/lib/booking-search";
 import { getFare, RATES, roundRouteMiles, VEHICLE_IDS, type VehicleId } from "@/lib/pricing";
 import { AIRPORT_COORDINATES, getMapsProvider } from "@/lib/maps-provider";
 
@@ -29,12 +29,7 @@ const quoteSchema = z.strictObject({
   terminal: z.enum(["Terminal 2", "Terminal 3", "unsure"], {
     error: "Choose a terminal",
   }),
-  dateTime: z
-    .string()
-    .check(
-      z.minLength(1, "Choose a pickup date and time"),
-      z.maxLength(16, "Enter a valid pickup date and time"),
-    ),
+  dateTime: bookingDateTimeSchema,
   passengers: z.coerce
     .number({ error: "Enter the number of passengers" })
     .check(
@@ -95,12 +90,6 @@ export async function POST(request: NextRequest) {
     return errorResponse(firstError || "Please check your journey details");
   }
 
-  const pickup = parseBookingDateTime(result.data.dateTime);
-  if (!pickup) return errorResponse("Enter a valid pickup date and time");
-  if (pickup.getTime() < Date.now()) {
-    return errorResponse("Pickup date and time cannot be in the past");
-  }
-
   const origin = result.data.direction === "to-airport" ? result.data.address : AIRPORT_ADDRESS;
   const destination =
     result.data.direction === "to-airport" ? AIRPORT_ADDRESS : result.data.address;
@@ -129,7 +118,7 @@ export async function POST(request: NextRequest) {
       direction: result.data.direction,
       address: result.data.address,
       terminal: result.data.terminal,
-      dateTime: result.data.dateTime,
+      ...(result.data.dateTime ? { dateTime: result.data.dateTime } : {}),
       passengers: result.data.passengers,
       origin,
       destination,
