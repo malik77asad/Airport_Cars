@@ -5,15 +5,23 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 import {
   ArrowUpDown,
   Briefcase,
+  Check,
   CircleAlert,
   MapPin,
+  Phone,
   Plane,
   PlaneLanding,
   PlaneTakeoff,
   Users,
 } from "lucide-react";
 
-import { CallButton, WhatsAppButton, ctaClassName } from "@/components/cta-buttons";
+import {
+  CallButton,
+  CtaChip,
+  WhatsAppButton,
+  WhatsAppIcon,
+  ctaClassName,
+} from "@/components/cta-buttons";
 import { ButtonArrow } from "@/components/ui/button";
 import { contactLinks, siteConfig } from "@/config/site";
 import {
@@ -60,7 +68,7 @@ type QuoteResult = {
  * leading icon.
  */
 const fieldClass =
-  "min-h-13 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base transition-[border-color,box-shadow] duration-200 outline-none can-hover:hover:border-foreground/50 focus:border-primary focus:ring-4 focus:ring-primary/15 motion-reduce:transition-none";
+  "min-h-13 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base transition-[border-color,box-shadow] duration-200 outline-hidden can-hover:hover:border-foreground/50 focus:border-primary focus:ring-4 focus:ring-primary/15 motion-reduce:transition-none [&>option]:text-foreground";
 const withIcon = "pl-11";
 const labelClass = "mb-2 block text-sm font-semibold";
 
@@ -308,6 +316,13 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
     suggestions.length === 0 &&
     address.trim().length >= 3 &&
     !suggestionError;
+  // Cars that fit the group first; sort is stable, so the fleet order holds within each group.
+  const fares = quote
+    ? [...quote.fares].sort(
+        (a, b) => Number(a.passengers < quote.passengers) - Number(b.passengers < quote.passengers),
+      )
+    : [];
+  const selectedFare = quote?.fares.find((fare) => fare.vehicle === selectedVehicle);
   const durationText = quote?.durationSeconds
     ? `About ${Math.max(1, Math.round(quote.durationSeconds / 60))} min drive`
     : undefined;
@@ -709,99 +724,137 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
               </p>
             )}
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {quote.fares.map((fare) => {
+          {/* Cars that fit the group come first. Phones get compact rows; from sm, picture cards. */}
+          <div
+            role="radiogroup"
+            aria-label="Choose a car"
+            className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {fares.map((fare) => {
               const disabled = fare.passengers < quote.passengers;
               return (
-                <div key={fare.vehicle} className="min-w-0">
-                  <label
-                    className={cn(
-                      "relative block rounded-lg border bg-card p-3",
-                      disabled
-                        ? "opacity-50"
-                        : "cursor-pointer has-checked:ring-2 has-checked:ring-primary",
-                    )}
+                <label
+                  key={fare.vehicle}
+                  className={cn(
+                    "group relative flex min-w-0 gap-3 rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none sm:block",
+                    disabled
+                      ? "bg-subtle"
+                      : "cursor-pointer bg-card has-checked:border-primary has-checked:ring-2 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring can-hover:hover:border-foreground/40",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name={`${id}-vehicle`}
+                    checked={selectedVehicle === fare.vehicle}
+                    disabled={disabled}
+                    onChange={() => setSelectedVehicle(fare.vehicle)}
+                    className="sr-only"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute top-2 right-2 z-10 hidden size-7 place-items-center rounded-full bg-primary text-primary-foreground shadow-soft group-has-checked:grid"
                   >
-                    <input
-                      type="radio"
-                      name={`${id}-vehicle`}
-                      checked={selectedVehicle === fare.vehicle}
-                      disabled={disabled}
-                      onChange={() => setSelectedVehicle(fare.vehicle)}
-                      className="sr-only"
+                    <Check className="size-4" strokeWidth={3} />
+                  </span>
+                  <div className="relative aspect-[3/2] w-28 shrink-0 self-start overflow-hidden rounded-md bg-muted sm:w-auto">
+                    <Image
+                      src={fare.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 112px"
+                      className={cn("object-cover", disabled && "opacity-40 grayscale")}
                     />
-                    <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-muted">
-                      <Image
-                        src={fare.image}
-                        alt={fare.name}
-                        fill
-                        sizes="(min-width: 1024px) 25vw, 50vw"
-                        className="object-cover"
-                      />
-                    </div>
-                    <h3 className="mt-3 font-heading text-lg font-extrabold">{fare.name}</h3>
-                    <dl className="mt-2 flex gap-3 text-sm">
+                  </div>
+                  <div className="min-w-0 flex-1 sm:mt-3">
+                    <h3
+                      className={cn(
+                        "font-heading text-base font-extrabold sm:text-lg",
+                        disabled && "text-muted-foreground",
+                      )}
+                    >
+                      {fare.name}
+                    </h3>
+                    <dl className="mt-1 flex gap-3 text-sm text-muted-foreground sm:mt-2">
                       <div className="flex items-center gap-1">
-                        <Users aria-hidden className="size-4" />
-                        <dd>{fare.passengers} seats</dd>
+                        <dt>
+                          <Users aria-hidden className="size-4" />
+                          <span className="sr-only">Seats</span>
+                        </dt>
+                        <dd>{fare.passengers}</dd>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Briefcase aria-hidden className="size-4" />
-                        <dd>{fare.bags} bags</dd>
+                        <dt>
+                          <Briefcase aria-hidden className="size-4" />
+                          <span className="sr-only">Bags</span>
+                        </dt>
+                        <dd>{fare.bags}</dd>
                       </div>
                     </dl>
                     {disabled ? (
-                      <p className="mt-3 text-sm font-semibold text-destructive">
-                        Too few seats for {quote.passengers} passengers
+                      <p className="mt-1 text-sm font-medium text-muted-foreground sm:mt-3">
+                        Seats {fare.passengers}, you need {quote.passengers}
                       </p>
                     ) : (
-                      <p className="mt-3 font-heading text-2xl font-extrabold text-primary">
+                      <p className="mt-1 font-heading text-xl font-extrabold text-primary tabular-nums sm:mt-3 sm:text-2xl">
                         {formatPrice(fare.price)}
                       </p>
                     )}
-                  </label>
-                  {selectedVehicle === fare.vehicle && (
-                    <div
-                      ref={selectedContactRef}
-                      role="group"
-                      aria-label={`${fare.name} booking options`}
-                      className="mt-3 rounded-lg border bg-card p-3"
-                    >
-                      <p className="truncate text-sm font-semibold whitespace-nowrap">
-                        {fare.name}, {formatPrice(fare.price)}, {quote.miles} miles
-                      </p>
-                      <div className="mt-2 grid gap-2 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-                        <a
-                          href={whatsappUrl()}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={cn(
-                            ctaClassName("whatsapp", "md"),
-                            "w-full justify-center px-3 md:px-0 md:text-xs",
-                          )}
-                        >
-                          <span>Book on WhatsApp</span>
-                        </a>
-                        <a
-                          href={contactLinks.phone}
-                          aria-label={`Call now to reach ${siteConfig.name} on ${siteConfig.contact.phone.display}`}
-                          className={cn(
-                            ctaClassName("call", "md"),
-                            "w-full justify-center px-3 md:px-0 md:text-xs",
-                          )}
-                        >
-                          Call now
-                        </a>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                </label>
               );
             })}
           </div>
-          {!selectedVehicle && (
+
+          {/* One booking panel for the chosen car, so the buttons are full size on every screen. */}
+          {selectedFare ? (
+            <div
+              ref={selectedContactRef}
+              role="group"
+              aria-label={`${selectedFare.name} booking options`}
+              className="mt-4 flex scroll-mt-[var(--header-height)] flex-col gap-4 rounded-lg bg-night p-4 on-dark sm:flex-row sm:items-center sm:justify-between sm:p-5"
+            >
+              <div>
+                <p className="text-sm text-muted-foreground">Your car</p>
+                <p className="font-heading text-xl font-extrabold">
+                  {selectedFare.name}, {formatPrice(selectedFare.price)}
+                  <span className="text-base font-semibold text-muted-foreground">
+                    {" "}
+                    · {quote.miles} miles
+                  </span>
+                </p>
+              </div>
+              <div className="grid gap-2 sm:flex sm:gap-3">
+                <a
+                  href={whatsappUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(ctaClassName("whatsapp", "md"), "justify-center")}
+                >
+                  <CtaChip tone="whatsapp" size="md">
+                    <WhatsAppIcon />
+                  </CtaChip>
+                  <span>
+                    Book on WhatsApp
+                    <span className="sr-only"> with your route and fare filled in</span>
+                  </span>
+                </a>
+                <a
+                  href={contactLinks.phone}
+                  className={cn(ctaClassName("call", "md"), "justify-center")}
+                >
+                  <CtaChip tone="call" size="md">
+                    <Phone />
+                  </CtaChip>
+                  <span>
+                    Call to book
+                    <span className="sr-only"> on {siteConfig.contact.phone.display}</span>
+                  </span>
+                </a>
+              </div>
+            </div>
+          ) : (
             <p className="mt-3 text-sm text-muted-foreground">
-              Select a car to book by WhatsApp or call
+              Choose a car to book it on WhatsApp or by phone.
             </p>
           )}
           <p className="mt-4 text-sm text-muted-foreground">

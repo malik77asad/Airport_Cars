@@ -1,18 +1,8 @@
-import {
-  ArrowDown,
-  MapPin,
-  MessageCircle,
-  PlaneLanding,
-  ShieldCheck,
-  Smartphone,
-  Wallet,
-} from "lucide-react";
+import { MapPin, MessageCircle, Smartphone, Wallet } from "lucide-react";
 
 import { BookingCard } from "@/components/booking-card";
-import { HeroRouteVisual } from "@/components/hero-route-visual";
 import { ParallaxImage } from "@/components/parallax-image";
 import { MaskLine, Reveal } from "@/components/reveal";
-import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { noBreak } from "@/lib/utils";
 
@@ -21,12 +11,6 @@ const { airport } = siteConfig;
 const headline = ["Relax, your ride to", airport.name, "is sorted."];
 const LINE_STAGGER = 0.06;
 const afterHeadline = headline.length * LINE_STAGGER;
-
-// Approved claims, shown as chips on the phone hero's illustration.
-const heroChips = [
-  ...(siteConfig.licensed ? [{ icon: ShieldCheck, label: "Licensed operator" }] : []),
-  { icon: PlaneLanding, label: "Flight monitoring" },
-];
 
 // Booking facts already stated on the site, shown as a compact strip under the card.
 const trustPoints = [
@@ -69,21 +53,19 @@ export function Hero() {
         </div>
 
         {/*
-         * Phones and tablets: crisp type on solid night with blue glows. The night ends part-way down
-         * the route illustration, so it bridges the dark hero and the white page below it.
+         * Phones and tablets: crisp type on solid night with blue glows. As on desktop, the booking
+         * card overlaps the foot of the band, so the form is in the first screen.
          */}
-        <div aria-hidden className="absolute inset-x-0 top-0 bottom-28 -z-10 bg-night lg:hidden">
+        <div aria-hidden className="absolute inset-0 -z-10 bg-night lg:hidden">
           <div className="absolute -top-40 -left-40 size-[34rem] rounded-full bg-[radial-gradient(closest-side,rgb(31_94_255/0.45),transparent)]" />
           <div className="absolute -right-48 bottom-0 size-[28rem] rounded-full bg-[radial-gradient(closest-side,rgb(126_166_255/0.18),transparent)]" />
         </div>
 
         {/*
-         * Below lg the hero fills the first screen (a minimum, so short phones still fit): text,
-         * one full-width action, then the route illustration taking the rest of the height. From lg the
-         * bottom padding is the booking card's overlap plus a 32px gap, so the card sits 32px below
-         * the last line of the hero.
+         * The bottom padding is the booking card's overlap plus a 32px gap, so the card sits 32px
+         * below the last line of the hero: an 80px overlap below lg, 144px from lg.
          */}
-        <div className="container-page flex flex-col pt-[calc(var(--header-height)+1rem)] pb-6 max-lg:min-h-svh lg:pt-[calc(var(--header-height)+4rem)] lg:pb-44">
+        <div className="container-page flex flex-col pt-[calc(var(--header-height)+1rem)] pb-28 lg:pt-[calc(var(--header-height)+4rem)] lg:pb-44">
           <Reveal onLoad>
             <p className="badge">{airport.terminals.map(noBreak).join(" and ")}</p>
           </Reveal>
@@ -108,40 +90,11 @@ export function Hero() {
               </span>
             </p>
           </Reveal>
-          {/* Phones and tablets: the hero's one action. CSS smooth scrolling honours reduced motion. */}
-          <Reveal onLoad delay={0.15 + afterHeadline} className="mt-6 lg:hidden">
-            <Button asChild className="h-13 w-full px-7 sm:w-auto">
-              <a href="#booking">
-                Get an instant fare
-                <ArrowDown aria-hidden className="size-4" />
-              </a>
-            </Button>
-          </Reveal>
-
-          <Reveal
-            onLoad
-            fade={false}
-            delay={0.2 + afterHeadline}
-            className="relative mt-6 min-h-52 flex-1 overflow-hidden rounded-lg bg-linear-to-b from-(--brand-night-raised) to-night shadow-heavy ring-1 ring-white/10 lg:hidden"
-          >
-            <HeroRouteVisual />
-            <ul className="absolute top-3 left-3 flex flex-wrap gap-2 pr-3 text-xs font-semibold">
-              {heroChips.map(({ icon: Icon, label }) => (
-                <li
-                  key={label}
-                  className="inline-flex items-center gap-1.5 rounded-full glass-dark px-3 py-1.5"
-                >
-                  <Icon aria-hidden className="size-3.5 text-accent" />
-                  {label}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
         </div>
       </div>
 
-      {/* Below lg the card is its own block under the hero; from lg it overlaps the hero's foot. */}
-      <div id="booking" className="relative z-10 container-page mt-8 lg:-mt-36">
+      {/* The card overlaps the hero's foot, so the form starts in the first screen on phones too. */}
+      <div id="booking" className="relative z-10 container-page -mt-20 lg:-mt-36">
         <BookingCard showOrsAttribution={(process.env.MAPS_PROVIDER || "ors") === "ors"} />
       </div>
 
