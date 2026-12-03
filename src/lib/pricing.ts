@@ -6,7 +6,6 @@ export type VehicleRate = {
   passengers: number;
   bags: number;
   name: string;
-  image: string;
 };
 
 export const RATES: Record<VehicleId, VehicleRate> = {
@@ -16,7 +15,6 @@ export const RATES: Record<VehicleId, VehicleRate> = {
     passengers: 4,
     bags: 2,
     name: "Saloon",
-    image: "/vehicles/saloon-genesis-example.jpg",
   },
   estate: {
     fixed: 40,
@@ -24,7 +22,6 @@ export const RATES: Record<VehicleId, VehicleRate> = {
     passengers: 4,
     bags: 4,
     name: "Estate",
-    image: "/vehicles/estate-example.jpg",
   },
   executive: {
     fixed: 50,
@@ -32,7 +29,6 @@ export const RATES: Record<VehicleId, VehicleRate> = {
     passengers: 3,
     bags: 3,
     name: "Executive",
-    image: "/vehicles/executive-example.jpg",
   },
   minibus: {
     fixed: 60,
@@ -40,7 +36,6 @@ export const RATES: Record<VehicleId, VehicleRate> = {
     passengers: 8,
     bags: 8,
     name: "Minibus",
-    image: "/vehicles/mpv-example.jpg",
   },
 };
 

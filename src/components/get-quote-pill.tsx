@@ -45,14 +45,14 @@ export function GetQuotePill() {
   return (
     <button
       type="button"
-      aria-label="Get an instant fare"
+      aria-label="Get a quote"
       inert={!shown}
       data-shown={shown ? "" : undefined}
       onClick={goToCard}
-      className="pointer-events-none fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-30 inline-flex h-12 translate-y-3 press items-center gap-2 rounded-full bg-primary pr-5 pl-4 text-sm font-bold text-primary-foreground opacity-0 shadow-[0_8px_24px_-6px_rgb(31_94_255/0.6)] transition-[opacity,translate,scale,background-color] duration-300 ease-out-quart select-none active:bg-primary-hover data-shown:pointer-events-auto data-shown:translate-y-0 data-shown:opacity-100 motion-reduce:translate-y-0 motion-reduce:transition-none lg:hidden"
+      className="pointer-events-none fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-30 inline-flex h-12 translate-y-3 press items-center gap-2 rounded-md bg-primary pr-5 pl-4 text-sm font-bold text-primary-foreground opacity-0 shadow-float transition-[opacity,translate,scale,background-color] duration-300 ease-out-quart select-none active:bg-primary-hover data-shown:pointer-events-auto data-shown:translate-y-0 data-shown:opacity-100 motion-reduce:translate-y-0 motion-reduce:transition-none lg:hidden"
     >
       <ReceiptText aria-hidden className="size-4" />
-      Get an instant fare
+      Get a quote
     </button>
   );
 }

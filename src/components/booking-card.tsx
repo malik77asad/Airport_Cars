@@ -1,37 +1,34 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import {
   ArrowUpDown,
-  Briefcase,
-  Check,
   CircleAlert,
   MapPin,
-  Phone,
-  Plane,
+  Minus,
   PlaneLanding,
   PlaneTakeoff,
+  Plus,
   Users,
 } from "lucide-react";
 
+import { CallButton, WhatsAppButton } from "@/components/cta-buttons";
 import {
-  CallButton,
-  CtaChip,
-  WhatsAppButton,
-  WhatsAppIcon,
-  ctaClassName,
-} from "@/components/cta-buttons";
+  quoteCardClass,
+  RouteSummary,
+  RouteSummaryLoading,
+  VehicleList,
+  type QuoteResult,
+} from "@/components/quote-results";
 import { ButtonArrow } from "@/components/ui/button";
-import { contactLinks, siteConfig } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import {
   bookingDateTimeSchema,
   formatBookingDateTime,
-  formatQuoteRoute,
   UNSURE_TERMINAL,
 } from "@/lib/booking-search";
-import { buildBookingDateTime, formatBookingDateTimeForDisplay } from "@/lib/booking-time";
-import { formatPrice, type VehicleId } from "@/lib/pricing";
+import { buildBookingDateTime } from "@/lib/booking-time";
+import { type VehicleId } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 type PlaceSuggestion = {
@@ -40,33 +37,16 @@ type PlaceSuggestion = {
   coordinates: { longitude: number; latitude: number };
 };
 
-type QuoteFare = {
-  vehicle: VehicleId;
-  name: string;
-  passengers: number;
-  bags: number;
-  image: string;
-  price: number;
-};
-
-type QuoteResult = {
-  direction: "to-airport" | "from-airport";
-  address: string;
-  terminal: string;
-  dateTime?: string;
-  passengers: number;
-  origin: string;
-  destination: string;
-  miles: number;
-  durationSeconds?: number;
-  fares: QuoteFare[];
-};
-
 /*
  * Every text field and select in the form shares one look: a 52px field with a hairline border
  * that darkens on hover and turns blue with a soft ring on focus. withIcon leaves room for a
  * leading icon.
  */
+const MAX_PASSENGERS_OPTION = 9; // "9 or more": the form then asks the visitor to call.
+const terminalOptions = [
+  ...siteConfig.airport.terminals.map((value) => ({ value, label: value })),
+  { value: UNSURE_TERMINAL, label: "Not sure" },
+];
 const fieldClass =
   "min-h-13 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base transition-[border-color,box-shadow] duration-200 outline-hidden can-hover:hover:border-foreground/50 focus:border-primary focus:ring-4 focus:ring-primary/15 motion-reduce:transition-none [&>option]:text-foreground";
 const withIcon = "pl-11";
@@ -96,7 +76,6 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
     maxHeight: number;
   }>({ side: "below", maxHeight: 240 });
   const addressInputRef = useRef<HTMLInputElement>(null);
-  const selectedContactRef = useRef<HTMLDivElement>(null);
   const [terminal, setTerminal] = useState("");
   const [pickupDate, setPickupDate] = useState("");
   const [pickupHour, setPickupHour] = useState("");
@@ -108,21 +87,21 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
   const [loading, setLoading] = useState(false);
   const [quote, setQuote] = useState<QuoteResult>();
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleId>();
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMinDate(formatBookingDateTime(new Date()).slice(0, 10));
   }, []);
 
+  // New prices: bring the route strip up under the sticky header (scroll-padding plus scroll-mt-2).
   useEffect(() => {
-    if (!selectedVehicle) return;
-    const contactBlock = selectedContactRef.current;
-    if (!contactBlock) return;
-
-    const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
-    const top = window.scrollY + contactBlock.getBoundingClientRect().top - headerHeight - 8;
+    if (!quote) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
-  }, [selectedVehicle]);
+    resultsRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [quote]);
 
   useEffect(() => {
     const query = address.trim();
@@ -316,16 +295,15 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
     suggestions.length === 0 &&
     address.trim().length >= 3 &&
     !suggestionError;
-  // Cars that fit the group first; sort is stable, so the fleet order holds within each group.
-  const fares = quote
-    ? [...quote.fares].sort(
-        (a, b) => Number(a.passengers < quote.passengers) - Number(b.passengers < quote.passengers),
-      )
-    : [];
-  const selectedFare = quote?.fares.find((fare) => fare.vehicle === selectedVehicle);
-  const durationText = quote?.durationSeconds
-    ? `About ${Math.max(1, Math.round(quote.durationSeconds / 60))} min drive`
-    : undefined;
+  const fittingCars = quote?.fares.filter((fare) => fare.passengers >= quote.passengers).length;
+
+  // The stepper keeps the same values the form always used: "1" to "8", and "9" for 9 or more.
+  function changePassengers(step: number) {
+    const next = Math.min(MAX_PASSENGERS_OPTION, Math.max(1, passengerCount + step));
+    if (next === passengerCount) return;
+    setPassengers(String(next));
+    clearQuote();
+  }
   const dateTimeLabel =
     direction === "from-airport"
       ? "Flight landing / pickup date and time (optional)"
@@ -419,471 +397,337 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
             </p>
           </div>
         ) : (
-          <div className="relative">
-            <FieldIcon icon={Plane} />
-            <select
-              id={`${id}-terminal`}
-              aria-label={`${fieldLabel} airport terminal`}
-              value={terminal}
-              onChange={(event) => {
-                setTerminal(event.target.value);
-                clearQuote();
-              }}
-              required
-              className={cn(fieldClass, withIcon, !terminal && "text-muted-foreground")}
-            >
-              <option value="" disabled>
-                Select terminal
-              </option>
-              {siteConfig.airport.terminals.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-              <option value={UNSURE_TERMINAL}>Not sure</option>
-            </select>
+          <div
+            role="radiogroup"
+            aria-label={`${fieldLabel} airport terminal`}
+            className="grid grid-cols-3"
+          >
+            {terminalOptions.map((option) => (
+              <label
+                key={option.value}
+                className="relative -ml-px flex min-h-13 cursor-pointer items-center justify-center border border-input bg-background px-2 text-center text-sm leading-tight font-semibold transition-colors duration-150 select-none first:ml-0 first:rounded-l-md last:rounded-r-md has-checked:z-10 has-checked:border-night has-checked:bg-night has-checked:text-white has-focus-visible:z-20 has-focus-visible:border-primary has-focus-visible:ring-4 has-focus-visible:ring-primary/25 motion-reduce:transition-none can-hover:hover:bg-muted"
+              >
+                <input
+                  type="radio"
+                  name={`${id}-terminal`}
+                  value={option.value}
+                  checked={terminal === option.value}
+                  onChange={() => {
+                    setTerminal(option.value);
+                    clearQuote();
+                  }}
+                  required
+                  className="sr-only"
+                />
+                {option.label}
+              </label>
+            ))}
           </div>
         )}
       </div>
     );
   }
 
-  function whatsappUrl() {
-    if (!quote || !selectedVehicle) return "#";
-    const fare = quote.fares.find((item) => item.vehicle === selectedVehicle);
-    if (!fare) return "#";
-    const toAirport = quote.direction === "to-airport";
-    const terminalText = quote.terminal === UNSURE_TERMINAL ? "Not sure" : quote.terminal;
-    const text = [
-      `Hello ${siteConfig.name}, I would like to book this quote.`,
-      `Route: ${formatQuoteRoute(quote.direction, quote.address, quote.terminal)}`,
-      `Direction: ${toAirport ? "To the airport" : "From the airport"}`,
-      `${toAirport ? "Pickup address" : "Drop-off address"}: ${quote.address}`,
-      `Terminal: ${terminalText}`,
-      `Date and time: ${quote.dateTime ? formatBookingDateTimeForDisplay(quote.dateTime) : "To be confirmed"}`,
-      `Passengers: ${quote.passengers}`,
-      `Distance: ${quote.miles} miles`,
-      `Vehicle: ${fare.name}`,
-      `Quoted price: ${formatPrice(fare.price)}`,
-    ].join("\n");
-    return `https://wa.me/${siteConfig.contact.whatsapp}?text=${encodeURIComponent(text)}`;
-  }
-
   return (
-    <div className="rounded-lg bg-card p-4 shadow-float ring-1 ring-foreground/5 sm:p-6 lg:p-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="px-1 font-heading text-2xl font-extrabold tracking-tight">
-          Get an instant fare
-        </h2>
-        <fieldset>
-          <legend className="sr-only">Journey direction</legend>
-          <div className="relative grid grid-cols-2 rounded-full bg-muted p-1 sm:w-80">
-            <span
-              aria-hidden
-              className={cn(
-                "pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-background shadow-soft transition-transform duration-500",
-                direction === "from-airport" && "translate-x-full",
-              )}
-            />
-            {(
-              [
-                ["to-airport", "To the airport", PlaneTakeoff],
-                ["from-airport", "From the airport", PlaneLanding],
-              ] as const
-            ).map(([value, label, Icon]) => (
-              <label
-                key={value}
-                className="relative flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold text-muted-foreground has-checked:text-foreground"
-              >
-                <input
-                  type="radio"
-                  name={`${id}-direction`}
-                  value={value}
-                  checked={direction === value}
-                  onChange={() => changeDirection(value)}
-                  disabled={loading}
-                  className="sr-only"
-                />
-                <Icon aria-hidden className="size-4 max-[399px]:hidden" />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      </div>
-
-      <form noValidate onSubmit={handleSubmit} className="mt-5 grid gap-4">
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end sm:gap-3">
-          {renderJourneyField("from")}
-          <button
-            type="button"
-            aria-label="Swap journey direction"
-            title="Swap journey direction"
-            disabled={loading}
-            onClick={() =>
-              changeDirection(direction === "to-airport" ? "from-airport" : "to-airport")
-            }
-            className="group/swap mx-auto -mb-1 flex size-11 scroll-mt-[var(--header-height)] items-center justify-center rounded-full border bg-background text-foreground shadow-soft transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:mx-0 sm:mb-1"
-          >
-            <ArrowUpDown
-              aria-hidden
-              className={cn(
-                "size-5 transition-transform duration-500 ease-out-quart motion-reduce:transition-none sm:rotate-90",
-                direction === "from-airport" && "rotate-180 sm:-rotate-90",
-              )}
-            />
-          </button>
-          {renderJourneyField("to")}
-        </div>
-
-        {suggestionsLoading && (
-          <p className="text-sm text-muted-foreground" role="status">
-            Searching addresses…
-          </p>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2 sm:items-end xl:grid-cols-[minmax(0,1.8fr)_minmax(0,0.6fr)_auto]">
-          <fieldset className="min-w-0 sm:col-span-2 xl:col-span-1">
-            {/* Clear sits in the label row with negative margins, so it never makes the row taller. */}
-            <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-semibold">
-              <span className="min-w-0 flex-1">{dateTimeLabel}</span>
-              {hasDateTime && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPickupDate("");
-                    setPickupHour("");
-                    setPickupMinute("");
-                    setPickupPeriod("");
-                    clearQuote();
-                  }}
-                  className="-my-3 min-h-11 shrink-0 rounded-md px-2 text-sm font-semibold text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  Clear
-                </button>
-              )}
-            </legend>
-            <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-              <input
-                id={`${id}-date`}
-                type="date"
-                aria-label="Pickup date"
-                min={minDate}
-                value={pickupDate}
-                onChange={(event) => {
-                  setPickupDate(event.target.value);
-                  clearQuote();
-                }}
-                className={cn(fieldClass, !pickupDate && "text-muted-foreground")}
+    <div className="grid gap-3">
+      {/* Step 1: the form. From lg it overlaps the hero photo, so it alone gets a lift. */}
+      <div className={cn(quoteCardClass, "lg:border-transparent lg:p-8 lg:shadow-float")}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="font-heading text-2xl font-extrabold tracking-tight">Get a quote</h2>
+          <fieldset>
+            <legend className="sr-only">Journey direction</legend>
+            <div className="relative grid grid-cols-2 rounded-md bg-muted p-1 sm:w-80">
+              <span
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-sm bg-background shadow-soft transition-transform duration-300 ease-out-quart motion-reduce:transition-none",
+                  direction === "from-airport" && "translate-x-full",
+                )}
               />
-              <div className="grid min-w-0 grid-cols-3 gap-2">
-                <select
-                  aria-label="Pickup hour"
-                  value={pickupHour}
-                  onChange={(event) => {
-                    setPickupHour(event.target.value);
-                    clearQuote();
-                  }}
-                  className={cn(fieldClass, "px-2.5", !pickupHour && "text-muted-foreground")}
-                >
-                  <option value="" disabled>
-                    HH
-                  </option>
-                  {Array.from({ length: 12 }, (_, index) => String(index + 1)).map((hour) => (
-                    <option key={hour} value={hour}>
-                      {hour}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Pickup minute"
-                  value={pickupMinute}
-                  onChange={(event) => {
-                    setPickupMinute(event.target.value);
-                    clearQuote();
-                  }}
-                  className={cn(fieldClass, "px-2.5", !pickupMinute && "text-muted-foreground")}
-                >
-                  <option value="" disabled>
-                    MM
-                  </option>
-                  {["00", "15", "30", "45"].map((minute) => (
-                    <option key={minute} value={minute}>
-                      {minute}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="AM or PM"
-                  value={pickupPeriod}
-                  onChange={(event) => {
-                    setPickupPeriod(event.target.value);
-                    clearQuote();
-                  }}
-                  className={cn(fieldClass, "px-2.5", !pickupPeriod && "text-muted-foreground")}
-                >
-                  <option value="" disabled>
-                    AM/PM
-                  </option>
-                  <option value="AM">AM</option>
-                  <option value="PM">PM</option>
-                </select>
-              </div>
-            </div>
-          </fieldset>
-          <div>
-            <label htmlFor={`${id}-passengers`} className={labelClass}>
-              Passengers
-            </label>
-            <div className="relative">
-              <FieldIcon icon={Users} />
-              <select
-                id={`${id}-passengers`}
-                value={passengers}
-                onChange={(event) => {
-                  setPassengers(event.target.value);
-                  clearQuote();
-                }}
-                className={cn(fieldClass, withIcon)}
-              >
-                {Array.from({ length: 8 }, (_, index) => index + 1).map((count) => (
-                  <option key={count} value={count}>
-                    {count}
-                  </option>
-                ))}
-                <option value="9">9 or more</option>
-              </select>
-            </div>
-          </div>
-          {passengerCount <= 8 && (
-            <button
-              type="submit"
-              disabled={loading}
-              className={cn(
-                ctaClassName("call", "lg"),
-                "h-13 min-h-13 w-full scroll-mt-[var(--header-height)] justify-center px-7 transition-none xl:w-auto can-hover:hover:translate-y-0",
-              )}
-            >
-              {loading ? "Calculating..." : "Get instant fare"}
-              <ButtonArrow />
-            </button>
-          )}
-        </div>
-      </form>
-
-      {passengerCount > 8 && (
-        <div role="status" aria-live="polite" className="mt-4 rounded-lg border bg-subtle p-5">
-          <h3 className="font-heading text-xl font-extrabold">Call us for a larger vehicle</h3>
-          <p className="mt-2 text-muted-foreground">
-            Our instant quote is for up to 8 passengers. We can arrange a larger vehicle.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <CallButton />
-            <WhatsAppButton />
-          </div>
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="mt-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm font-medium text-destructive"
-        >
-          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> <span>{error}</span>
-        </div>
-      )}
-      {suggestionError && (
-        <p role="status" className="mt-2 text-sm text-destructive">
-          {suggestionError}
-        </p>
-      )}
-      {noAddressSuggestions && (
-        <p role="status" className="mt-2 text-sm text-muted-foreground">
-          No matching UK address found. Check the spelling or try a postcode.
-        </p>
-      )}
-      {(error || suggestionError || noAddressSuggestions) && (
-        <div className="mt-3 flex flex-wrap gap-3">
-          <CallButton />
-          <WhatsAppButton />
-        </div>
-      )}
-
-      {quote && (
-        <section aria-live="polite" className="mt-5 border-t pt-5">
-          <div className="rounded-lg bg-subtle p-4">
-            <p className="text-sm font-semibold text-muted-foreground">Your route</p>
-            <p className="mt-1 font-heading text-lg font-extrabold">
-              {formatQuoteRoute(quote.direction, quote.address, quote.terminal)}
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {quote.miles} miles{durationText ? ` · ${durationText}` : ""}
-            </p>
-            {quote.dateTime && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                Date and time: {formatBookingDateTimeForDisplay(quote.dateTime)}
-              </p>
-            )}
-          </div>
-          {/* Cars that fit the group come first. Phones get compact rows; from sm, picture cards. */}
-          <div
-            role="radiogroup"
-            aria-label="Choose a car"
-            className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {fares.map((fare) => {
-              const disabled = fare.passengers < quote.passengers;
-              return (
+              {(
+                [
+                  ["to-airport", "To the airport", PlaneTakeoff],
+                  ["from-airport", "From the airport", PlaneLanding],
+                ] as const
+              ).map(([value, label, Icon]) => (
                 <label
-                  key={fare.vehicle}
-                  className={cn(
-                    "group relative flex min-w-0 gap-3 rounded-lg border p-3 transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none sm:block",
-                    disabled
-                      ? "bg-subtle"
-                      : "cursor-pointer bg-card has-checked:border-primary has-checked:ring-2 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring can-hover:hover:border-foreground/40",
-                  )}
+                  key={value}
+                  className="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-sm text-sm font-semibold text-muted-foreground has-checked:text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring"
                 >
                   <input
                     type="radio"
-                    name={`${id}-vehicle`}
-                    checked={selectedVehicle === fare.vehicle}
-                    disabled={disabled}
-                    onChange={() => setSelectedVehicle(fare.vehicle)}
+                    name={`${id}-direction`}
+                    value={value}
+                    checked={direction === value}
+                    onChange={() => changeDirection(value)}
+                    disabled={loading}
                     className="sr-only"
                   />
-                  <span
-                    aria-hidden
-                    className="absolute top-2 right-2 z-10 hidden size-7 place-items-center rounded-full bg-primary text-primary-foreground shadow-soft group-has-checked:grid"
-                  >
-                    <Check className="size-4" strokeWidth={3} />
-                  </span>
-                  <div className="relative aspect-[3/2] w-28 shrink-0 self-start overflow-hidden rounded-md bg-muted sm:w-auto">
-                    <Image
-                      src={fare.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 112px"
-                      className={cn("object-cover", disabled && "opacity-40 grayscale")}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1 sm:mt-3">
-                    <h3
-                      className={cn(
-                        "font-heading text-base font-extrabold sm:text-lg",
-                        disabled && "text-muted-foreground",
-                      )}
-                    >
-                      {fare.name}
-                    </h3>
-                    <dl className="mt-1 flex gap-3 text-sm text-muted-foreground sm:mt-2">
-                      <div className="flex items-center gap-1">
-                        <dt>
-                          <Users aria-hidden className="size-4" />
-                          <span className="sr-only">Seats</span>
-                        </dt>
-                        <dd>{fare.passengers}</dd>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <dt>
-                          <Briefcase aria-hidden className="size-4" />
-                          <span className="sr-only">Bags</span>
-                        </dt>
-                        <dd>{fare.bags}</dd>
-                      </div>
-                    </dl>
-                    {disabled ? (
-                      <p className="mt-1 text-sm font-medium text-muted-foreground sm:mt-3">
-                        Seats {fare.passengers}, you need {quote.passengers}
-                      </p>
-                    ) : (
-                      <p className="mt-1 font-heading text-xl font-extrabold text-primary tabular-nums sm:mt-3 sm:text-2xl">
-                        {formatPrice(fare.price)}
-                      </p>
-                    )}
-                  </div>
+                  <Icon aria-hidden className="size-4 max-[399px]:hidden" />
+                  {label}
                 </label>
-              );
-            })}
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <form noValidate onSubmit={handleSubmit} className="mt-6 grid gap-5">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end sm:gap-3">
+            {renderJourneyField("from")}
+            <button
+              type="button"
+              aria-label="Swap journey direction"
+              title="Swap journey direction"
+              disabled={loading}
+              onClick={() =>
+                changeDirection(direction === "to-airport" ? "from-airport" : "to-airport")
+              }
+              className="mx-auto -mb-1 flex size-11 items-center justify-center rounded-full border bg-background text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:mx-0 sm:mb-1"
+            >
+              <ArrowUpDown
+                aria-hidden
+                className={cn(
+                  "size-5 transition-transform duration-500 ease-out-quart motion-reduce:transition-none sm:rotate-90",
+                  direction === "from-airport" && "rotate-180 sm:-rotate-90",
+                )}
+              />
+            </button>
+            {renderJourneyField("to")}
           </div>
 
-          {/* One booking panel for the chosen car, so the buttons are full size on every screen. */}
-          {selectedFare ? (
-            <div
-              ref={selectedContactRef}
-              role="group"
-              aria-label={`${selectedFare.name} booking options`}
-              className="mt-4 flex scroll-mt-[var(--header-height)] flex-col gap-4 rounded-lg bg-night p-4 on-dark sm:flex-row sm:items-center sm:justify-between sm:p-5"
-            >
-              <div>
-                <p className="text-sm text-muted-foreground">Your car</p>
-                <p className="font-heading text-xl font-extrabold">
-                  {selectedFare.name}, {formatPrice(selectedFare.price)}
-                  <span className="text-base font-semibold text-muted-foreground">
-                    {" "}
-                    · {quote.miles} miles
-                  </span>
-                </p>
-              </div>
-              <div className="grid gap-2 sm:flex sm:gap-3">
-                <a
-                  href={whatsappUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(ctaClassName("whatsapp", "md"), "justify-center")}
-                >
-                  <CtaChip tone="whatsapp" size="md">
-                    <WhatsAppIcon />
-                  </CtaChip>
-                  <span>
-                    Book on WhatsApp
-                    <span className="sr-only"> with your route and fare filled in</span>
-                  </span>
-                </a>
-                <a
-                  href={contactLinks.phone}
-                  className={cn(ctaClassName("call", "md"), "justify-center")}
-                >
-                  <CtaChip tone="call" size="md">
-                    <Phone />
-                  </CtaChip>
-                  <span>
-                    Call to book
-                    <span className="sr-only"> on {siteConfig.contact.phone.display}</span>
-                  </span>
-                </a>
-              </div>
-            </div>
-          ) : (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Choose a car to book it on WhatsApp or by phone.
+          {suggestionsLoading && (
+            <p className="-mt-2 text-sm text-muted-foreground" role="status">
+              Searching addresses…
             </p>
           )}
-          <p className="mt-4 text-sm text-muted-foreground">
-            Fare quoted before you book. Prices are fixed one-way fares; tolls, waiting time and
-            child seats are confirmed on booking.
+
+          <div className="grid gap-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-end xl:grid-cols-[13rem_minmax(0,1fr)_auto]">
+            {/* Passengers: a stepper with the same values the form has always used. */}
+            <div role="group" aria-labelledby={`${id}-passengers-label`}>
+              <p id={`${id}-passengers-label`} className={labelClass}>
+                Passengers
+              </p>
+              <div className="flex h-13 items-stretch rounded-md border border-input bg-background">
+                <button
+                  type="button"
+                  aria-label="One fewer passenger"
+                  aria-disabled={passengerCount <= 1}
+                  onClick={() => changePassengers(-1)}
+                  className="grid w-13 shrink-0 place-items-center rounded-l-md transition-colors hover:bg-muted focus-visible:z-10 focus-visible:ring-4 focus-visible:ring-primary/25 focus-visible:outline-none aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/50 aria-disabled:hover:bg-transparent"
+                >
+                  <Minus aria-hidden className="size-5" />
+                </button>
+                <output
+                  aria-live="polite"
+                  className="flex flex-1 items-center justify-center gap-2 border-x border-input font-semibold tabular-nums"
+                >
+                  <Users aria-hidden className="size-4 text-muted-foreground" />
+                  {passengerCount >= MAX_PASSENGERS_OPTION ? "9+" : passengerCount}
+                  <span className="sr-only">
+                    {passengerCount === 1 ? " passenger" : " passengers"}
+                  </span>
+                </output>
+                <button
+                  type="button"
+                  aria-label="One more passenger"
+                  aria-disabled={passengerCount >= MAX_PASSENGERS_OPTION}
+                  onClick={() => changePassengers(1)}
+                  className="grid w-13 shrink-0 place-items-center rounded-r-md transition-colors hover:bg-muted focus-visible:z-10 focus-visible:ring-4 focus-visible:ring-primary/25 focus-visible:outline-none aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/50 aria-disabled:hover:bg-transparent"
+                >
+                  <Plus aria-hidden className="size-5" />
+                </button>
+              </div>
+            </div>
+
+            <fieldset className="min-w-0">
+              {/* Clear sits in the label row with negative margins, so it never makes the row taller. */}
+              <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-semibold">
+                <span className="min-w-0 flex-1">{dateTimeLabel}</span>
+                {hasDateTime && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPickupDate("");
+                      setPickupHour("");
+                      setPickupMinute("");
+                      setPickupPeriod("");
+                      clearQuote();
+                    }}
+                    className="-my-3 min-h-11 shrink-0 rounded-md px-2 text-sm font-semibold text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    Clear
+                  </button>
+                )}
+              </legend>
+              <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                <input
+                  id={`${id}-date`}
+                  type="date"
+                  aria-label="Pickup date"
+                  min={minDate}
+                  value={pickupDate}
+                  onChange={(event) => {
+                    setPickupDate(event.target.value);
+                    clearQuote();
+                  }}
+                  className={cn(fieldClass, !pickupDate && "text-muted-foreground")}
+                />
+                <div className="grid min-w-0 grid-cols-3 gap-2">
+                  <select
+                    aria-label="Pickup hour"
+                    value={pickupHour}
+                    onChange={(event) => {
+                      setPickupHour(event.target.value);
+                      clearQuote();
+                    }}
+                    className={cn(fieldClass, "px-2.5", !pickupHour && "text-muted-foreground")}
+                  >
+                    <option value="" disabled>
+                      HH
+                    </option>
+                    {Array.from({ length: 12 }, (_, index) => String(index + 1)).map((hour) => (
+                      <option key={hour} value={hour}>
+                        {hour}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Pickup minute"
+                    value={pickupMinute}
+                    onChange={(event) => {
+                      setPickupMinute(event.target.value);
+                      clearQuote();
+                    }}
+                    className={cn(fieldClass, "px-2.5", !pickupMinute && "text-muted-foreground")}
+                  >
+                    <option value="" disabled>
+                      MM
+                    </option>
+                    {["00", "15", "30", "45"].map((minute) => (
+                      <option key={minute} value={minute}>
+                        {minute}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="AM or PM"
+                    value={pickupPeriod}
+                    onChange={(event) => {
+                      setPickupPeriod(event.target.value);
+                      clearQuote();
+                    }}
+                    className={cn(fieldClass, "px-2.5", !pickupPeriod && "text-muted-foreground")}
+                  >
+                    <option value="" disabled>
+                      AM/PM
+                    </option>
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            {passengerCount <= 8 && (
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex h-13 w-full items-center justify-center gap-2 rounded-md bg-primary px-7 font-bold text-primary-foreground transition-colors select-none hover:bg-primary-hover disabled:cursor-progress disabled:opacity-80 sm:col-span-2 xl:col-span-1 xl:w-auto"
+              >
+                {loading ? "Working out prices…" : "See prices"}
+                {!loading && <ButtonArrow />}
+              </button>
+            )}
+          </div>
+        </form>
+
+        {passengerCount > 8 && (
+          <div role="status" aria-live="polite" className="mt-5 rounded-md border bg-subtle p-5">
+            <h3 className="font-heading text-xl font-extrabold">Call us for a larger vehicle</h3>
+            <p className="mt-2 text-muted-foreground">
+              Our instant quote is for up to 8 passengers. We can arrange a larger vehicle.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <CallButton />
+              <WhatsAppButton />
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="mt-5 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm font-medium text-destructive"
+          >
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> <span>{error}</span>
+          </div>
+        )}
+        {suggestionError && (
+          <p role="status" className="mt-2 text-sm text-destructive">
+            {suggestionError}
           </p>
-        </section>
-      )}
-      {showOrsAttribution && (
-        <p className="mt-4 text-xs text-muted-foreground">
-          ©{" "}
-          <a
-            href="https://openrouteservice.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative inline-block underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']"
-          >
-            openrouteservice.org
-          </a>{" "}
-          by HeiGIT | Map data ©{" "}
-          <a
-            href="https://www.openstreetmap.org/copyright"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative inline-block underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']"
-          >
-            OpenStreetMap contributors
-          </a>
-        </p>
+        )}
+        {noAddressSuggestions && (
+          <p role="status" className="mt-2 text-sm text-muted-foreground">
+            No matching UK address found. Check the spelling or try a postcode.
+          </p>
+        )}
+        {(error || suggestionError || noAddressSuggestions) && (
+          <div className="mt-3 flex flex-wrap gap-3">
+            <CallButton />
+            <WhatsAppButton />
+          </div>
+        )}
+
+        {showOrsAttribution && (
+          <p className="mt-5 text-xs text-muted-foreground">
+            ©{" "}
+            <a
+              href="https://openrouteservice.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative inline-block underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']"
+            >
+              openrouteservice.org
+            </a>{" "}
+            by HeiGIT | Map data ©{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative inline-block underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']"
+            >
+              OpenStreetMap contributors
+            </a>
+          </p>
+        )}
+      </div>
+
+      {/*
+       * Steps 2 to 4 appear below the form and rise in gently. When the prices arrive the page
+       * scrolls once, so the route strip sits just under the sticky header with every car below
+       * it; choosing a car never scrolls. The form stays above.
+       */}
+      <p className="sr-only" aria-live="polite">
+        {quote
+          ? `Prices ready. ${fittingCars} of ${quote.fares.length} cars fit ${quote.passengers} passengers.`
+          : ""}
+      </p>
+      {(loading || quote) && (
+        <div ref={resultsRef} className="grid scroll-mt-2 gap-3">
+          {loading && <RouteSummaryLoading />}
+          {quote && (
+            <>
+              <RouteSummary quote={quote} />
+              <VehicleList
+                quote={quote}
+                idBase={id}
+                selectedVehicle={selectedVehicle}
+                onSelect={setSelectedVehicle}
+              />
+            </>
+          )}
+        </div>
       )}
     </div>
   );

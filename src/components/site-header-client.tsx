@@ -17,9 +17,8 @@ const MobileMenuSheet = dynamic(
 const SOLID_AFTER_PX = 40;
 
 /*
- * On the home page the header floats transparently over the hero photo, with light text, and
- * turns to frosted white glass once the page has scrolled a little; every other page starts as
- * glass.
+ * On the home page the header floats transparently over the hero, with light text, and turns
+ * solid white once the page has scrolled a little; every other page starts solid.
  */
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   const overHero = usePathname() === "/";
@@ -37,7 +36,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
     <header
       data-solid={solid ? "" : undefined}
       className={cn(
-        "sticky top-0 z-40 h-(--header-height) border-b border-transparent transition-[background-color,border-color,box-shadow] duration-500 ease-out-quart data-solid:border-border data-solid:glass data-solid:shadow-soft motion-reduce:transition-none",
+        "sticky top-0 z-40 h-(--header-height) border-b border-transparent transition-[background-color,border-color,box-shadow] duration-500 ease-out-quart data-solid:border-border data-solid:bg-background motion-reduce:transition-none",
         !solid && "on-dark",
       )}
     >

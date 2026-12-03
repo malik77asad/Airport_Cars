@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Briefcase, Users } from "lucide-react";
 
 import { ArrowLink } from "@/components/arrow-link";
@@ -6,6 +5,7 @@ import { CtaPair } from "@/components/cta-buttons";
 import { Reveal, RevealItem, RevealList } from "@/components/reveal";
 import { SnapCarousel } from "@/components/snap-carousel";
 import { TiltCard } from "@/components/tilt-card";
+import { VehiclePhoto } from "@/components/vehicle-photo";
 import { fleet } from "@/config/content";
 import { buildVehicleWhatsAppUrl } from "@/lib/booking-search";
 import { cn } from "@/lib/utils";
@@ -69,14 +69,12 @@ export function FleetSection() {
                     aria-labelledby={`fleet-${vehicle.slug}`}
                     className="flex h-full flex-col p-3"
                   >
-                    <div className="relative aspect-[3/2] overflow-hidden rounded-md bg-muted">
-                      <Image
-                        src={vehicle.image}
-                        alt={vehicle.imageAlt}
-                        fill
-                        sizes="(min-width: 1280px) 290px, (min-width: 1024px) 22vw, (min-width: 640px) 45vw, 82vw"
-                        className="object-cover"
-                        style={{ objectPosition: vehicle.imagePosition }}
+                    <div className="flex aspect-[3/2] items-center rounded-md bg-muted px-[5%]">
+                      <VehiclePhoto
+                        vehicle={vehicle.slug}
+                        // 90% of the card (5% box padding) less its 12px padding: 82vw cards, 45vw
+                        // from sm, four columns from lg, capped by the 1280px container.
+                        sizes="(min-width: 1280px) 229px, (min-width: 1024px) calc(22.5vw - 59px), (min-width: 640px) calc(40.5vw - 21px), calc(73.8vw - 21px)"
                       />
                     </div>
                     <div className="flex flex-1 flex-col px-3 pt-4 pb-3 sm:pt-6">

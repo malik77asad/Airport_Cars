@@ -42,7 +42,7 @@ export function ServicesSection() {
               >
                 <span
                   aria-hidden
-                  className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_8px_18px_-8px_var(--brand-blue)] sm:size-12 sm:rounded-2xl"
+                  className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-foreground sm:size-12"
                 >
                   <Icon className="size-5 sm:size-6" />
                 </span>

@@ -11,11 +11,7 @@ export function HowItWorks() {
       aria-labelledby="how-it-works-heading"
       className="relative isolate overflow-hidden bg-night section-y on-dark"
     >
-      {/* The page's one dark band between the white sections, with a soft blue glow. */}
-      <div
-        aria-hidden
-        className="absolute -top-1/3 -right-1/3 -z-10 size-[44rem] max-w-none rounded-full bg-[radial-gradient(closest-side,rgb(31_94_255/0.4),transparent)]"
-      />
+      {/* The page's one dark band between the white sections, kept flat. */}
       <div className="container-page">
         <Reveal className="grid-page gap-y-5 lg:items-end">
           <div className="col-span-12 lg:col-span-7">
@@ -47,7 +43,7 @@ export function HowItWorks() {
               >
                 <span
                   aria-hidden
-                  className="relative grid size-10 place-items-center rounded-full bg-primary font-heading text-base font-extrabold text-primary-foreground shadow-[0_0_0_4px_var(--brand-night),0_0_24px_rgb(31_94_255/0.6)] md:size-14 md:text-xl md:shadow-[0_0_0_8px_var(--brand-night),0_0_32px_rgb(31_94_255/0.6)]"
+                  className="relative grid size-10 place-items-center rounded-full bg-primary font-heading text-base font-extrabold text-primary-foreground shadow-[0_0_0_4px_var(--brand-night)] md:size-14 md:text-xl md:shadow-[0_0_0_8px_var(--brand-night)]"
                 >
                   {index + 1}
                 </span>

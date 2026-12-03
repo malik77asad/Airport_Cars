@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { CallButton, WhatsAppButton } from "@/components/cta-buttons";
+import { HeaderContactLinks } from "@/components/cta-buttons";
 import { Logo } from "@/components/logo";
 import { NavLink } from "@/components/nav-link";
 import { HeaderShell, MobileMenu } from "@/components/site-header-client";
@@ -35,10 +35,7 @@ export function SiteHeader() {
 
         {/* Below lg the header is the logo and the menu button; the floating buttons handle contact. */}
         <div className="flex items-center justify-end gap-3">
-          <div className="hidden items-center gap-3 lg:flex">
-            <CallButton size="sm" />
-            <WhatsAppButton size="sm" />
-          </div>
+          <HeaderContactLinks className="hidden lg:flex" />
           <MobileMenu />
         </div>
       </div>

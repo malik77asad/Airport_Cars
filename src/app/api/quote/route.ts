@@ -110,7 +110,6 @@ export async function POST(request: NextRequest) {
       name: RATES[vehicle].name,
       passengers: RATES[vehicle].passengers,
       bags: RATES[vehicle].bags,
-      image: RATES[vehicle].image,
       price: getFare(vehicle, miles),
     }));
 

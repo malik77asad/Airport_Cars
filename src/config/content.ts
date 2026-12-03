@@ -30,10 +30,6 @@ type Vehicle = {
   // Typical capacities, to be confirmed with the operator before launch.
   readonly passengers: number;
   readonly bags: number;
-  readonly image: string;
-  readonly imageAlt: string;
-  // Crop focus for the photo when it is shown in a landscape frame.
-  readonly imagePosition: string;
   readonly description: string;
 };
 
@@ -104,9 +100,6 @@ export const fleet: readonly Vehicle[] = [
     example: "Standard saloon or similar",
     passengers: 4,
     bags: 2,
-    image: "/vehicles/saloon-genesis-example.jpg",
-    imageAlt: "Black Genesis G70 four-door saloon parked outdoors",
-    imagePosition: "50% 50%",
     description: "Our standard car. Right for most trips when you travel light.",
   },
   {
@@ -115,9 +108,6 @@ export const fleet: readonly Vehicle[] = [
     example: "Estate car or similar",
     passengers: 4,
     bags: 4,
-    image: "/vehicles/estate-example.jpg",
-    imageAlt: "White Mercedes-Benz E-Class estate parked outdoors",
-    imagePosition: "50% 50%",
     description: "Saloon seating with a bigger boot for larger cases.",
   },
   {
@@ -126,9 +116,6 @@ export const fleet: readonly Vehicle[] = [
     example: "Mercedes E-Class or similar",
     passengers: 3,
     bags: 3,
-    image: "/vehicles/executive-example.jpg",
-    imageAlt: "White Mercedes-Benz E-Class executive saloon parked outdoors",
-    imagePosition: "50% 50%",
     description: "A higher-spec car for business travel or a little more comfort.",
   },
   {
@@ -137,9 +124,6 @@ export const fleet: readonly Vehicle[] = [
     example: "Mercedes Vito or similar",
     passengers: 8,
     bags: 8,
-    image: "/vehicles/mpv-example.jpg",
-    imageAlt: "Black Mercedes-Benz Vito minibus with the side passenger door open",
-    imagePosition: "50% 50%",
     description: "For families and groups who want to travel in one vehicle.",
   },
 ];

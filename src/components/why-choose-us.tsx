@@ -1,7 +1,7 @@
 import { Clock, PlaneLanding, ReceiptText, ShieldCheck } from "lucide-react";
 
-import { ParallaxImage } from "@/components/parallax-image";
 import { Reveal, RevealItem, RevealList } from "@/components/reveal";
+import { VehiclePhoto } from "@/components/vehicle-photo";
 import { siteConfig } from "@/config/site";
 import { cn, noBreak } from "@/lib/utils";
 
@@ -56,19 +56,27 @@ export function WhyChooseUs() {
 
         <div className="mt-head grid gap-grid lg:grid-cols-3">
           {/* The photo card is desktop only; phones go straight to the four points. */}
-          <Reveal className="relative isolate hidden overflow-hidden rounded-lg bg-night on-dark lg:row-span-2 lg:block">
-            <ParallaxImage
-              mode="band"
-              src="/vehicles/executive-example.jpg"
-              alt="White Mercedes-Benz E-Class executive saloon parked outdoors"
-              sizes="(min-width: 1024px) 400px, 100vw"
-              imageClassName="object-cover object-[45%_50%]"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-linear-to-t from-night via-night/40 to-transparent"
-            />
-            <div className="absolute inset-x-0 bottom-0 p-6 lg:p-8">
+          <Reveal className="hidden flex-col overflow-hidden rounded-lg bg-night on-dark lg:row-span-2 lg:flex">
+            <div className="flex flex-1 items-center px-6 pt-8">
+              {/*
+               * A soft pool of light on the ground line keeps the white car from floating on the dark
+               * panel (a dark shadow would not show here). It is placed from the photo's box, not the
+               * car, so it suits any of the four photos.
+               */}
+              <div className="relative w-full">
+                <div
+                  aria-hidden
+                  className="absolute inset-x-[4%] -bottom-[5%] h-[18%] bg-[radial-gradient(closest-side,rgb(255_255_255/0.16),transparent)]"
+                />
+                {/* One third of the container less the 24px padding each side; the panel is lg-only. */}
+                <VehiclePhoto
+                  vehicle="executive"
+                  sizes="(min-width: 1280px) 331px, calc(33.4vw - 96px)"
+                  className="relative"
+                />
+              </div>
+            </div>
+            <div className="p-6 lg:p-8">
               <p className="font-heading type-h3 font-extrabold text-balance">
                 {airport.terminals.map(noBreak).join(" or ")}, door to door.
               </p>
@@ -87,17 +95,15 @@ export function WhyChooseUs() {
                   key={title}
                   className={cn(
                     "group rounded-lg border p-4 shadow-heavy transition-[translate,box-shadow] duration-500 ease-out-quart motion-reduce:transition-none sm:p-6 can-hover:hover:-translate-y-1 can-hover:hover:shadow-lift motion-reduce:can-hover:hover:translate-y-0",
-                    featured ? "border-transparent bg-primary text-primary-foreground" : "bg-card",
+                    featured ? "border-transparent bg-night text-white" : "bg-card",
                     lastSpans && "last:col-span-2",
                   )}
                 >
                   <span
                     aria-hidden
                     className={cn(
-                      "grid size-10 place-items-center rounded-xl sm:size-12 sm:rounded-2xl",
-                      featured
-                        ? "bg-primary-foreground/15"
-                        : "bg-primary text-primary-foreground shadow-[0_8px_18px_-8px_var(--brand-blue)]",
+                      "grid size-10 place-items-center rounded-md sm:size-12",
+                      featured ? "bg-white/12 text-white" : "bg-muted text-foreground",
                     )}
                   >
                     <Icon className="size-5 sm:size-6" />
@@ -108,7 +114,7 @@ export function WhyChooseUs() {
                   <p
                     className={cn(
                       "mt-1 text-sm leading-snug sm:mt-2 sm:text-base sm:leading-relaxed",
-                      featured ? "text-primary-foreground/90" : "text-muted-foreground",
+                      featured ? "text-white/80" : "text-muted-foreground",
                     )}
                   >
                     {body}

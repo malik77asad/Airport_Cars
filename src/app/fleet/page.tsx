@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 
 import { AskAboutVehicle, FleetHelp } from "@/components/fleet-section";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
+import { VehiclePhoto } from "@/components/vehicle-photo";
 import { fleet } from "@/config/content";
 import { cn, pageMetadata } from "@/lib/utils";
 
@@ -42,15 +42,13 @@ export default function FleetPage() {
                     imageFirst ? "lg:col-start-1" : "lg:col-start-6",
                   )}
                 >
-                  <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-muted">
-                    <Image
-                      src={vehicle.image}
-                      alt={vehicle.imageAlt}
-                      fill
+                  <div className="flex aspect-[3/2] items-center rounded-lg bg-muted px-[6%]">
+                    <VehiclePhoto
+                      vehicle={vehicle.slug}
                       priority={index === 0}
-                      sizes="(min-width: 1280px) 680px, (min-width: 1024px) 55vw, 100vw"
-                      className="object-cover"
-                      style={{ objectPosition: vehicle.imagePosition }}
+                      // 88% of the box (6% padding each side): the full container below lg, 7 of
+                      // 12 columns from lg, capped by the 1280px container.
+                      sizes="(min-width: 1280px) 596px, (min-width: 1024px) calc(51.4vw - 61px), (min-width: 768px) calc(88vw - 56px), calc(88vw - 35px)"
                     />
                   </div>
                 </Reveal>

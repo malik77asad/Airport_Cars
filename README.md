@@ -87,27 +87,22 @@ mile, or `false` to keep the API's decimal miles.
 Quote prices are fixed one-way fares for the route details shown. Tolls, waiting time and child
 seats are confirmed when booking, and changes to the journey can change the quoted fare.
 
-## Photos
+## Vehicle and hero photos
 
-Vehicle photos are examples; the actual vehicle may vary. Vehicle images are shared by the fleet
-and instant-quote cards.
+The four vehicle photos are `public/vehicles/saloon.webp`, `estate.webp`, `executive.webp` and
+`minibus.webp`, shown by `src/components/vehicle-photo.tsx` in the quote results, the fleet cards,
+the fleet page and the "Why" panel. They are one matched set: each file is 1200 × 526 with a
+transparent background, the same camera angle and scale, and the wheels on the same ground line.
+The empty space in each file is what keeps them aligned, so they are always shown in the same box
+with `object-fit: contain`. To replace one, keep the same canvas, scale and ground line, and do not
+crop or trim it.
 
-| File                            | Vehicle   | Pexels photo                                                                                                      |
-| ------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
-| `public/vehicles/saloon-genesis-example.jpg` | Saloon | [Black Genesis saloon (Pexels photo 3786091)](https://images.pexels.com/photos/3786091/pexels-photo-3786091.jpeg) |
-| `public/vehicles/estate-example.jpg`    | Estate    | [White Mercedes E-Class estate](https://www.pexels.com/photo/white-mercedes-e-class-18837782/)           |
-| `public/vehicles/executive-example.jpg` | Executive | [White Mercedes E-Class](https://www.pexels.com/photo/white-mercedes-e-class-17233277/)                  |
-| `public/vehicles/mpv-example.jpg`       | MPV       | [Black Mercedes-Benz Vito](https://www.pexels.com/photo/black-mercedes-benz-vito-in-back-view-17455630/) |
+Large screens show `public/images/hero.jpg` behind the headline (its crop is the `object-[...]`
+class in `src/components/hero.tsx`); phones and tablets show the headline on a plain dark band, so
+they never download the hero photo.
 
-These photos are from [Pexels](https://www.pexels.com/license/) and may be used for free, including
-commercial use; attribution is not required. Keep vehicle photos at 1600 × 1067 pixels (3:2
-landscape), avoid readable number plates, and update the matching alt text in `src/config/content.ts`.
-Large screens show `hero.jpg` behind the headline (its crop is the `object-[...]` class in
-`src/components/hero.tsx`); phones and tablets show a drawn route illustration instead
-(`src/components/hero-route-visual.tsx`), so they never download the hero photo.
-
-Next.js caches resized images by file name. After replacing a photo with one of the same name,
-delete `.next/cache/images` (or use a new file name) so the old version is not served.
+Next.js caches resized images by file name. After replacing the hero photo with one of the same
+name, delete `.next/cache/images` (or use a new file name) so the old version is not served.
 
 ## Developer
 

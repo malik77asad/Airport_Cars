@@ -15,7 +15,7 @@ type FinalCtaProps = {
 };
 
 /**
- * The closing call to action shared by every marketing page: an ink panel with a blue glow. On
+ * The closing call to action shared by every marketing page: a flat ink panel. On
  * phones it runs edge to edge and meets the footer, so no thin white band separates two dark blocks.
  */
 export function FinalCta({
@@ -34,14 +34,6 @@ export function FinalCta({
     >
       <Reveal className="container-page max-sm:px-0">
         <div className="relative isolate overflow-hidden bg-night px-gutter py-10 on-dark sm:rounded-lg sm:p-12 lg:p-16">
-          <div
-            aria-hidden
-            className="absolute -top-1/2 -right-1/4 -z-10 size-[48rem] max-w-none rounded-full bg-[radial-gradient(closest-side,rgb(31_94_255/0.55),transparent)]"
-          />
-          <div
-            aria-hidden
-            className="absolute -bottom-1/2 -left-1/4 -z-10 size-[36rem] max-w-none rounded-full bg-[radial-gradient(closest-side,rgb(126_166_255/0.2),transparent)]"
-          />
           <h2 id="final-cta-heading" className="max-w-4xl type-h2">
             {title}
           </h2>

@@ -10,8 +10,9 @@ const VISIBLE_RATIO = 0.15;
 
 /*
  * Holds the floating contact buttons and moves them out of the way: while at least 15% of the
- * booking card is on screen they slide out to the right and fade, so they never cover its fields,
- * and come back once it has gone. They are also hidden while the mobile menu sheet is open. While
+ * booking card (or of anything marked data-fab-avoid, such as the phone hero's button) is on
+ * screen they slide out to the right and fade, so they never cover it, and come back once it has
+ * gone. They are also hidden while the mobile menu sheet is open. While
  * hidden they are invisible, inert and hidden from screen readers. Reduced motion just toggles.
  */
 export function FloatingContactShell({
@@ -25,16 +26,26 @@ export function FloatingContactShell({
   const [overCard, setOverCard] = useState(false);
 
   useEffect(() => {
-    const card = document.getElementById(CARD_ID);
-    if (!card) {
+    const targets = [
+      document.getElementById(CARD_ID),
+      ...document.querySelectorAll<HTMLElement>("[data-fab-avoid]"),
+    ].filter((target): target is HTMLElement => target !== null);
+    if (targets.length === 0) {
       setOverCard(false);
       return;
     }
+    const onScreen = new Set<Element>();
     const observer = new IntersectionObserver(
-      ([entry]) => setOverCard(entry.intersectionRatio >= VISIBLE_RATIO),
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.intersectionRatio >= VISIBLE_RATIO) onScreen.add(entry.target);
+          else onScreen.delete(entry.target);
+        }
+        setOverCard(onScreen.size > 0);
+      },
       { threshold: [0, VISIBLE_RATIO] },
     );
-    observer.observe(card);
+    for (const target of targets) observer.observe(target);
     return () => observer.disconnect();
   }, [pathname]);
 

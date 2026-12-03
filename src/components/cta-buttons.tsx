@@ -25,10 +25,10 @@ const chipSizeClass: Record<CtaSize, string> = {
 };
 
 const toneClass: Record<CtaTone, string> = {
-  // Both lift a little on hover; the call button, the primary action, gets the blue glow.
-  call: "bg-primary text-primary-foreground shadow-[0_8px_20px_-10px_var(--brand-blue)] hover:bg-primary-hover active:bg-primary-hover can-hover:hover:shadow-[0_16px_32px_-12px_var(--brand-blue)]",
+  // Flat fills; hover darkens a touch.
+  call: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover",
   whatsapp:
-    "bg-whatsapp text-whatsapp-foreground shadow-[0_8px_20px_-12px_rgb(37_211_102/0.9)] hover:bg-[color-mix(in_oklab,var(--whatsapp),black_8%)] active:bg-[color-mix(in_oklab,var(--whatsapp),black_8%)] can-hover:hover:shadow-[0_16px_32px_-14px_rgb(37_211_102/0.9)]",
+    "bg-whatsapp text-whatsapp-foreground hover:bg-[color-mix(in_oklab,var(--whatsapp),black_8%)] active:bg-[color-mix(in_oklab,var(--whatsapp),black_8%)]",
 };
 
 const chipToneClass: Record<CtaTone, string> = {
@@ -39,7 +39,7 @@ const chipToneClass: Record<CtaTone, string> = {
 /** Shared look of every call and WhatsApp button; also used for the booking form's submit. */
 export function ctaClassName(tone: CtaTone, size: CtaSize) {
   return cn(
-    "group/cta press inline-flex shrink-0 items-center rounded-full font-semibold whitespace-nowrap transition-[background-color,box-shadow,translate,scale] duration-300 ease-out-quart select-none active:translate-y-0 active:duration-100 can-hover:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:can-hover:hover:translate-y-0",
+    "group/cta press inline-flex shrink-0 items-center rounded-md font-semibold whitespace-nowrap transition-[background-color,scale] duration-200 ease-out-quart select-none motion-reduce:transition-none",
     sizeClass[size],
     toneClass[tone],
   );
@@ -59,7 +59,7 @@ export function CtaChip({
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-full transition-transform duration-300 ease-out-quart group-hover/cta:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/cta:translate-x-0",
+        "grid shrink-0 place-items-center rounded-sm transition-transform duration-300 ease-out-quart group-hover/cta:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/cta:translate-x-0",
         chipSizeClass[size],
         chipToneClass[tone],
       )}
@@ -160,6 +160,47 @@ export function CtaPair({ size = "md", whatsappUrl, className, buttonClassName }
     <div className={cn("flex flex-wrap gap-3", className)}>
       <CallButton size={size} className={buttonClassName} />
       <WhatsAppButton size={size} href={whatsappUrl} className={buttonClassName} />
+    </div>
+  );
+}
+
+/*
+ * The desktop header's matched pair: icon and label on one hairline pill, no filled box. The
+ * phone mark is in the accent and the WhatsApp mark in WhatsApp green (#25d366 on the dark
+ * header over the hero; deepened to #1c9f4d on the white header, where #25d366 is under 3:1).
+ * Both pills are 44px tall. The hairline and text take the header's foreground, so the pair
+ * follows the header from dark to light as the page scrolls.
+ */
+const headerPillClass =
+  "press inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-foreground/20 pr-4 pl-3.5 text-sm font-semibold whitespace-nowrap text-foreground transition-[background-color,border-color,scale] duration-200 ease-out-quart select-none hover:border-foreground/40 hover:bg-foreground/5 motion-reduce:transition-none";
+
+export function HeaderContactLinks({ className }: { className?: string }) {
+  const { phone } = siteConfig.contact;
+
+  return (
+    <div className={cn("flex items-center gap-2", className)}>
+      <a href={contactLinks.phone} className={headerPillClass}>
+        <Phone aria-hidden className="size-[1.125rem] text-accent" strokeWidth={2.25} />
+        <span>
+          Call Now
+          <span className="sr-only">
+            {" "}
+            to reach {siteConfig.name} on {phone.display}
+          </span>
+        </span>
+      </a>
+      <a
+        href={buildGeneralWhatsAppUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={headerPillClass}
+      >
+        <WhatsAppIcon className="text-whatsapp-mark" />
+        <span>
+          WhatsApp
+          <span className="sr-only"> to message {siteConfig.name}</span>
+        </span>
+      </a>
     </div>
   );
 }
