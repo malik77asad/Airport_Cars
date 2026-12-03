@@ -17,7 +17,7 @@ const areaPages = new Map<string, string>(areas.map((area) => [area.slug, areaPa
 
 /*
  * Decorative only: the same names follow as real links, so screen readers skip the marquee. Shown
- * from lg only; phones get the area chips instead, so nothing animates there.
+ * from lg only, so nothing animates on phones.
  */
 function AreaMarquee() {
   const track = (
@@ -39,25 +39,6 @@ function AreaMarquee() {
       {track}
       {track}
     </div>
-  );
-}
-
-/* A swipeable row of chips, one per area page, with the usual drive time. Below lg only. */
-function AreaChips() {
-  return (
-    <ul className="-mx-gutter no-scrollbar flex gap-2 overflow-x-auto px-gutter lg:hidden">
-      {areas.map(({ slug, area, approxTime }) => (
-        <li key={slug} className="shrink-0">
-          <Link
-            href={areaPath(slug)}
-            className="flex min-h-12 press items-center gap-2 rounded-full bg-night px-4 text-sm font-bold whitespace-nowrap text-white transition-[background-color,scale] duration-300 active:bg-night/85 motion-reduce:transition-none"
-          >
-            {area}
-            <span className="font-medium text-(--brand-night-muted)">{approxTime}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -152,9 +133,6 @@ export function AreasSection() {
         </Reveal>
       </div>
 
-      <div className="container-page mt-head lg:hidden">
-        <AreaChips />
-      </div>
       <div className="mt-head hidden lg:block">
         <AreaMarquee />
       </div>

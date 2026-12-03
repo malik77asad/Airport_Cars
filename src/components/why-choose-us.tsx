@@ -1,4 +1,4 @@
-import { PlaneLanding, ReceiptText, ShieldCheck, TowerControl } from "lucide-react";
+import { Clock, PlaneLanding, ReceiptText, ShieldCheck } from "lucide-react";
 
 import { ParallaxImage } from "@/components/parallax-image";
 import { Reveal, RevealItem, RevealList } from "@/components/reveal";
@@ -29,9 +29,9 @@ const reasons = [
     body: "On airport pickups, planned around when you land.",
   },
   {
-    icon: TowerControl,
-    title: airport.terminals.map(noBreak).join(" and "),
-    body: "Door to door, to and from either terminal.",
+    icon: Clock,
+    title: "Open 24 hours",
+    body: "Call or WhatsApp us any time, including for the 5am flight.",
   },
 ];
 
@@ -50,8 +50,7 @@ export function WhyChooseUs() {
             </h2>
           </div>
           <p className="col-span-12 max-w-md type-lead text-muted-foreground max-lg:hidden lg:col-span-5 lg:col-start-8 lg:justify-self-end">
-            Airports are stressful enough. Getting there should not be. Here is what you can count
-            on with every booking.
+            Airports are stressful enough. Getting there shouldn’t be.
           </p>
         </Reveal>
 

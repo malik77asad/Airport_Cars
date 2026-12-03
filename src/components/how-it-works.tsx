@@ -21,7 +21,7 @@ export function HowItWorks() {
           <div className="col-span-12 lg:col-span-7">
             <p className="badge">How it works</p>
             <h2 id="how-it-works-heading" className="mt-4 type-h2">
-              Three steps, then you are on your way.
+              Three steps and you’re on your way.
             </h2>
           </div>
           <div className="col-span-12 lg:col-span-4 lg:col-start-9 lg:justify-self-end">
@@ -43,7 +43,7 @@ export function HowItWorks() {
             {steps.map(({ title, description }, index) => (
               <RevealItem
                 key={title}
-                className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 md:grid-cols-1 md:justify-items-center md:text-center"
+                className="grid grid-cols-[2.5rem_minmax(0,1fr)] content-start gap-x-4 md:grid-cols-1 md:justify-items-center md:text-center"
               >
                 <span
                   aria-hidden

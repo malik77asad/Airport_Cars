@@ -62,7 +62,8 @@ export function getFare(vehicle: VehicleId, miles: number): number {
   }
 
   const rate = RATES[vehicle];
-  const fare = miles <= FIXED_MILES ? rate.fixed : rate.fixed + (miles - FIXED_MILES) * rate.perMile;
+  const fare =
+    miles <= FIXED_MILES ? rate.fixed : rate.fixed + (miles - FIXED_MILES) * rate.perMile;
   return Math.round((fare + Number.EPSILON) * 100) / 100;
 }
 

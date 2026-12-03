@@ -23,8 +23,8 @@ export function ServicesSection() {
             Whatever the trip, we can help.
           </h2>
           <p className="mt-5 max-w-md type-lead text-muted-foreground max-lg:hidden">
-            We drive people between home and {siteConfig.airport.name}. Tell us what you need and we
-            will sort the rest.
+            We drive people between home and {siteConfig.airport.name}. Tell us what you need and
+            we’ll sort the rest.
           </p>
           <ArrowLink href="/services" className="mt-2 lg:mt-4">
             See all services

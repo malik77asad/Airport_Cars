@@ -82,13 +82,13 @@ type FaqGroup = {
 
 export const steps: readonly Step[] = [
   {
-    title: "Send your journey",
-    description:
-      "Fill in the form and send it on WhatsApp, or call us with where, when and how many.",
+    title: "See your fare",
+    description: "Put in your address and terminal. You get a price for every car straight away.",
   },
   {
-    title: "Get your quote",
-    description: "We reply with the price and check the details with you before you book.",
+    title: "Book in one message",
+    description:
+      "Pick a car and send it to us on WhatsApp, or call. We check the details with you first.",
   },
   {
     title: "Meet your driver",

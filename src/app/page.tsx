@@ -38,10 +38,11 @@ export default function HomePage() {
         description="The questions we hear most, answered in a line or two."
         faqs={homeFaqs}
         moreHref="/faq"
-        className="bg-subtle max-sm:pt-0"
+        className="bg-subtle"
       />
       <FinalCta
-        title="Your quote is one message away."
+        title="Flying soon? Get your ride sorted."
+        lead="See your fare above, or send us your journey and we’ll reply with a price."
         showPhoneNumber={false}
         className="bg-subtle"
       />

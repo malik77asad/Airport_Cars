@@ -2,7 +2,16 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { CircleAlert, PlaneLanding, PlaneTakeoff, Users, Briefcase } from "lucide-react";
+import {
+  ArrowUpDown,
+  Briefcase,
+  CircleAlert,
+  MapPin,
+  Plane,
+  PlaneLanding,
+  PlaneTakeoff,
+  Users,
+} from "lucide-react";
 
 import { CallButton, WhatsAppButton, ctaClassName } from "@/components/cta-buttons";
 import { ButtonArrow } from "@/components/ui/button";
@@ -44,6 +53,25 @@ type QuoteResult = {
   durationSeconds?: number;
   fares: QuoteFare[];
 };
+
+/*
+ * Every text field and select in the form shares one look: a 52px field with a hairline border
+ * that darkens on hover and turns blue with a soft ring on focus. withIcon leaves room for a
+ * leading icon.
+ */
+const fieldClass =
+  "min-h-13 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base transition-[border-color,box-shadow] duration-200 outline-none can-hover:hover:border-foreground/50 focus:border-primary focus:ring-4 focus:ring-primary/15 motion-reduce:transition-none";
+const withIcon = "pl-11";
+const labelClass = "mb-2 block text-sm font-semibold";
+
+function FieldIcon({ icon: Icon }: { icon: typeof MapPin }) {
+  return (
+    <Icon
+      aria-hidden
+      className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground"
+    />
+  );
+}
 
 export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolean }) {
   const id = useId();
@@ -273,6 +301,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
   }
 
   const passengerCount = Number(passengers);
+  const hasDateTime = Boolean(pickupDate || pickupHour || pickupMinute || pickupPeriod);
   const noAddressSuggestions =
     suggestionsOpen &&
     !suggestionsLoading &&
@@ -293,16 +322,18 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
     const fieldId = `${id}-${position}`;
 
     return (
-      <div
-        role="group"
-        aria-labelledby={`${fieldId}-label`}
-        className="min-h-42 min-w-0 rounded-lg border border-input bg-background p-3 sm:min-h-0"
-      >
-        <p id={`${fieldId}-label`} className="text-sm font-semibold">
+      <div role="group" aria-labelledby={`${fieldId}-label`} className="min-w-0">
+        <p id={`${fieldId}-label`} className="mb-2 flex items-baseline gap-2 text-sm font-semibold">
           {fieldLabel}
+          {position !== addressPosition && (
+            <span className="truncate font-normal text-muted-foreground">
+              {siteConfig.airport.name}, M90 1QX
+            </span>
+          )}
         </p>
         {position === addressPosition ? (
-          <div className="relative mt-2">
+          <div className="relative">
+            <FieldIcon icon={MapPin} />
             <input
               id={`${fieldId}-address`}
               ref={addressInputRef}
@@ -328,9 +359,9 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
               }}
               autoComplete="street-address"
               maxLength={200}
-              placeholder="Start typing a UK address or postcode"
+              placeholder="Address or postcode"
               required
-              className="min-h-13 w-full rounded-md border border-input px-4 outline-none focus:ring-2 focus:ring-ring"
+              className={cn(fieldClass, withIcon)}
             />
             {suggestionsOpen && suggestions.length > 0 && (
               <div
@@ -351,12 +382,13 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
                     role="option"
                     aria-selected={activeSuggestion === index}
                     className={cn(
-                      "min-h-11 w-full scroll-mt-[var(--header-height)] rounded px-3 py-2 text-left text-sm hover:bg-muted focus:bg-muted focus:outline-none",
+                      "flex min-h-11 w-full scroll-mt-[var(--header-height)] items-start gap-2.5 rounded px-3 py-2.5 text-left text-sm hover:bg-muted focus:bg-muted focus:outline-none",
                       activeSuggestion === index && "bg-muted",
                     )}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => choosePlace(place)}
                   >
+                    <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                     {place.label}
                   </button>
                 ))}
@@ -372,38 +404,30 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
             </p>
           </div>
         ) : (
-          <>
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-              <p className="font-semibold">{siteConfig.airport.name}</p>
-              <p className="text-sm text-muted-foreground">Manchester M90 1QX</p>
-            </div>
-            <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:block">
-              <label htmlFor={`${id}-terminal`} className="text-sm font-semibold sm:mb-2 sm:block">
-                Terminal
-              </label>
-              <select
-                id={`${id}-terminal`}
-                aria-label={`${fieldLabel} airport terminal`}
-                value={terminal}
-                onChange={(event) => {
-                  setTerminal(event.target.value);
-                  clearQuote();
-                }}
-                required
-                className="min-h-13 w-full rounded-md border border-input bg-background px-3"
-              >
-                <option value="" disabled>
-                  Select terminal
+          <div className="relative">
+            <FieldIcon icon={Plane} />
+            <select
+              id={`${id}-terminal`}
+              aria-label={`${fieldLabel} airport terminal`}
+              value={terminal}
+              onChange={(event) => {
+                setTerminal(event.target.value);
+                clearQuote();
+              }}
+              required
+              className={cn(fieldClass, withIcon, !terminal && "text-muted-foreground")}
+            >
+              <option value="" disabled>
+                Select terminal
+              </option>
+              {siteConfig.airport.terminals.map((item) => (
+                <option key={item} value={item}>
+                  {item}
                 </option>
-                {siteConfig.airport.terminals.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-                <option value={UNSURE_TERMINAL}>Not sure</option>
-              </select>
-            </div>
-          </>
+              ))}
+              <option value={UNSURE_TERMINAL}>Not sure</option>
+            </select>
+          </div>
         )}
       </div>
     );
@@ -431,7 +455,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
   }
 
   return (
-    <div className="rounded-lg bg-card p-4 shadow-heavy ring-1 ring-foreground/5 sm:p-6">
+    <div className="rounded-lg bg-card p-4 shadow-float ring-1 ring-foreground/5 sm:p-6 lg:p-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="px-1 font-heading text-2xl font-extrabold tracking-tight">
           Get an instant fare
@@ -474,7 +498,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="mt-5 grid gap-4">
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end sm:gap-3">
           {renderJourneyField("from")}
           <button
             type="button"
@@ -484,9 +508,15 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
             onClick={() =>
               changeDirection(direction === "to-airport" ? "from-airport" : "to-airport")
             }
-            className="mx-auto flex size-11 scroll-mt-[var(--header-height)] items-center justify-center rounded-full border bg-background text-2xl leading-none shadow-soft transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:mx-0"
+            className="group/swap mx-auto -mb-1 flex size-11 scroll-mt-[var(--header-height)] items-center justify-center rounded-full border bg-background text-foreground shadow-soft transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:mx-0 sm:mb-1"
           >
-            <span aria-hidden>⇅</span>
+            <ArrowUpDown
+              aria-hidden
+              className={cn(
+                "size-5 transition-transform duration-500 ease-out-quart motion-reduce:transition-none sm:rotate-90",
+                direction === "from-airport" && "rotate-180 sm:-rotate-90",
+              )}
+            />
           </button>
           {renderJourneyField("to")}
         </div>
@@ -496,25 +526,28 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
             Searching addresses…
           </p>
         )}
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end">
-          <fieldset className="min-w-0">
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-end xl:grid-cols-[minmax(0,1.8fr)_minmax(0,0.6fr)_auto]">
+          <fieldset className="min-w-0 sm:col-span-2 xl:col-span-1">
+            {/* Clear sits in the label row with negative margins, so it never makes the row taller. */}
             <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-semibold">
               <span className="min-w-0 flex-1">{dateTimeLabel}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setPickupDate("");
-                  setPickupHour("");
-                  setPickupMinute("");
-                  setPickupPeriod("");
-                  clearQuote();
-                }}
-                className="min-h-11 shrink-0 rounded-md px-2 text-sm font-semibold text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                Clear
-              </button>
+              {hasDateTime && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPickupDate("");
+                    setPickupHour("");
+                    setPickupMinute("");
+                    setPickupPeriod("");
+                    clearQuote();
+                  }}
+                  className="-my-3 min-h-11 shrink-0 rounded-md px-2 text-sm font-semibold text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  Clear
+                </button>
+              )}
             </legend>
-            <div className="grid gap-2 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+            <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
               <input
                 id={`${id}-date`}
                 type="date"
@@ -525,7 +558,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
                   setPickupDate(event.target.value);
                   clearQuote();
                 }}
-                className="min-h-13 w-full min-w-0 rounded-md border border-input px-3"
+                className={cn(fieldClass, !pickupDate && "text-muted-foreground")}
               />
               <div className="grid min-w-0 grid-cols-3 gap-2">
                 <select
@@ -535,7 +568,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
                     setPickupHour(event.target.value);
                     clearQuote();
                   }}
-                  className="min-h-13 min-w-0 rounded-md border border-input bg-background px-2"
+                  className={cn(fieldClass, "px-2.5", !pickupHour && "text-muted-foreground")}
                 >
                   <option value="" disabled>
                     HH
@@ -553,7 +586,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
                     setPickupMinute(event.target.value);
                     clearQuote();
                   }}
-                  className="min-h-13 min-w-0 rounded-md border border-input bg-background px-2"
+                  className={cn(fieldClass, "px-2.5", !pickupMinute && "text-muted-foreground")}
                 >
                   <option value="" disabled>
                     MM
@@ -571,7 +604,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
                     setPickupPeriod(event.target.value);
                     clearQuote();
                   }}
-                  className="min-h-13 min-w-0 rounded-md border border-input bg-background px-2"
+                  className={cn(fieldClass, "px-2.5", !pickupPeriod && "text-muted-foreground")}
                 >
                   <option value="" disabled>
                     AM/PM
@@ -583,25 +616,28 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
             </div>
           </fieldset>
           <div>
-            <label htmlFor={`${id}-passengers`} className="mb-2 block text-sm font-semibold">
+            <label htmlFor={`${id}-passengers`} className={labelClass}>
               Passengers
             </label>
-            <select
-              id={`${id}-passengers`}
-              value={passengers}
-              onChange={(event) => {
-                setPassengers(event.target.value);
-                clearQuote();
-              }}
-              className="min-h-13 w-full rounded-md border border-input bg-background px-3"
-            >
-              {Array.from({ length: 8 }, (_, index) => index + 1).map((count) => (
-                <option key={count} value={count}>
-                  {count}
-                </option>
-              ))}
-              <option value="9">9 or more</option>
-            </select>
+            <div className="relative">
+              <FieldIcon icon={Users} />
+              <select
+                id={`${id}-passengers`}
+                value={passengers}
+                onChange={(event) => {
+                  setPassengers(event.target.value);
+                  clearQuote();
+                }}
+                className={cn(fieldClass, withIcon)}
+              >
+                {Array.from({ length: 8 }, (_, index) => index + 1).map((count) => (
+                  <option key={count} value={count}>
+                    {count}
+                  </option>
+                ))}
+                <option value="9">9 or more</option>
+              </select>
+            </div>
           </div>
           {passengerCount <= 8 && (
             <button
@@ -609,7 +645,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
               disabled={loading}
               className={cn(
                 ctaClassName("call", "lg"),
-                "min-h-13 scroll-mt-[var(--header-height)] transition-none sm:col-span-2 xl:col-span-1 xl:h-13 xl:w-auto can-hover:hover:translate-y-0",
+                "h-13 min-h-13 w-full scroll-mt-[var(--header-height)] justify-center px-7 transition-none xl:w-auto can-hover:hover:translate-y-0",
               )}
             >
               {loading ? "Calculating..." : "Get instant fare"}
@@ -764,7 +800,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
             })}
           </div>
           {!selectedVehicle && (
-            <p className="col-span-full text-sm text-muted-foreground">
+            <p className="mt-3 text-sm text-muted-foreground">
               Select a car to book by WhatsApp or call
             </p>
           )}

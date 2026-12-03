@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
+import { WhatsAppButton } from "@/components/cta-buttons";
 import { FaqJsonLd, FaqSection } from "@/components/faq-section";
 import { FinalCta } from "@/components/final-cta";
 import { PageHero } from "@/components/page-hero";
+import { Button, ButtonArrow } from "@/components/ui/button";
 import { Reveal, RevealItem, RevealList } from "@/components/reveal";
 import { areaPath, areas, areaSlugs } from "@/config/content";
 import { siteConfig } from "@/config/site";
@@ -71,6 +73,19 @@ export default async function AreaPage({ params }: AreaPageProps) {
         title={`Taxi from ${area.area} to ${airport.name}`}
         lead={area.intro}
       >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild>
+            <Link href="/#booking">
+              See your fare
+              <ButtonArrow />
+            </Link>
+          </Button>
+          <WhatsAppButton
+            size="md"
+            href={buildAreaWhatsAppUrl(area.area)}
+            purpose={`about a taxi from ${area.area}`}
+          />
+        </div>
         <dl className="mt-head grid border-t border-border sm:auto-cols-fr sm:grid-flow-col">
           {facts.map(({ label, value }) => (
             <div

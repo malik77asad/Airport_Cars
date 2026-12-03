@@ -38,12 +38,11 @@ export default function TermsPage() {
       <h2>Making a booking</h2>
       <p>
         Bookings are agreed with us by WhatsApp or phone. This website does not take bookings or
-        payments; the instant quote form calculates a provisional vehicle fare and prepares a WhatsApp
-        message for you to send. A booking is
-        confirmed only when we confirm it to you, and we need at least {MIN_LEAD_TIME_HOURS}{" "}
-        hours&apos; notice. Please make sure the details you give us are accurate, including flight
-        numbers, passenger numbers, luggage and any requests such as child seats, so that we can
-        send a suitable vehicle.
+        payments; the instant quote form calculates a provisional vehicle fare and prepares a
+        WhatsApp message for you to send. A booking is confirmed only when we confirm it to you, and
+        we need at least {MIN_LEAD_TIME_HOURS} hours&apos; notice. Please make sure the details you
+        give us are accurate, including flight numbers, passenger numbers, luggage and any requests
+        such as child seats, so that we can send a suitable vehicle.
       </p>
 
       <h2>Changes and cancellations</h2>

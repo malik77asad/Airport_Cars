@@ -35,9 +35,8 @@ export default function PrivacyPolicyPage() {
       </p>
       <p>
         The quote form sends journey details to our quote endpoint to calculate the route and fare.
-        When you press WhatsApp, it writes your
-        journey details into a WhatsApp message for you to review and send. Nothing is sent to us
-        unless you choose to send that message.
+        When you press WhatsApp, it writes your journey details into a WhatsApp message for you to
+        review and send. Nothing is sent to us unless you choose to send that message.
       </p>
       <p>
         As with any website, our hosting provider may process technical information such as your IP
