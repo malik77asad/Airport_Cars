@@ -44,14 +44,12 @@
   --background: var(--brand-canvas);
   --foreground: var(--brand-ink);
   --card: var(--brand-canvas);
-  --card-foreground: var(--brand-ink);
   --popover: var(--brand-canvas);
   --popover-foreground: var(--brand-ink);
   --primary: var(--brand-blue);
   --primary-hover: var(--brand-blue-hover);
   --primary-foreground: #ffffff;
   --accent: var(--brand-blue);
-  --accent-foreground: #ffffff;
   --muted: var(--brand-subtle);
   --muted-foreground: var(--brand-muted);
   --destructive: var(--brand-danger);
@@ -72,14 +70,12 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
@@ -208,7 +204,6 @@
   color-scheme: dark;
   --foreground: #ffffff;
   --card: var(--brand-night-raised);
-  --card-foreground: #ffffff;
   --muted: var(--brand-night-raised);
   --muted-foreground: var(--brand-night-muted);
   --border: var(--brand-night-line);
@@ -397,12 +392,15 @@
     scroll-behavior: auto;
   }
 
-  /* clip, not hidden: nothing can widen the page sideways, and the sticky header keeps working. */
+  /*
+   * No overflow-x clip here on purpose: it hid the scrollbar but not the cause (the fixed floating
+   * buttons, which it cannot clip anyway). Nothing is wider than the screen; if something ever is,
+   * it should show up and be fixed where it starts.
+   */
   body {
     @apply bg-background text-foreground antialiased;
     font-size: var(--type-body);
     line-height: 1.65;
-    overflow-x: clip;
   }
 
   /* No double-tap zoom delay on controls. */
@@ -574,6 +572,10 @@
  * Floating contact buttons. Each scales in after load (WhatsApp 100ms after Call), then a ripple
  * ring in the button's colour pulses out three times and stops. --fab-color, --fab-delay and
  * --ripple-delay are set per button. Reduced motion: no entrance and no ripple.
+ *
+ * The ripple stops at 1.5x: on a 56px button that is 14px beyond its edge, inside the 16px gap to
+ * the screen edge. The buttons are fixed, so a ring that went past the edge would not be clipped
+ * by the page and would make phones zoom the page out (it used to reach 1.7x, 3.6px too far).
  */
 @keyframes fab-in {
   from {
@@ -593,7 +595,7 @@
   }
   to {
     opacity: 0;
-    transform: scale(1.7);
+    transform: scale(1.5);
   }
 }
 

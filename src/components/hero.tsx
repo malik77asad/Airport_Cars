@@ -37,23 +37,15 @@ const trustPoints = [
 ];
 
 /*
- * Terminal plates in the style of airport direction signs: "T2 T3 Manchester Airport". Screen
- * readers hear "Terminal 2 and Terminal 3, Manchester Airport".
+ * One quiet line above the headline: "Licensed private hire operator", shown only while
+ * siteConfig.licensed is true (the footer and contact page say the same). No boxes, no licence
+ * number and no council until the client confirms them.
  */
-function TerminalSigns() {
+function TrustLine() {
+  if (!siteConfig.licensed) return null;
   return (
-    <p className="flex items-center gap-1.5 text-sm font-semibold">
-      <span className="sr-only">{airport.terminals.join(" and ")}, </span>
-      {airport.terminals.map((terminal) => (
-        <span
-          key={terminal}
-          aria-hidden
-          className="grid h-7 min-w-8 place-items-center rounded-sm bg-white px-1.5 font-extrabold text-night tabular-nums"
-        >
-          {terminal.replace("Terminal ", "T")}
-        </span>
-      ))}
-      <span className="ml-1.5 text-foreground/80">{airport.name}</span>
+    <p className="text-sm font-medium tracking-wide text-foreground/75">
+      Licensed private hire operator
     </p>
   );
 }
@@ -91,7 +83,7 @@ export function Hero() {
          */}
         <div className="container-page flex flex-col pt-[calc(var(--header-height)+2rem)] pb-12 lg:pt-[calc(var(--header-height)+4rem)] lg:pb-44">
           <Reveal onLoad>
-            <TerminalSigns />
+            <TrustLine />
           </Reveal>
           <h1 id="hero-heading" className="mt-6 max-w-4xl type-hero font-extrabold lg:mt-6">
             {headline.map((line, index) => (

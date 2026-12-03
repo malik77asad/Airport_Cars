@@ -35,6 +35,8 @@ type PlaceSuggestion = {
   id: string;
   label: string;
   coordinates: { longitude: number; latitude: number };
+  /** Signed by /api/places; the quote is only worked out for a place it signed. */
+  token: string;
 };
 
 /*
@@ -42,6 +44,8 @@ type PlaceSuggestion = {
  * that darkens on hover and turns blue with a soft ring on focus. withIcon leaves room for a
  * leading icon.
  */
+const ADDRESS_SEARCH_DOWN =
+  "Address search is not available right now. Check your connection, or call or WhatsApp us.";
 const MAX_PASSENGERS_OPTION = 9; // "9 or more": the form then asks the visitor to call.
 const terminalOptions = [
   ...siteConfig.airport.terminals.map((value) => ({ value, label: value })),
@@ -120,24 +124,27 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
         const response = await fetch(`/api/places?q=${encodeURIComponent(query)}`, {
           signal: controller.signal,
         });
-        const data = (await response.json()) as {
+        // A proxy or platform error page is not JSON; it then gets the general message below.
+        const data = (await response.json().catch(() => ({}))) as {
           suggestions?: PlaceSuggestion[];
           error?: string;
         };
-        if (!response.ok)
-          throw new Error(data.error || "Address search is temporarily unavailable.");
+        if (!response.ok) {
+          setSuggestions([]);
+          setSuggestionsOpen(false);
+          setSuggestionError(data.error || ADDRESS_SEARCH_DOWN);
+          return;
+        }
         setSuggestions(data.suggestions || []);
         setSuggestionsOpen(true);
         setActiveSuggestion(-1);
-      } catch (requestError) {
+      } catch {
+        // Offline or the request never got an answer. The browser's own error text ("Failed to
+        // fetch") means nothing to a visitor, so it is never shown.
         if (controller.signal.aborted) return;
         setSuggestions([]);
         setSuggestionsOpen(false);
-        setSuggestionError(
-          requestError instanceof Error
-            ? requestError.message
-            : "Address search is temporarily unavailable.",
-        );
+        setSuggestionError(ADDRESS_SEARCH_DOWN);
       } finally {
         if (!controller.signal.aborted) setSuggestionsLoading(false);
       }
@@ -266,6 +273,7 @@ export function BookingCard({ showOrsAttribution }: { showOrsAttribution: boolea
           direction,
           address: address.trim(),
           coordinates: selectedPlace.coordinates,
+          placeToken: selectedPlace.token,
           terminal,
           ...(dateTime ? { dateTime } : {}),
           passengers: passengerCount,

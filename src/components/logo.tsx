@@ -27,8 +27,6 @@ export const LOGO_PLANE_FIN = "1.5,-10.5 7,-2 0,-2";
 export const LOGO_PLANE_WING = "20,1.5 12.5,10.5 6,12 11,1.5";
 export const LOGO_STROKE = 7.5;
 export const LOGO_ROAD_STROKE = 4.5;
-/* The take-off on its own: the square crop the favicon uses, where the full mark would be a smudge. */
-export const LOGO_TAKE_OFF_VIEW_BOX = "57 8 66 50";
 
 /* Bright blue for the road and the start of the line; the site's electric blue carries the plane. */
 const BRIGHT = "#60A5FA";

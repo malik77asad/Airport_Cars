@@ -3,15 +3,38 @@ import * as z from "zod/mini";
 
 import { bookingDateTimeSchema } from "@/lib/booking-search";
 import { getFare, RATES, roundRouteMiles, VEHICLE_IDS, type VehicleId } from "@/lib/pricing";
-import { AIRPORT_COORDINATES, getMapsProvider } from "@/lib/maps-provider";
+import {
+  AIRPORT_COORDINATES,
+  getMapsProvider,
+  type Coordinates,
+  type RouteDistance,
+} from "@/lib/maps-provider";
+import { verifyPlace } from "@/lib/place-token";
+import {
+  clientIp,
+  DailyBudget,
+  readLimitedText,
+  TtlCache,
+  WindowLimiter,
+} from "@/lib/request-guard";
 
 export const runtime = "nodejs";
 
 const AIRPORT_ADDRESS = "Manchester Airport, Manchester M90 1QX, UK";
-const WINDOW_MS = 10 * 60 * 1000;
-const REQUEST_LIMIT = 20;
+const MAX_BODY_BYTES = 3000;
+const FALLBACK = "Call or WhatsApp us for a quote";
 
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+/*
+ * Quota protection (see request-guard for its limits). The free plan allows 2000 directions a
+ * day. Here: 20 quotes per visitor per 10 minutes; a route already worked out is answered from a
+ * 24-hour cache (passengers, terminal and date do not change it); a new route lookup at most every
+ * 3 seconds per visitor; and at most 1500 lookups a day per server instance.
+ */
+const QUOTE_WINDOW_MS = 10 * 60 * 1000;
+const perVisitor = new WindowLimiter(20, QUOTE_WINDOW_MS);
+const lookupInterval = new WindowLimiter(1, 3000);
+const routeCache = new TtlCache<RouteDistance>(24 * 60 * 60 * 1000, 1000);
+const dailyBudget = new DailyBudget(1500);
 
 const quoteSchema = z.strictObject({
   direction: z.enum(["to-airport", "from-airport"], { error: "Choose a journey direction" }),
@@ -26,6 +49,8 @@ const quoteSchema = z.strictObject({
     longitude: z.number().check(z.gte(-8), z.lte(2)),
     latitude: z.number().check(z.gte(49), z.lte(61)),
   }),
+  // Proves the address and coordinates came from /api/places together (see place-token).
+  placeToken: z.string().check(z.maxLength(100)),
   terminal: z.enum(["Terminal 2", "Terminal 3", "unsure"], {
     error: "Choose a terminal",
   }),
@@ -39,46 +64,28 @@ const quoteSchema = z.strictObject({
     ),
 });
 
-function clientIp(request: NextRequest) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+function errorResponse(message: string, status = 400, headers?: HeadersInit) {
+  return NextResponse.json({ error: message, fallback: FALLBACK }, { status, headers });
 }
 
-function isRateLimited(ip: string) {
-  const now = Date.now();
-  const bucket = rateBuckets.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
-  if (bucket.count >= REQUEST_LIMIT) return true;
-  bucket.count += 1;
-  return false;
-}
-
-function errorResponse(message: string, status = 400) {
-  return NextResponse.json(
-    { error: message, fallback: "Call or WhatsApp us for a quote" },
-    { status },
-  );
+function routeKey(origin: Coordinates, destination: Coordinates) {
+  return [origin.longitude, origin.latitude, destination.longitude, destination.latitude]
+    .map((value) => value.toFixed(5))
+    .join(",");
 }
 
 export async function POST(request: NextRequest) {
   const ip = clientIp(request);
-  if (isRateLimited(ip)) {
-    return NextResponse.json(
-      {
-        error: "Too many quote requests. Please wait a few minutes.",
-        fallback: "Call or WhatsApp us for a quote",
-      },
-      { status: 429, headers: { "Retry-After": String(WINDOW_MS / 1000) } },
-    );
+  if (perVisitor.isLimited(ip)) {
+    return errorResponse("Too many quote requests. Please wait a few minutes.", 429, {
+      "Retry-After": String(QUOTE_WINDOW_MS / 1000),
+    });
   }
 
   let body: unknown;
   try {
-    const text = await request.text();
-    if (text.length > 3000) return errorResponse("Request is too long");
+    const text = await readLimitedText(request, MAX_BODY_BYTES);
+    if (text === null) return errorResponse("Request is too long", 413);
     body = JSON.parse(text);
   } catch {
     return errorResponse("Please send a valid quote request");
@@ -89,22 +96,38 @@ export async function POST(request: NextRequest) {
     const firstError = Object.values(z.flattenError(result.error).fieldErrors).flat()[0];
     return errorResponse(firstError || "Please check your journey details");
   }
+  const quote = result.data;
+  if (!verifyPlace(quote.placeToken, quote.address, quote.coordinates)) {
+    return errorResponse("Please choose your address from the suggestions again.");
+  }
 
-  const origin = result.data.direction === "to-airport" ? result.data.address : AIRPORT_ADDRESS;
-  const destination =
-    result.data.direction === "to-airport" ? AIRPORT_ADDRESS : result.data.address;
-  const originCoordinates =
-    result.data.direction === "to-airport" ? result.data.coordinates : AIRPORT_COORDINATES;
-  const destinationCoordinates =
-    result.data.direction === "to-airport" ? AIRPORT_COORDINATES : result.data.coordinates;
+  const toAirport = quote.direction === "to-airport";
+  const origin = toAirport ? quote.address : AIRPORT_ADDRESS;
+  const destination = toAirport ? AIRPORT_ADDRESS : quote.address;
+  const originCoordinates = toAirport ? quote.coordinates : AIRPORT_COORDINATES;
+  const destinationCoordinates = toAirport ? AIRPORT_COORDINATES : quote.coordinates;
 
   try {
-    const route = await getMapsProvider().getDrivingDistance(
-      originCoordinates,
-      destinationCoordinates,
-    );
-    const milesExact = route.distanceMeters / 1609.344;
-    const miles = roundRouteMiles(milesExact);
+    const key = routeKey(originCoordinates, destinationCoordinates);
+    let route = routeCache.get(key);
+    if (!route) {
+      if (lookupInterval.isLimited(ip)) {
+        return errorResponse("Please wait a few seconds and try again.", 429, {
+          "Retry-After": "3",
+        });
+      }
+      if (!dailyBudget.take()) {
+        console.error("Directions daily budget spent on this instance");
+        return errorResponse("Online quotes are busy right now.", 503);
+      }
+      route = await getMapsProvider().getDrivingDistance(
+        originCoordinates,
+        destinationCoordinates,
+      );
+      routeCache.set(key, route);
+    }
+
+    const miles = roundRouteMiles(route.distanceMeters / 1609.344);
     const fares = VEHICLE_IDS.map((vehicle: VehicleId) => ({
       vehicle,
       name: RATES[vehicle].name,
@@ -114,11 +137,11 @@ export async function POST(request: NextRequest) {
     }));
 
     return NextResponse.json({
-      direction: result.data.direction,
-      address: result.data.address,
-      terminal: result.data.terminal,
-      ...(result.data.dateTime ? { dateTime: result.data.dateTime } : {}),
-      passengers: result.data.passengers,
+      direction: quote.direction,
+      address: quote.address,
+      terminal: quote.terminal,
+      ...(quote.dateTime ? { dateTime: quote.dateTime } : {}),
+      passengers: quote.passengers,
       origin,
       destination,
       miles,
@@ -127,12 +150,9 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Quote route failed", error);
-    return NextResponse.json(
-      {
-        error: "We could not find a driving route or calculate the fare right now.",
-        fallback: "Call or WhatsApp us for a quote",
-      },
-      { status: 502 },
+    return errorResponse(
+      "We could not find a driving route or calculate the fare right now.",
+      502,
     );
   }
 }

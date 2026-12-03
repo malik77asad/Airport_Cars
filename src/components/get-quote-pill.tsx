@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { ReceiptText } from "lucide-react";
 
+import { useFabZone } from "@/components/floating-contact-shell";
+
 const BOOKING_ID = "booking";
 
 /*
@@ -40,7 +42,9 @@ export function GetQuotePill() {
     card.querySelector<HTMLElement>("form input, form select")?.focus({ preventScroll: true });
   }
 
-  const shown = cardPassed && !footerInView;
+  // Also stands aside over the final call-to-action panel, so it never sits on its heading.
+  const inZone = useFabZone();
+  const shown = cardPassed && !footerInView && !inZone;
 
   return (
     <button

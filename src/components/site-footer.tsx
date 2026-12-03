@@ -31,7 +31,7 @@ const legalLine = [
  */
 export function SiteFooter() {
   return (
-    <footer className="bg-night on-dark text-muted-foreground">
+    <footer data-fab-zone className="bg-night on-dark text-muted-foreground">
       <div className="container-page grid grid-cols-2 gap-x-8 gap-y-8 pt-14 pb-12 lg:grid-cols-[1.3fr_1.3fr_0.8fr_1fr] lg:gap-x-12 lg:pt-18 lg:pb-16">
         <div className="col-span-2 lg:col-span-1">
           <Link

@@ -2,18 +2,14 @@
 import * as z from "zod/mini";
 
 import { siteConfig } from "@/config/site";
-import { formatBookingDateTimeForDisplay } from "@/lib/booking-time";
 
 const BOOKING_TIME_ZONE = "Europe/London";
 export const MIN_LEAD_TIME_HOURS = 2;
-export const MAX_PASSENGERS = 16;
 
-const directions = ["to-airport", "from-airport"] as const;
-export type Direction = (typeof directions)[number];
+type Direction = "to-airport" | "from-airport";
 
 // The airport's terminals, plus "unsure" for passengers who do not know theirs yet.
 export const UNSURE_TERMINAL = "unsure";
-const terminals = [...siteConfig.airport.terminals, UNSURE_TERMINAL] as const;
 
 export function formatQuoteRoute(direction: Direction, address: string, terminal: string) {
   const terminalLabel = terminal === UNSURE_TERMINAL ? "Terminal not sure" : terminal;
@@ -60,7 +56,7 @@ export function formatBookingDateTime(date: Date) {
 }
 
 /** Reads a `datetime-local` value as UK time. Returns null when it is not a real date. */
-export function parseBookingDateTime(value: string) {
+function parseBookingDateTime(value: string) {
   const match = DATE_TIME_LOCAL.exec(value);
   if (!match) return null;
 
@@ -101,28 +97,6 @@ const bookingDateTimeValueSchema = z.string().check(
 
 export const bookingDateTimeSchema = z.optional(bookingDateTimeValueSchema);
 
-export const bookingSearchSchema = z.object({
-  direction: z.enum(directions, { error: "Choose a journey direction" }),
-  location: z
-    .string()
-    .check(
-      z.trim(),
-      z.minLength(1, "Enter an address or postcode"),
-      z.minLength(3, "Enter at least 3 characters"),
-      z.maxLength(200, "Keep this under 200 characters"),
-    ),
-  terminal: z.enum(terminals, { error: "Choose a terminal" }),
-  dateTime: bookingDateTimeSchema,
-  passengers: z.coerce
-    .number({ error: "Choose the number of passengers" })
-    .check(
-      z.refine(Number.isInteger, "Choose the number of passengers"),
-      z.gte(1, `Choose between 1 and ${MAX_PASSENGERS} passengers`),
-      z.lte(MAX_PASSENGERS, `Choose between 1 and ${MAX_PASSENGERS} passengers`),
-    ),
-});
-
-export type BookingSearch = z.infer<typeof bookingSearchSchema>;
 
 const DEFAULT_WHATSAPP_MESSAGE = `Hello ${siteConfig.name}, I would like a quote.`;
 
@@ -143,24 +117,4 @@ export function buildAreaWhatsAppUrl(area: string) {
   return buildGeneralWhatsAppUrl(
     `Hello ${siteConfig.name}, I would like a quote for a taxi between ${area} and ${siteConfig.airport.name}.`,
   );
-}
-
-/**
- * A wa.me link with the validated journey written out as a quote request.
- * The details only ever travel inside this link; nothing is stored or sent elsewhere.
- */
-export function buildWhatsAppUrl(values: BookingSearch, vehicle?: string) {
-  const toAirport = values.direction === "to-airport";
-  const journey = `Journey: ${toAirport ? "To" : "From"} ${siteConfig.airport.name}`;
-  const lines = [
-    DEFAULT_WHATSAPP_MESSAGE,
-    ...(values.terminal === UNSURE_TERMINAL
-      ? [journey, "Terminal: not sure yet"]
-      : [`${journey} (${values.terminal})`]),
-    `${toAirport ? "Pickup address" : "Drop-off address"}: ${values.location}`,
-    `Date and time: ${values.dateTime ? formatBookingDateTimeForDisplay(values.dateTime) : "To be confirmed"}`,
-    `Passengers: ${values.passengers}`,
-    ...(vehicle ? [`Vehicle: ${vehicle}`] : []),
-  ];
-  return buildGeneralWhatsAppUrl(lines.join("\n"));
 }

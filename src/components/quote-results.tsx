@@ -1,6 +1,11 @@
-import { ArrowRight, Check, Phone } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
-import { WhatsAppIcon } from "@/components/cta-buttons";
+import {
+  contactPillClass,
+  PhoneMark,
+  solidWhatsAppClass,
+  WhatsAppIcon,
+} from "@/components/cta-buttons";
 import { VehiclePhoto } from "@/components/vehicle-photo";
 import { contactLinks, siteConfig } from "@/config/site";
 import { formatQuoteRoute, UNSURE_TERMINAL } from "@/lib/booking-search";
@@ -244,7 +249,8 @@ export function VehicleList({ quote, idBase, selectedVehicle, onSelect }: Vehicl
 
 /**
  * Step 4: hangs under the chosen car's row, joined to its outline: a one-line recap and the two
- * ways to book.
+ * ways to book. Book on WhatsApp is the main action, so it is the site's one solid contact button;
+ * Call to book is the site-wide contact pill.
  */
 function BookingActions({
   quote,
@@ -271,7 +277,7 @@ function BookingActions({
           href={buildQuoteWhatsAppUrl(quote, fare)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-12 press items-center justify-center gap-2.5 rounded-md bg-whatsapp px-5 font-bold text-whatsapp-foreground transition-[background-color,scale] duration-200 hover:bg-[color-mix(in_oklab,var(--whatsapp),black_8%)] motion-reduce:transition-none"
+          className={solidWhatsAppClass}
         >
           <WhatsAppIcon />
           <span>
@@ -281,9 +287,9 @@ function BookingActions({
         </a>
         <a
           href={contactLinks.phone}
-          className="flex h-12 press items-center justify-center gap-2.5 rounded-md border border-foreground/30 bg-background px-5 font-bold text-foreground transition-[background-color,scale] duration-200 hover:bg-muted motion-reduce:transition-none"
+          className={cn(contactPillClass("md"), "bg-background font-bold")}
         >
-          <Phone aria-hidden className="size-5" />
+          <PhoneMark />
           <span>
             Call to book
             <span className="sr-only"> on {siteConfig.contact.phone.display}</span>

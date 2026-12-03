@@ -33,7 +33,11 @@ export function FinalCta({
       className={cn("pt-section sm:pb-section", className)}
     >
       <Reveal className="container-page max-sm:px-0">
-        <div className="relative isolate overflow-hidden bg-night px-gutter py-10 on-dark sm:rounded-lg sm:p-12 lg:p-16">
+        {/* data-fab-zone: the floating buttons stand aside while this panel is under them. */}
+        <div
+          data-fab-zone
+          className="relative isolate overflow-hidden bg-night px-gutter py-10 on-dark sm:rounded-lg sm:p-12 lg:p-16"
+        >
           <h2 id="final-cta-heading" className="max-w-4xl type-h2">
             {title}
           </h2>

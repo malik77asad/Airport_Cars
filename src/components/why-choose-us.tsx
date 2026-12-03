@@ -61,12 +61,14 @@ export function WhyChooseUs() {
               {/*
                * A soft pool of light on the ground line keeps the white car from floating on the dark
                * panel (a dark shadow would not show here). It is placed from the photo's box, not the
-               * car, so it suits any of the four photos.
+               * car, so it suits any of the four photos. Sized for the 1200 × 451 canvas: the glow is
+               * centred just above the wheels (which sit 1.55% of the height from the bottom) and
+               * is 8% of the photo's width tall.
                */}
               <div className="relative w-full">
                 <div
                   aria-hidden
-                  className="absolute inset-x-[4%] -bottom-[5%] h-[18%] bg-[radial-gradient(closest-side,rgb(255_255_255/0.16),transparent)]"
+                  className="absolute inset-x-[4%] -bottom-[5.8%] h-[21%] bg-[radial-gradient(closest-side,rgb(255_255_255/0.16),transparent)]"
                 />
                 {/* One third of the container less the 24px padding each side; the panel is lg-only. */}
                 <VehiclePhoto

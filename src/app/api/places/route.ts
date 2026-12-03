@@ -1,33 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as z from "zod/mini";
 
-import { getMapsProvider } from "@/lib/maps-provider";
+import { getMapsProvider, type PlaceSuggestion } from "@/lib/maps-provider";
+import { signPlace } from "@/lib/place-token";
+import { clientIp, DailyBudget, TtlCache, WindowLimiter } from "@/lib/request-guard";
 
 export const runtime = "nodejs";
 
-const WINDOW_MS = 60 * 1000;
-const REQUEST_LIMIT = 30;
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+/*
+ * Quota protection (see request-guard for its limits): 30 searches a minute per visitor, the
+ * same search answered from a 6-hour cache, and at most 800 upstream searches a day per server
+ * instance, below the free plan's daily autocomplete allowance.
+ */
+const perVisitor = new WindowLimiter(30, 60 * 1000);
+const cache = new TtlCache<PlaceSuggestion[]>(6 * 60 * 60 * 1000, 500);
+const dailyBudget = new DailyBudget(800);
+
 const querySchema = z.string().check(z.trim(), z.minLength(3), z.maxLength(100));
 
-function isRateLimited(ip: string) {
-  const now = Date.now();
-  const bucket = rateBuckets.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
-  if (bucket.count >= REQUEST_LIMIT) return true;
-  bucket.count += 1;
-  return false;
+/**
+ * Each suggestion with a token proving its coordinates came from this search. A label the
+ * provider returns twice ("Leeds, England, United Kingdom" as both town and district) is shown
+ * once: two identical rows give the visitor nothing to choose between. The first, best match stays.
+ */
+function withTokens(suggestions: PlaceSuggestion[]) {
+  const seen = new Set<string>();
+  return suggestions.flatMap((place) => {
+    const label = place.label.trim();
+    if (seen.has(label.toLowerCase())) return [];
+    seen.add(label.toLowerCase());
+    return [{ ...place, label, token: signPlace(label, place.coordinates) }];
+  });
 }
 
 export async function GET(request: NextRequest) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
-  if (isRateLimited(ip)) {
+  if (perVisitor.isLimited(clientIp(request))) {
     return NextResponse.json(
       { error: "Too many address searches. Please wait a moment." },
       { status: 429, headers: { "Retry-After": "60" } },
@@ -39,9 +46,22 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ suggestions: [] });
   }
 
+  const cacheKey = parsed.data.toLowerCase().replace(/\s+/g, " ");
+  const cached = cache.get(cacheKey);
+  if (cached) return NextResponse.json({ suggestions: withTokens(cached) });
+
+  if (!dailyBudget.take()) {
+    console.error("Place autocomplete daily budget spent on this instance");
+    return NextResponse.json(
+      { error: "Address search is busy right now. Call or WhatsApp us for a quote." },
+      { status: 503 },
+    );
+  }
+
   try {
     const suggestions = await getMapsProvider().autocomplete(parsed.data);
-    return NextResponse.json({ suggestions });
+    cache.set(cacheKey, suggestions);
+    return NextResponse.json({ suggestions: withTokens(suggestions) });
   } catch (error) {
     console.error("Place autocomplete failed", error);
     return NextResponse.json(
