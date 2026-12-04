@@ -55,7 +55,7 @@ function buildQuoteWhatsAppUrl(quote: QuoteResult, fare: QuoteFare) {
     `Passengers: ${quote.passengers}`,
     `Distance: ${quote.miles} miles`,
     `Vehicle: ${fare.name}`,
-    `Quoted price: ${formatPrice(fare.price)}`,
+    `Estimated price: ${formatPrice(fare.price)}`,
   ].join("\n");
   return `https://wa.me/${siteConfig.contact.whatsapp}?text=${encodeURIComponent(text)}`;
 }
@@ -240,8 +240,7 @@ export function VehicleList({ quote, idBase, selectedVehicle, onSelect }: Vehicl
         </p>
       )}
       <p className="mt-3 text-sm text-muted-foreground">
-        Fare quoted before you book. Prices are fixed one-way fares; tolls, waiting time and child
-        seats are confirmed on booking.
+        Estimated price. Waiting time or a change of route can affect the final fare.
       </p>
     </section>
   );
@@ -270,7 +269,7 @@ function BookingActions({
       className="rise-in rounded-b-md border-x border-b border-primary bg-subtle p-3 sm:p-4"
     >
       <p id={`${idBase}-book`} className="text-sm font-semibold">
-        Book the {fare.name} for {formatPrice(fare.price)}, {people}
+        Book the {fare.name}, estimated {formatPrice(fare.price)}, {people}
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2 sm:gap-3">
         <a

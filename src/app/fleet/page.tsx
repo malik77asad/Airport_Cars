@@ -10,7 +10,7 @@ import { cn, pageMetadata } from "@/lib/utils";
 export const metadata: Metadata = pageMetadata(
   "/fleet",
   "Fleet: Saloon, Estate, Executive and MPV",
-  "Choose a saloon, estate, executive car or MPV for your Manchester Airport transfer. Passengers and luggage for each, with your fare quoted before you book.",
+  "Choose a saloon, estate, executive car or MPV for your Manchester Airport transfer. Passengers and luggage for each, with an estimated price before you book.",
 );
 
 export default function FleetPage() {
@@ -100,8 +100,8 @@ export default function FleetPage() {
               travelling and how many cases you have.
             </p>
             <p className="mt-5 text-muted-foreground">
-              We send the vehicle you choose, or one of a similar size. The fare is confirmed before
-              you book.
+              We send the vehicle you choose, or one of a similar size. You see an estimated price
+              before you book.
             </p>
             <FleetHelp className="mt-8 border-t pt-6" />
           </div>

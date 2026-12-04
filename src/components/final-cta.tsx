@@ -19,7 +19,7 @@ type FinalCtaProps = {
  * phones it runs edge to edge and meets the footer, so no thin white band separates two dark blocks.
  */
 export function FinalCta({
-  title = "Send us your journey. We reply with the fare.",
+  title = "Send us your journey. We reply with a price.",
   lead,
   whatsappUrl,
   showPhoneNumber = true,
@@ -52,7 +52,10 @@ export function FinalCta({
             </a>
           )}
           <CtaPair whatsappUrl={whatsappUrl} className="mt-8" />
-          <p className="mt-6 text-sm text-muted-foreground">Your fare is quoted before you book.</p>
+          <p className="mt-6 text-sm text-muted-foreground">
+            You see your price before you book. Waiting time or a change of route can affect the
+            final fare.
+          </p>
         </div>
       </Reveal>
     </section>

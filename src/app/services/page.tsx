@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/utils";
 export const metadata: Metadata = pageMetadata(
   "/services",
   "Airport Transfers and Taxi Services",
-  `Airport transfers, meet and greet, child seats, group travel and executive cars to and from ${siteConfig.airport.name}, with the fare quoted before you book.`,
+  `Airport transfers, meet and greet, child seats, group travel and executive cars to and from ${siteConfig.airport.name}, with an estimated price before you book.`,
 );
 
 export default function ServicesPage() {
@@ -23,7 +23,7 @@ export default function ServicesPage() {
           { name: "Services", path: "/services" },
         ]}
         title="From your door to the terminal, and back."
-        lead="Airport transfers, meet and greet, child seats, group travel and executive cars, all with the fare quoted before you book."
+        lead="Airport transfers, meet and greet, child seats, group travel and executive cars, all with an estimated price before you book."
       />
 
       <div className="section-y">

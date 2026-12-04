@@ -76,7 +76,7 @@ export default async function AreaPage({ params }: AreaPageProps) {
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild>
             <Link href="/#booking">
-              See your fare
+              See your price
               <ButtonArrow />
             </Link>
           </Button>

@@ -42,7 +42,7 @@ export default function HomePage() {
       />
       <FinalCta
         title="Flying soon? Get your ride sorted."
-        lead="See your fare above, or send us your journey and we’ll reply with a price."
+        lead="See your price above, or send us your journey and we’ll reply with a price."
         showPhoneNumber={false}
         className="bg-subtle"
       />

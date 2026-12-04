@@ -20,8 +20,8 @@ const reasons = [
     : []),
   {
     icon: ReceiptText,
-    title: "Fare quoted before you book",
-    body: "You know the price before you say yes.",
+    title: "See your price before you book",
+    body: "An estimate up front. Waiting time or a change of route can affect the final fare.",
   },
   {
     icon: PlaneLanding,

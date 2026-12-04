@@ -23,7 +23,7 @@ const afterHeadline = headline.length * LINE_STAGGER;
 
 // Phones only: three short lines under the headline, each an approved claim.
 const heroPoints = [
-  "Your fare, fixed before you book",
+  "See your price before you book",
   "We follow your flight on pickups",
   "Open 24 hours, every day",
 ];
@@ -111,7 +111,7 @@ export function Hero() {
           {/* Large screens: one lead paragraph; the booking card below it is the action. */}
           <Reveal onLoad fade={false} delay={0.1 + afterHeadline} className="max-lg:hidden">
             <p className="mt-6 max-w-xl type-lead font-medium text-foreground/90">
-              Enter your route and see an instant fare for every vehicle before you book. Landing
+              Enter your route and see an estimated price for every vehicle before you book. Landing
               late? We follow your flight, so your driver is there when you land.
             </p>
           </Reveal>

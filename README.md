@@ -59,7 +59,7 @@ Places and Routes API access. Both calls run on the server, so no browser key is
   autocomplete. A swap control reverses the direction without discarding the entered address,
   terminal, date/time or passenger count. The server calls the configured maps provider and
   returns an instant fare for every suitable vehicle. Selecting a vehicle opens WhatsApp with the
-  complete route (including the airport terminal) and quoted price.
+  complete route (including the airport terminal) and estimated price.
 
 ## Changing rates
 
@@ -84,8 +84,8 @@ mile, or `false` to keep the API's decimal miles.
   text it sends).
 - **Colours and fonts**: `src/app/globals.css` (brand tokens) and `src/app/layout.tsx`.
 
-Quote prices are fixed one-way fares for the route details shown. Tolls, waiting time and child
-seats are confirmed when booking, and changes to the journey can change the quoted fare.
+Quote prices are estimates for the route details shown. Waiting time or a change of route can
+affect the final fare. Tolls and child seats are confirmed when booking.
 
 ## Vehicle and hero photos
 

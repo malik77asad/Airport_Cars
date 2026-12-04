@@ -78,8 +78,9 @@ type FaqGroup = {
 
 export const steps: readonly Step[] = [
   {
-    title: "See your fare",
-    description: "Put in your address and terminal. You get a price for every car straight away.",
+    title: "See your price",
+    description:
+      "Put in your address and terminal. You get an estimated price for every car straight away.",
   },
   {
     title: "Book in one message",
@@ -144,8 +145,8 @@ export const services: readonly Service[] = [
     id: "airport-transfers",
     title: "Airport transfers",
     summary: "Your door to the airport and back.",
-    description: `Your door to ${airport.name} and back, at a fare agreed before you book.`,
-    body: `We drive you from your door to ${airport.name}, ${terminalsOr}, and collect you from the terminal when you come home. We quote your fare before you book. If the journey changes on the day, for example extra stops or a different drop-off, the fare may change to match. On airport pickups we monitor your flight, so the pickup is planned around when you actually land.`,
+    description: `Your door to ${airport.name} and back, with your price shown before you book.`,
+    body: `We drive you from your door to ${airport.name}, ${terminalsOr}, and collect you from the terminal when you come home. You see an estimated price before you book. Waiting time or a change of route can affect the final fare. On airport pickups we monitor your flight, so the pickup is planned around when you actually land.`,
     tellUs: [
       "Pickup or drop-off address",
       "Date and time",
@@ -175,7 +176,7 @@ export const services: readonly Service[] = [
     title: "Group travel",
     summary: "MPVs and minibuses for families and groups.",
     description: "MPVs and minibuses for families and groups who want to travel together.",
-    body: `MPVs and minibuses for families and groups who want to travel together with their luggage. Our MPV is a ${mpv.example}, with room for up to ${mpv.passengers} passengers and ${mpv.bags} bags. Tell us the size of your group and your luggage, and we confirm the vehicle and the fare before you book.`,
+    body: `MPVs and minibuses for families and groups who want to travel together with their luggage. Our MPV is a ${mpv.example}, with room for up to ${mpv.passengers} passengers and ${mpv.bags} bags. Tell us the size of your group and your luggage, and we confirm the vehicle and show you an estimated price before you book.`,
     tellUs: [
       "Total number of passengers",
       "Number and size of cases",
@@ -187,7 +188,7 @@ export const services: readonly Service[] = [
     title: "Executive and corporate",
     summary: "Executive cars for business trips.",
     description: "Executive cars for business trips and corporate travel.",
-    body: `Executive cars for business trips and corporate travel. Our executive car is a ${executive.example}. As with every journey, the fare is quoted before you book.`,
+    body: `Executive cars for business trips and corporate travel. Our executive car is a ${executive.example}. As with every journey, you see an estimated price before you book.`,
     tellUs: [
       "Pickup address and time",
       "Flight number for airport pickups",
@@ -287,7 +288,7 @@ export const areas: readonly Area[] = [
       {
         question: "Is it worth booking a taxi for such a short trip?",
         answer:
-          "Many people do, especially for early flights or with heavy luggage. You get a quote in advance and a driver at your door at the agreed time.",
+          "Many people do, especially for early flights or with heavy luggage. You see an estimated price in advance and a driver at your door at the agreed time.",
       },
       {
         question: "Do you cover Handforth and Styal?",
@@ -385,7 +386,7 @@ export const faqGroups: readonly FaqGroup[] = [
       {
         question: "How is the fare worked out?",
         answer:
-          "We quote the fare for your journey before you book. If the journey changes on the day, for example extra stops or a different drop-off address, the fare may change to match the new journey.",
+          "You see an estimated price for your journey before you book. Waiting time or a change of route can affect the final fare.",
       },
       {
         question: "When can I call or message you?",
