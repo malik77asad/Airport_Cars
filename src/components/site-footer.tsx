@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Phone } from "lucide-react";
 
-import { CtaPair } from "@/components/cta-buttons";
 import { Logo } from "@/components/logo";
 import { NavLink } from "@/components/nav-link";
 import { areaPath, areas } from "@/config/content";
@@ -10,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const { contact } = siteConfig;
 const linkClass =
-  "inline-flex min-h-12 items-center text-muted-foreground transition-colors duration-300 hover:text-foreground active:text-foreground";
+  "inline-flex min-h-12 items-center max-lg:min-h-11 text-muted-foreground transition-colors duration-300 hover:text-foreground active:text-foreground";
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
   return <h2 className="eyebrow text-muted-foreground">{children}</h2>;
@@ -25,14 +24,20 @@ const legalLine = [
   .join(" · ");
 
 /*
- * Brand and contact first, then the two link lists side by side on phones. Below lg the floating
- * contact buttons sit on the right edge, so the legal bar keeps a right padding wide enough to stay
- * clear of them; the right-hand column on desktop holds only short area names.
+ * Brand and contact first, then the two link lists side by side on phones. The footer has no
+ * Call and WhatsApp pair: on phones the final call to action above it carries the pair and the
+ * footer keeps just the phone number as one large tap target; from lg the sticky header carries
+ * the pair. Below lg the floating contact buttons sit on the right edge, so the legal bar keeps a
+ * right padding wide enough to stay clear of them; the right-hand column on desktop holds only
+ * short area names.
  */
 export function SiteFooter() {
   return (
-    <footer data-fab-zone className="bg-night on-dark text-muted-foreground">
-      <div className="container-page grid grid-cols-2 gap-x-8 gap-y-8 pt-14 pb-12 lg:grid-cols-[1.3fr_1.3fr_0.8fr_1fr] lg:gap-x-12 lg:pt-18 lg:pb-16">
+    <footer
+      data-fab-zone
+      className="bg-night on-dark text-muted-foreground max-sm:border-t max-sm:border-border"
+    >
+      <div className="container-page grid grid-cols-2 gap-x-8 gap-y-6 pt-8 pb-8 sm:gap-y-8 sm:pt-10 sm:pb-10 lg:grid-cols-[1.3fr_1.3fr_0.8fr_1fr] lg:gap-x-12 lg:pt-18 lg:pb-16">
         <div className="col-span-2 lg:col-span-1">
           <Link
             href="/"
@@ -48,7 +53,7 @@ export function SiteFooter() {
           <FooterHeading>Contact</FooterHeading>
           <a
             href={contactLinks.phone}
-            className="mt-3 inline-flex min-h-12 items-center gap-2 text-lg font-semibold text-foreground tabular-nums"
+            className="mt-3 inline-flex min-h-12 items-center gap-2 text-lg font-semibold text-foreground tabular-nums max-lg:text-2xl"
           >
             <Phone aria-hidden className="size-4 text-accent" />
             <span className="sr-only">Call </span>
@@ -60,8 +65,6 @@ export function SiteFooter() {
             </a>
           )}
           <p className="mt-1">Operating from {siteConfig.airport.name}.</p>
-          {/* From lg the sticky header carries the pair, so it is not repeated here. */}
-          <CtaPair className="mt-4 lg:hidden" />
         </div>
 
         <nav aria-label="Footer">

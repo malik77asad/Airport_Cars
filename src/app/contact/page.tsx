@@ -35,7 +35,7 @@ export default function ContactPage() {
         lead="Tell us your journey and we reply with a quote. The phone is answered 24 hours a day."
       />
 
-      <section aria-labelledby="channels-heading" className="section-y">
+      <section aria-labelledby="channels-heading" data-fab-avoid className="section-y">
         <h2 id="channels-heading" className="sr-only">
           Ways to reach us
         </h2>

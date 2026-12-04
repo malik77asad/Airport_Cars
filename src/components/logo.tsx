@@ -100,6 +100,42 @@ function LogoMark({
   );
 }
 
+/**
+ * A quiet, decorative copy of the mark for big empty areas: one colour (the current text colour,
+ * so the caller picks it and its opacity), no gradient, no glow, no shadow. Hidden from screen
+ * readers, and inline, so it costs no network request. The opacity is set on the whole svg, so
+ * where the line meets the wing it does not double up.
+ */
+export function LogoWatermark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox={LOGO_VIEW_BOX}
+      aria-hidden
+      focusable="false"
+      fill="none"
+      className={cn("block aspect-[2/1] h-auto", className)}
+    >
+      <path
+        d={LOGO_ROAD}
+        stroke="currentColor"
+        strokeWidth={LOGO_ROAD_STROKE}
+        strokeLinecap="round"
+      />
+      <path
+        d={LOGO_CAR_TO_PLANE}
+        stroke="currentColor"
+        strokeWidth={LOGO_STROKE}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <g transform={LOGO_PLANE_TRANSFORM} fill="currentColor">
+        <polygon points={LOGO_PLANE_FIN} />
+        <polygon points={LOGO_PLANE_WING} />
+      </g>
+    </svg>
+  );
+}
+
 export function Logo({
   variant = "auto",
   showWordmark = true,

@@ -1,4 +1,5 @@
 import { CtaPair } from "@/components/cta-buttons";
+import { LogoWatermark } from "@/components/logo";
 import { Reveal } from "@/components/reveal";
 import { contactLinks, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -36,8 +37,14 @@ export function FinalCta({
         {/* data-fab-zone: the floating buttons stand aside while this panel is under them. */}
         <div
           data-fab-zone
-          className="relative isolate overflow-hidden bg-night px-gutter py-10 on-dark sm:rounded-lg sm:p-12 lg:p-16"
+          className="relative isolate overflow-hidden bg-night px-gutter py-10 on-dark sm:rounded-lg sm:p-12 lg:p-16 lg:pr-[calc(clamp(15rem,34%,30rem)+5rem)]"
         >
+          {/*
+           * From lg the right of the panel holds the mark as a quiet watermark, centred on the
+           * panel. Its width and the panel's right padding use the same clamp (plus its 3rem edge
+           * margin and a 2rem gap), so the text can never run under it.
+           */}
+          <LogoWatermark className="pointer-events-none absolute top-1/2 right-12 -z-10 hidden w-[clamp(15rem,34%,30rem)] -translate-y-1/2 text-accent opacity-20 lg:block" />
           <h2 id="final-cta-heading" className="max-w-4xl type-h2">
             {title}
           </h2>
