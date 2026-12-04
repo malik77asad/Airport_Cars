@@ -120,8 +120,8 @@ export const fleet: readonly Vehicle[] = [
     description: "A higher-spec car for business travel or a little more comfort.",
   },
   {
-    slug: "mpv",
-    name: "MPV",
+    slug: "minibus",
+    name: "Minibus",
     example: "Mercedes Vito or similar",
     passengers: 8,
     bags: 8,
@@ -137,7 +137,7 @@ function vehicle(slug: string) {
   return match;
 }
 
-const mpv = vehicle("mpv");
+const minibus = vehicle("minibus");
 const executive = vehicle("executive");
 
 export const services: readonly Service[] = [
@@ -174,9 +174,9 @@ export const services: readonly Service[] = [
   {
     id: "group-travel",
     title: "Group travel",
-    summary: "MPVs and minibuses for families and groups.",
-    description: "MPVs and minibuses for families and groups who want to travel together.",
-    body: `MPVs and minibuses for families and groups who want to travel together with their luggage. Our MPV is a ${mpv.example}, with room for up to ${mpv.passengers} passengers and ${mpv.bags} bags. Tell us the size of your group and your luggage, and we confirm the vehicle and show you an estimated price before you book.`,
+    summary: "Minibuses for families and groups.",
+    description: "Minibuses for families and groups who want to travel together.",
+    body: `Minibuses for families and groups who want to travel together with their luggage. Our minibus is a ${minibus.example}, with room for up to ${minibus.passengers} passengers and ${minibus.bags} bags. Tell us the size of your group and your luggage, and we confirm the vehicle and show you an estimated price before you book.`,
     tellUs: [
       "Total number of passengers",
       "Number and size of cases",

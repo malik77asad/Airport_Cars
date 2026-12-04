@@ -17,12 +17,12 @@ const photos: Record<VehicleId, { src: string; alt: string }> = {
   saloon: { src: "/vehicles/saloon.webp", alt: "Side view of a saloon car" },
   estate: { src: "/vehicles/estate.webp", alt: "Side view of an estate car" },
   executive: { src: "/vehicles/executive.webp", alt: "Side view of an executive car" },
-  minibus: { src: "/vehicles/minibus.webp", alt: "Side view of an eight-seat people carrier" },
+  minibus: { src: "/vehicles/minibus.webp", alt: "Side view of a minibus" },
 };
 
-// Quote vehicle ids and fleet page slugs both lead here; the fleet calls the minibus "mpv".
+// Quote vehicle ids and fleet page slugs are the same words, so both lead here.
 function photoFor(vehicle: string) {
-  return photos[(vehicle === "mpv" ? "minibus" : vehicle) as VehicleId] ?? photos.saloon;
+  return photos[vehicle as VehicleId] ?? photos.saloon;
 }
 
 type VehiclePhotoProps = {

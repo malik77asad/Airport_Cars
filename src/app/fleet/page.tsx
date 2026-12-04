@@ -9,8 +9,8 @@ import { cn, pageMetadata } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata(
   "/fleet",
-  "Fleet: Saloon, Estate, Executive and MPV",
-  "Choose a saloon, estate, executive car or MPV for your Manchester Airport transfer. Passengers and luggage for each, with an estimated price before you book.",
+  "Fleet: Saloon, Estate, Executive and Minibus",
+  "Choose a saloon, estate, executive car or minibus for your Manchester Airport transfer. Passengers and luggage for each, with an estimated price before you book.",
 );
 
 export default function FleetPage() {
@@ -22,7 +22,7 @@ export default function FleetPage() {
           { name: "Fleet", path: "/fleet" },
         ]}
         title="The right car for your group and your luggage."
-        lead="Saloon, estate, executive and MPV. We send the vehicle you choose, or one of a similar size."
+        lead="Saloon, estate, executive and minibus. We send the vehicle you choose, or one of a similar size."
       />
 
       <section aria-label="Our vehicles" className="section-y">
