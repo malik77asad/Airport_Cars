@@ -1,48 +1,46 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bookingDateTimeSchema, formatQuoteRoute, UNSURE_TERMINAL } from "./booking-search";
+import { pickupDateTimeSchema } from "./booking-search";
 import { formatBookingDateTimeForDisplay } from "./booking-time";
 
-describe("formatQuoteRoute", () => {
-  it("places the airport after the address for journeys to the airport", () => {
-    expect(formatQuoteRoute("to-airport", "Stockport", "Terminal 2")).toBe(
-      "Stockport → Manchester Airport (Terminal 2)",
-    );
+function firstError(value: string) {
+  const result = pickupDateTimeSchema.safeParse(value);
+  return result.success ? null : result.error.issues[0]?.message;
+}
+
+describe("pickupDateTimeSchema", () => {
+  beforeEach(() => {
+    // 10:00 UK time (GMT) on 6 December 2026.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-06T10:00:00Z"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it("places the airport before the address for journeys from the airport", () => {
-    expect(formatQuoteRoute("from-airport", "Leeds", "Terminal 3")).toBe(
-      "Manchester Airport (Terminal 3) → Leeds",
-    );
+  it("requires a date and time", () => {
+    expect(firstError("")).toBe("Choose the pickup date and time");
   });
 
-  it("labels an unknown airport terminal clearly", () => {
-    expect(formatQuoteRoute("from-airport", "Bolton", UNSURE_TERMINAL)).toBe(
-      "Manchester Airport (Terminal not sure) → Bolton",
-    );
-  });
-});
-
-describe("optional booking date and time", () => {
-  it("accepts a quote without a date and time", () => {
-    expect(bookingDateTimeSchema.safeParse(undefined).success).toBe(true);
-    expect(bookingDateTimeSchema.safeParse("").success).toBe(true);
+  it("accepts a quarter-hour time at least two hours ahead", () => {
+    expect(firstError("2026-12-06T12:00")).toBeNull();
+    expect(firstError("2035-12-25T16:30")).toBeNull();
   });
 
-  it("accepts a future date and quarter-hour time", () => {
-    expect(bookingDateTimeSchema.safeParse("2035-12-25T16:30").success).toBe(true);
+  it("refuses minutes that are not a quarter hour", () => {
+    expect(firstError("2035-12-25T16:31")).toBe("Choose minutes in 15-minute increments");
   });
 
-  it("rejects a past date and time", () => {
-    const result = bookingDateTimeSchema.safeParse("2020-01-01T12:00");
-
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.message).toBe("Pickup date and time cannot be in the past");
-    }
+  it("refuses a past time and a time too soon to book online", () => {
+    expect(firstError("2020-01-01T12:00")).toBe("Pickup date and time cannot be in the past");
+    expect(firstError("2026-12-06T11:45")).toMatch(/at least 2 hours' notice/);
   });
 
-  it("formats the date and time friendly for the WhatsApp message", () => {
+  it("refuses a date that does not exist", () => {
+    expect(firstError("2027-02-30T12:00")).toBe("Enter a valid date and time");
+  });
+
+  it("formats the date and time for messages", () => {
     expect(formatBookingDateTimeForDisplay("2035-12-25T16:30")).toBe("25 Dec 2035, 4:30 PM");
   });
 });

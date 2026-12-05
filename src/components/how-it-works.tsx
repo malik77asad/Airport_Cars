@@ -15,8 +15,7 @@ export function HowItWorks() {
       <div className="container-page">
         <Reveal className="grid-page gap-y-5 lg:items-end">
           <div className="col-span-12 lg:col-span-7">
-            <p className="badge">How it works</p>
-            <h2 id="how-it-works-heading" className="mt-4 type-h2">
+            <h2 id="how-it-works-heading" className="type-h2">
               Three steps and you’re on your way.
             </h2>
           </div>

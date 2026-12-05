@@ -6,19 +6,9 @@ import { siteConfig } from "@/config/site";
 const BOOKING_TIME_ZONE = "Europe/London";
 export const MIN_LEAD_TIME_HOURS = 2;
 
-type Direction = "to-airport" | "from-airport";
-
-// The airport's terminals, plus "unsure" for passengers who do not know theirs yet.
-export const UNSURE_TERMINAL = "unsure";
-
-export function formatQuoteRoute(direction: Direction, address: string, terminal: string) {
-  const terminalLabel = terminal === UNSURE_TERMINAL ? "Terminal not sure" : terminal;
-  const airport = `${siteConfig.airport.name} (${terminalLabel})`;
-  return direction === "to-airport" ? `${address} → ${airport}` : `${airport} → ${address}`;
-}
-
 const DATE_TIME_LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 const MINUTE_MS = 60_000;
+const QUARTER_HOURS = ["00", "15", "30", "45"];
 
 const ukWallClock = new Intl.DateTimeFormat("en-GB", {
   timeZone: BOOKING_TIME_ZONE,
@@ -72,15 +62,24 @@ function formatUtc(ms: number) {
   return new Date(ms).toISOString().slice(0, 16);
 }
 
-const bookingDateTimeValueSchema = z.string().check(
+/** The earliest bookable pickup: now plus the minimum lead time. */
+export function getEarliestPickup(now = new Date()) {
+  return new Date(now.getTime() + MIN_LEAD_TIME_HOURS * 60 * MINUTE_MS);
+}
+
+/** A pickup date and time in UK wall-clock time, at least the minimum lead time from now. */
+export const pickupDateTimeSchema = z.string().check(
   z.superRefine((value, ctx) => {
-    if (value === "") return;
+    if (value === "") {
+      ctx.addIssue({ code: "custom", message: "Choose the pickup date and time" });
+      return;
+    }
     const match = DATE_TIME_LOCAL.exec(value);
     if (!match) {
       ctx.addIssue({ code: "custom", message: "Enter a valid date and time" });
       return;
     }
-    if (!["00", "15", "30", "45"].includes(match[5])) {
+    if (!QUARTER_HOURS.includes(match[5])) {
       ctx.addIssue({ code: "custom", message: "Choose minutes in 15-minute increments" });
       return;
     }
@@ -91,25 +90,22 @@ const bookingDateTimeValueSchema = z.string().check(
     }
     if (pickup.getTime() < Date.now()) {
       ctx.addIssue({ code: "custom", message: "Pickup date and time cannot be in the past" });
+      return;
+    }
+    if (pickup < getEarliestPickup()) {
+      ctx.addIssue({
+        code: "custom",
+        message: `Online bookings need at least ${MIN_LEAD_TIME_HOURS} hours' notice. For sooner, please call us.`,
+      });
     }
   }),
 );
-
-export const bookingDateTimeSchema = z.optional(bookingDateTimeValueSchema);
-
 
 const DEFAULT_WHATSAPP_MESSAGE = `Hello ${siteConfig.name}, I would like a quote.`;
 
 /** A wa.me link that opens WhatsApp with the given message ready to send. */
 export function buildGeneralWhatsAppUrl(text = DEFAULT_WHATSAPP_MESSAGE) {
   return `https://wa.me/${siteConfig.contact.whatsapp}?text=${encodeURIComponent(text)}`;
-}
-
-/** A WhatsApp quote request for one vehicle type. */
-export function buildVehicleWhatsAppUrl(vehicle: string) {
-  return buildGeneralWhatsAppUrl(
-    `Hello ${siteConfig.name}, I am interested in the ${vehicle}. Please send me a quote.`,
-  );
 }
 
 /** A WhatsApp quote request that names the pickup area. */

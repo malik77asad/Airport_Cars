@@ -32,7 +32,7 @@ export default function ContactPage() {
           { name: "Contact", path: "/contact" },
         ]}
         title="Call or message us, day or night."
-        lead="Tell us your journey and we reply with a quote. The phone is answered 24 hours a day."
+        lead="Book online in a minute, or tell us your journey and we will book it for you. The phone is answered 24 hours a day."
       />
 
       <section aria-labelledby="channels-heading" data-fab-avoid className="section-y">

@@ -117,8 +117,7 @@ export function AreasSection() {
       <div className="container-page">
         <Reveal className="grid-page gap-y-5 lg:items-end">
           <div className="col-span-12 lg:col-span-7">
-            <p className="badge">Areas</p>
-            <h2 id="areas-heading" className="mt-4 type-h2">
+            <h2 id="areas-heading" className="type-h2">
               Where we pick up.
             </h2>
           </div>

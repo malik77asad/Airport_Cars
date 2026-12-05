@@ -7,33 +7,30 @@ const { getDrivingDistanceMock } = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/maps-provider", () => ({
-  AIRPORT_COORDINATES: { longitude: -2.275, latitude: 53.365 },
-  getMapsProvider: () => ({ getDrivingDistance: getDrivingDistanceMock }),
+  routeProvider: () => ({ getDrivingDistance: getDrivingDistanceMock }),
 }));
 
 vi.stubEnv("ORS_API_KEY", "test-only-signing-material");
 
-import { signPlace } from "@/lib/place-token";
+import { signPlace, verifyQuote } from "@/lib/place-token";
 
 import { POST } from "./route";
 
-const stockport = { longitude: -2.157, latitude: 53.408 };
-const validQuote = {
-  direction: "to-airport",
-  address: "Stockport, UK",
-  coordinates: stockport,
-  placeToken: signPlace("Stockport, UK", stockport),
-  terminal: "Terminal 2",
-  passengers: 2,
-};
+function place(label: string, ref: string) {
+  return { label, ref, token: signPlace(label, ref) };
+}
+
+const stockport = place("Stockport, UK", "ll:-2.157000,53.408000");
+const airport = place(
+  "Manchester Airport (MAN), Manchester M90 1QX, UK",
+  "gp:ChIJ-manchester-airport",
+);
+const validQuote = { pickup: stockport, dropoff: airport, passengers: 2 };
 
 function request(body: unknown, ip: string) {
   return new NextRequest("http://localhost/api/quote", {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-forwarded-for": ip,
-    },
+    headers: { "content-type": "application/json", "x-forwarded-for": ip },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
@@ -41,94 +38,89 @@ function request(body: unknown, ip: string) {
 beforeEach(() => {
   getDrivingDistanceMock.mockReset();
   getDrivingDistanceMock.mockResolvedValue({
-    distanceMeters: 8 * 1609.344,
-    durationSeconds: 900,
+    distanceMeters: 35.2 * 1609.344,
+    durationSeconds: 2640,
   });
 });
 
-describe("POST /api/quote date and time", () => {
-  it("quotes with or without a date and keeps fares identical", async () => {
-    const withoutDateResponse = await POST(request(validQuote, "192.0.2.1"));
-    const withoutDate = await withoutDateResponse.json();
-    const withDateResponse = await POST(
-      request({ ...validQuote, dateTime: "2035-12-25T16:30" }, "192.0.2.2"),
-    );
-    const withDate = await withDateResponse.json();
+describe("POST /api/quote", () => {
+  it("prices every class from the road distance between the two places", async () => {
+    const response = await POST(request(validQuote, "192.0.2.1"));
+    const data = await response.json();
 
-    expect(withoutDateResponse.status).toBe(200);
-    expect(withoutDate).not.toHaveProperty("dateTime");
-    expect(withDateResponse.status).toBe(200);
-    expect(withDate.dateTime).toBe("2035-12-25T16:30");
-    expect(withoutDate.fares).toEqual(withDate.fares);
+    expect(response.status).toBe(200);
+    expect(getDrivingDistanceMock).toHaveBeenCalledWith(stockport.ref, airport.ref);
+    expect(data.miles).toBe(36);
+    expect(data.fares.map((fare: { price: number }) => fare.price)).toEqual([
+      81.8, 89.4, 104.6, 125,
+    ]);
   });
 
-  it("rejects minutes outside the supported quarter-hour options", async () => {
-    const response = await POST(
-      request({ ...validQuote, dateTime: "2035-12-25T16:31" }, "192.0.2.3"),
-    );
-
-    expect(response.status).toBe(400);
-    expect(await response.json()).toMatchObject({
-      error: "Choose minutes in 15-minute increments",
+  it("returns a signed quote the booking can trust", async () => {
+    const data = await (await POST(request(validQuote, "192.0.2.2"))).json();
+    expect(verifyQuote(data.quoteToken)).toEqual({
+      pickup: stockport.label,
+      dropoff: airport.label,
+      miles: 36,
+      durationSeconds: 2640,
     });
-    expect(getDrivingDistanceMock).not.toHaveBeenCalled();
+    expect(verifyQuote(data.quoteToken.replace(/^.{4}/, "AAAA"))).toBeNull();
   });
 
-  it("rejects a past date and time", async () => {
-    const response = await POST(
-      request({ ...validQuote, dateTime: "2020-01-01T12:00" }, "192.0.2.4"),
-    );
+  it("works between two addresses that are not airports", async () => {
+    const leeds = place("Leeds LS1 4AP, UK", "ll:-1.548000,53.796000");
+    const response = await POST(request({ ...validQuote, dropoff: leeds }, "192.0.2.3"));
+    expect(response.status).toBe(200);
+  });
 
+  it("refuses the same place as pickup and drop-off", async () => {
+    const response = await POST(request({ ...validQuote, dropoff: stockport }, "192.0.2.4"));
     expect(response.status).toBe(400);
-    expect(await response.json()).toMatchObject({
-      error: "Pickup date and time cannot be in the past",
-    });
     expect(getDrivingDistanceMock).not.toHaveBeenCalled();
   });
 });
 
 describe("POST /api/quote price integrity", () => {
-  it("rejects coordinates that were not signed for this address", async () => {
-    const leeds = { longitude: -1.548, latitude: 53.796 };
+  it("refuses places that were not signed by the address search", async () => {
     const forged = [
-      // Leeds label with the signed Stockport coordinates swapped in.
-      { ...validQuote, address: "Leeds, UK" },
-      // Stockport label and token with other coordinates.
-      { ...validQuote, coordinates: leeds },
-      { ...validQuote, placeToken: "1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" },
-      { ...validQuote, placeToken: signPlace("Stockport, UK", stockport, Date.now() - 2 * 86_400_000) },
+      { ...validQuote, pickup: { ...stockport, label: "Leeds, UK" } },
+      { ...validQuote, pickup: { ...stockport, ref: "ll:-1.548000,53.796000" } },
+      {
+        ...validQuote,
+        dropoff: { ...airport, token: "1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" },
+      },
+      {
+        ...validQuote,
+        pickup: {
+          ...stockport,
+          token: signPlace(stockport.label, stockport.ref, Date.now() - 2 * 86_400_000),
+        },
+      },
     ];
     for (const [index, body] of forged.entries()) {
       const response = await POST(request(body, `198.51.100.${index}`));
       expect(response.status).toBe(400);
       expect(await response.json()).toMatchObject({
-        error: "Please choose your address from the suggestions again.",
+        error: "Please choose both addresses from the suggestions again.",
       });
     }
     expect(getDrivingDistanceMock).not.toHaveBeenCalled();
   });
 
-  it("ignores no client price: extra fields such as miles or price are refused", async () => {
-    const response = await POST(
-      request({ ...validQuote, miles: 1, price: 1, distanceMeters: 1 }, "198.51.100.20"),
-    );
+  it("refuses extra fields such as miles or price", async () => {
+    const response = await POST(request({ ...validQuote, miles: 1, price: 1 }, "198.51.100.20"));
     expect(response.status).toBe(400);
     expect(getDrivingDistanceMock).not.toHaveBeenCalled();
   });
 
-  it("refuses a body over the size limit without reading it all", async () => {
+  it("refuses a body over the size limit", async () => {
     const response = await POST(request("x".repeat(10_000), "198.51.100.21"));
     expect(response.status).toBe(413);
   });
 
   it("answers the same route from the cache", async () => {
-    const otherPlace = { longitude: -2.2, latitude: 53.5 };
-    const body = {
-      ...validQuote,
-      address: "Somewhere, UK",
-      coordinates: otherPlace,
-      placeToken: signPlace("Somewhere, UK", otherPlace),
-    };
+    const other = place("Bolton, UK", "ll:-2.428000,53.578000");
+    const body = { ...validQuote, pickup: other };
     const first = await (await POST(request(body, "198.51.100.30"))).json();
     const second = await (await POST(request({ ...body, passengers: 8 }, "198.51.100.31"))).json();
     expect(getDrivingDistanceMock).toHaveBeenCalledTimes(1);

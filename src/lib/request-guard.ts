@@ -20,6 +20,24 @@ export function clientIp(request: Request) {
   );
 }
 
+/**
+ * True when a browser sent this request from another website (a form or script on a page that is
+ * not ours). Browsers mark such requests with Sec-Fetch-Site and an Origin of the other site;
+ * refusing them stops other sites from making bookings in a visitor's name. Requests with neither
+ * header (server-to-server calls) are not browser requests and are left to the other checks.
+ */
+export function isCrossSite(request: Request) {
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site" || fetchSite === "same-site") return true;
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== request.headers.get("host");
+  } catch {
+    return true;
+  }
+}
+
 /** At most `limit` hits per key in each `windowMs`. limit 1 gives a minimum interval. */
 export class WindowLimiter {
   private buckets = new Map<string, { count: number; resetAt: number }>();

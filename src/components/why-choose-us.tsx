@@ -44,8 +44,7 @@ export function WhyChooseUs() {
       <div className="container-page">
         <Reveal className="grid-page gap-y-5 lg:items-end">
           <div className="col-span-12 lg:col-span-7">
-            <p className="badge">Why {siteConfig.name}</p>
-            <h2 id="why-us-heading" className="mt-4 type-h2">
+            <h2 id="why-us-heading" className="type-h2">
               The calm part of your trip.
             </h2>
           </div>
@@ -57,26 +56,21 @@ export function WhyChooseUs() {
         <div className="mt-head grid gap-grid lg:grid-cols-3">
           {/* The photo card is desktop only; phones go straight to the four points. */}
           <Reveal className="hidden flex-col overflow-hidden rounded-lg bg-night on-dark lg:row-span-2 lg:flex">
-            <div className="flex flex-1 items-center px-6 pt-8">
-              {/*
-               * A soft pool of light on the ground line keeps the white car from floating on the dark
-               * panel (a dark shadow would not show here). It is placed from the photo's box, not the
-               * car, so it suits any of the four photos. Sized for the 1200 × 451 canvas: the glow is
-               * centred just above the wheels (which sit 1.55% of the height from the bottom) and
-               * is 8% of the photo's width tall.
-               */}
-              <div className="relative w-full">
-                <div
-                  aria-hidden
-                  className="absolute inset-x-[4%] -bottom-[5.8%] h-[21%] bg-[radial-gradient(closest-side,rgb(255_255_255/0.16),transparent)]"
-                />
-                {/* One third of the container less the 24px padding each side; the panel is lg-only. */}
-                <VehiclePhoto
-                  vehicle="executive"
-                  sizes="(min-width: 1280px) 331px, calc(33.4vw - 96px)"
-                  className="relative"
-                />
-              </div>
+            {/*
+             * The car's face fills the panel: the photo is cropped to the panel's height and aimed
+             * at the grille and headlight. The panel is lg-only and one of three columns.
+             */}
+            <div className="relative min-h-64 flex-1">
+              <VehiclePhoto
+                vehicle="executive"
+                fill
+                sizes="(min-width: 1280px) 395px, 33vw"
+                className="object-[18%_60%]"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night to-transparent"
+              />
             </div>
             <div className="p-6 lg:p-8">
               <p className="font-heading type-h3 font-extrabold text-balance">

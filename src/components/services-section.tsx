@@ -18,13 +18,12 @@ export function ServicesSection() {
     <section id="services" aria-labelledby="services-heading" className="bg-subtle section-y">
       <div className="container-page grid-page gap-y-head">
         <Reveal className="col-span-12 lg:col-span-4">
-          <p className="badge">What we do</p>
-          <h2 id="services-heading" className="mt-4 type-h2">
+          <h2 id="services-heading" className="type-h2">
             Whatever the trip, we can help.
           </h2>
           <p className="mt-5 max-w-md type-lead text-muted-foreground max-lg:hidden">
-            We drive people between home and {siteConfig.airport.name}. Tell us what you need and
-            we’ll sort the rest.
+            To and from {siteConfig.airport.name}, or from one town to another. Tell us what you
+            need and we’ll sort the rest.
           </p>
           <ArrowLink href="/services" className="mt-2 lg:mt-4">
             See all services

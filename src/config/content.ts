@@ -4,8 +4,21 @@
  */
 import { siteConfig } from "@/config/site";
 import { MIN_LEAD_TIME_HOURS } from "@/lib/booking-search";
+import {
+  FIXED_MILES,
+  formatPrice,
+  modelList,
+  RATES,
+  VEHICLE_IDS,
+  type VehicleId,
+} from "@/lib/pricing";
 
 const { airport } = siteConfig;
+
+// "Saloon £35, Estate £40, ...", from the tariff so the copy never drifts from the prices.
+const minimumFares = VEHICLE_IDS.map(
+  (vehicle) => `${RATES[vehicle].name} ${formatPrice(RATES[vehicle].fixed)}`,
+).join(", ");
 
 type Service = {
   readonly id: string;
@@ -24,12 +37,14 @@ type Step = {
 };
 
 type Vehicle = {
-  readonly slug: string;
+  readonly slug: VehicleId;
   readonly name: string;
   readonly example: string;
-  // Typical capacities, to be confirmed with the operator before launch.
   readonly passengers: number;
   readonly bags: number;
+  // The price for the first FIXED_MILES miles, and each mile after.
+  readonly fromPrice: number;
+  readonly perMile: number;
   readonly description: string;
 };
 
@@ -80,12 +95,12 @@ export const steps: readonly Step[] = [
   {
     title: "See your price",
     description:
-      "Put in your address and terminal. You get an estimated price for every car straight away.",
+      "Put in any pickup and drop-off address or postcode. You see the price for every car straight away.",
   },
   {
-    title: "Book in one message",
+    title: "Book in a minute",
     description:
-      "Pick a car and send it to us on WhatsApp, or call. We check the details with you first.",
+      "Pick a car, add your name, mobile and email, and pay by card or choose cash to the driver.",
   },
   {
     title: "Meet your driver",
@@ -94,40 +109,24 @@ export const steps: readonly Step[] = [
   },
 ];
 
-export const fleet: readonly Vehicle[] = [
-  {
-    slug: "saloon",
-    name: "Saloon",
-    example: "Standard saloon or similar",
-    passengers: 4,
-    bags: 2,
-    description: "Our standard car. Right for most trips when you travel light.",
-  },
-  {
-    slug: "estate",
-    name: "Estate",
-    example: "Estate car or similar",
-    passengers: 4,
-    bags: 4,
-    description: "Saloon seating with a bigger boot for larger cases.",
-  },
-  {
-    slug: "executive",
-    name: "Executive",
-    example: "Mercedes E-Class or similar",
-    passengers: 3,
-    bags: 3,
-    description: "A higher-spec car for business travel or a little more comfort.",
-  },
-  {
-    slug: "minibus",
-    name: "Minibus",
-    example: "Mercedes Vito or similar",
-    passengers: 8,
-    bags: 8,
-    description: "For families and groups who want to travel in one vehicle.",
-  },
-];
+const fleetDescriptions: Record<VehicleId, string> = {
+  saloon: "Our standard car. Right for most trips when you travel light.",
+  estate: "Saloon seating with a bigger boot for larger cases.",
+  executive: "A higher-spec car for business travel or a little more comfort.",
+  minibus: "For families and groups who want to travel in one vehicle.",
+};
+
+// Names, seats, bags, cars and starting prices all come from the tariff in lib/pricing.
+export const fleet: readonly Vehicle[] = VEHICLE_IDS.map((slug) => ({
+  slug,
+  name: RATES[slug].name,
+  example: `${modelList(slug)} or similar`,
+  passengers: RATES[slug].passengers,
+  bags: RATES[slug].bags,
+  fromPrice: RATES[slug].fixed,
+  perMile: RATES[slug].perMile,
+  description: fleetDescriptions[slug],
+}));
 
 const terminalsOr = airport.terminals.join(" or ");
 
@@ -385,8 +384,7 @@ export const faqGroups: readonly FaqGroup[] = [
     faqs: [
       {
         question: "How is the fare worked out?",
-        answer:
-          "You see an estimated price for your journey before you book. Waiting time or a change of route can affect the final fare.",
+        answer: `By road distance and car. Each car has a price that covers the first ${FIXED_MILES} miles (${minimumFares}), then a rate for every mile after that. You see the full price before you book. Waiting time, extra stops or a change of route can change the fare.`,
       },
       {
         question: "When can I call or message you?",
@@ -394,7 +392,7 @@ export const faqGroups: readonly FaqGroup[] = [
       },
       {
         question: "How far in advance should I book?",
-        answer: `Bookings are made by WhatsApp or phone, and we need at least ${MIN_LEAD_TIME_HOURS} hours' notice. Booking earlier is always best, especially for early-morning flights and busy holiday periods.`,
+        answer: `You can book online up to ${MIN_LEAD_TIME_HOURS} hours before pickup. For anything sooner, call or WhatsApp us. Booking earlier is always best, especially for early-morning flights and busy holiday periods.`,
       },
     ],
   },
@@ -408,12 +406,12 @@ export const faqGroups: readonly FaqGroup[] = [
       },
       {
         question: "Which terminal should I choose?",
-        answer: `${airport.name} now has two terminals, ${airport.terminals.join(" and ")}. Terminal 1 is closed. Most airlines use Terminal 2 and Ryanair uses Terminal 3. To be sure, check your booking confirmation or ask your airline. If you are not sure, choose "Not sure" or tell us your airline and we will help.`,
+        answer: `${airport.name} now has two terminals, ${airport.terminals.join(" and ")}. Terminal 1 is closed. Most airlines use Terminal 2 and Ryanair uses Terminal 3. To be sure, check your booking confirmation or ask your airline. When you book, add your flight number and we will go to the right terminal.`,
       },
       {
         question: "Can I request child seats?",
         answer:
-          "Yes. Let us know when you book how many child seats you need and the ages of the children travelling.",
+          "Yes. Add it in the notes for the driver when you book, with how many seats you need and the ages of the children travelling.",
       },
     ],
   },
@@ -423,12 +421,12 @@ export const faqGroups: readonly FaqGroup[] = [
       {
         question: "How do I pay?",
         answer:
-          "You do not pay anything on this website. Payment is arranged when you book with us by WhatsApp or phone, and the payment terms are confirmed at that point.",
+          "When you book you choose: pay by card online on a secure Stripe payment page, or pay the driver in cash at the end of the journey.",
       },
       {
         question: "How do I change or cancel a booking?",
         answer:
-          "Message us on WhatsApp or call us as early as possible with your booking details. Change and cancellation terms are confirmed when you book.",
+          "Call or WhatsApp us as early as possible and quote your booking reference (it starts with AC-). It is in your confirmation email.",
       },
     ],
   },
@@ -450,7 +448,6 @@ export const homeFaqs = faqs.filter(({ question }) => homeFaqQuestions.has(quest
 export const messageChecklist: readonly string[] = [
   "Pickup or drop-off address",
   "Date and time",
-  "Terminal",
   "Passengers and luggage",
   "Flight number for airport pickups",
   "Child seats, if you need them",

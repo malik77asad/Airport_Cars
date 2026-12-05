@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: AreaPageProps): Promise<Metad
   const baseTitle = `${area.area} to ${airport.name} Taxi`;
   const brandedTitle = `${baseTitle} | ${siteConfig.name}`;
   const title = brandedTitle.length <= MAX_TITLE_LENGTH ? brandedTitle : baseTitle;
-  const description = `Taxi between ${area.area} and ${airport.name}, ${airport.terminals.join(" and ")}. About ${area.approxTime}. Book by WhatsApp or phone.`;
+  const description = `Taxi between ${area.area} and ${airport.name}, ${airport.terminals.join(" and ")}. About ${area.approxTime}. See your price and book online.`;
   const path = areaPath(area.slug);
 
   return {
@@ -163,15 +163,15 @@ export default async function AreaPage({ params }: AreaPageProps) {
         title="How to book"
         lead={
           <>
-            Send us your journey on WhatsApp or give us a call. We reply with a quote and confirm
-            the details with you before you book. You can also use the{" "}
+            Use the{" "}
             <Link
               href="/#booking"
               className="font-semibold text-accent underline underline-offset-4"
             >
-              quote form on our home page
-            </Link>
-            .
+              booking form on our home page
+            </Link>{" "}
+            to see your price and book in a minute, paying by card or cash. Or call or WhatsApp us
+            and we will book it for you.
           </>
         }
         whatsappUrl={buildAreaWhatsAppUrl(area.area)}
