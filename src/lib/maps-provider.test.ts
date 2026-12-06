@@ -81,6 +81,7 @@ describe("OpenRouteService provider", () => {
         [-1.549, 53.8],
       ],
       instructions: false,
+      radiuses: [1000, 1000],
     });
     expect(errorLog).toHaveBeenCalledWith("OpenRouteService request failed", {
       endpoint: "directions",

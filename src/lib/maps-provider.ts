@@ -138,6 +138,9 @@ const orsProvider: MapsProvider = {
           [to.longitude, to.latitude],
         ],
         instructions: false,
+        // A town's or postcode's centre can sit in a park or a field; start from the nearest road
+        // within 1 km instead of failing (the default search reaches only 350 m).
+        radiuses: [1000, 1000],
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
@@ -307,15 +310,16 @@ const LANDMARKS: (FoundPlace & { words: string })[] = [
   {
     id: "lm:lpl",
     label: "Liverpool John Lennon Airport (LPL), Liverpool L24 1YD",
-    longitude: -2.8497,
-    latitude: 53.3337,
+    // The terminal's postcode point, on the access road (the airfield itself has no road to route to).
+    longitude: -2.855451,
+    latitude: 53.337276,
     words: "liverpool john lennon airport lpl speke",
   },
   {
     id: "lm:lba",
     label: "Leeds Bradford Airport (LBA), Leeds LS19 7TU",
-    longitude: -1.6606,
-    latitude: 53.8659,
+    longitude: -1.662777,
+    latitude: 53.870365,
     words: "leeds bradford airport lba yeadon",
   },
   {
