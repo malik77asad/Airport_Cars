@@ -38,7 +38,11 @@ export const solidWhatsAppClass =
 /** The phone mark, in the accent. */
 export function PhoneMark({ className }: { className?: string }) {
   return (
-    <Phone aria-hidden strokeWidth={2.25} className={cn("size-[1.125rem] text-accent", className)} />
+    <Phone
+      aria-hidden
+      strokeWidth={2.25}
+      className={cn("size-[1.125rem] text-accent", className)}
+    />
   );
 }
 
@@ -64,7 +68,7 @@ type CtaButtonProps = {
 /*
  * Accessible names: each button keeps its visible text as the start of the name (WCAG 2.5.3, so
  * voice control users can say what they see) and adds the rest as screen-reader-only text:
- * "Call Now to reach Airport Cars on ...".
+ * "Call now to reach Airport Cars on ...".
  */
 
 export function CallButton({ size = "md", className }: CtaButtonProps) {
@@ -74,7 +78,7 @@ export function CallButton({ size = "md", className }: CtaButtonProps) {
     <a href={contactLinks.phone} className={cn(contactPillClass(size), className)}>
       <PhoneMark />
       <span>
-        Call Now
+        Call now
         <span className="sr-only">
           {" "}
           to reach {siteConfig.name} on {phone.display}
@@ -126,7 +130,7 @@ type CtaPairProps = {
 };
 
 /**
- * Call Now and WhatsApp side by side at their natural width, left-aligned. Two md buttons fit on
+ * Call now and WhatsApp side by side at their natural width, left-aligned. Two md buttons fit on
  * one row from about 320px; below that the second wraps under the first.
  */
 export function CtaPair({ size = "md", whatsappUrl, className, buttonClassName }: CtaPairProps) {

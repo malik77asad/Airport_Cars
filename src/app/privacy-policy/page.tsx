@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 import { pageOpenGraph } from "@/lib/utils";
 
 const title = "Privacy Policy";
-const description = `How ${siteConfig.name} handles personal data when you contact us by WhatsApp or phone, and your rights under UK GDPR.`;
+const description = `How ${siteConfig.name} handles personal data when you book online or contact us by WhatsApp or phone, and your rights under UK GDPR.`;
 
 export const metadata: Metadata = {
   title,
@@ -30,13 +30,16 @@ export default function PrivacyPolicyPage() {
 
       <h2>This website</h2>
       <p>
-        This website does not collect or store personal data. It has no forms that send data to a
-        server, and it does not use cookies or analytics.
+        This website does not use cookies or analytics. The address search and quote send the
+        addresses you type to our mapping provider to find them and work out the route and fare.
       </p>
       <p>
-        The quote form sends journey details to our quote endpoint to calculate the route and fare.
-        When you press WhatsApp, it writes your journey details into a WhatsApp message for you to
-        review and send. Nothing is sent to us unless you choose to send that message.
+        When you book online, we receive your journey, name, mobile number, email address and any
+        flight number or notes you add. We send them to ourselves by email and WhatsApp so that we
+        can carry out your journey, and email you a confirmation. The website itself does not keep a
+        database of bookings. If you pay by card, your payment is handled by Stripe on its own
+        secure page; we receive your booking details and whether the payment succeeded, never your
+        card details.
       </p>
       <p>
         As with any website, our hosting provider may process technical information such as your IP
@@ -81,7 +84,9 @@ export default function PrivacyPolicyPage() {
         <li>with the driver assigned to your journey;</li>
         <li>
           with service providers that help us run our business, who may only use your data on our
-          instructions;
+          instructions: our website host, our mapping provider (for the address search and route),
+          Stripe (card payments), our email provider (booking emails) and our WhatsApp message
+          service (booking alerts to us);
         </li>
         <li>
           with regulators, licensing authorities or the police where we are required to by law.

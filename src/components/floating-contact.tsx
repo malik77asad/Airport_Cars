@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /*
  * Two round contact buttons stacked on the right edge of every page below lg: WhatsApp at the
- * bottom, closest to the thumb, and Call just above it. From lg the sticky header carries Call Now
+ * bottom, closest to the thumb, and Call just above it. From lg the sticky header carries Call now
  * and WhatsApp, so these are hidden there. FloatingContactShell moves them aside while the booking
  * card, the final call to action, the footer or the mobile menu is on screen. Pure CSS: they
  * scale in shortly after load, a ripple pulses out three times, and on pointer devices each one
@@ -21,8 +21,7 @@ import { cn } from "@/lib/utils";
 const buttonClass =
   "group/fab pointer-events-auto flex flex-row-reverse items-center rounded-full bg-background text-foreground shadow-[0_6px_20px_rgb(11_18_32/0.22)] ring-1 ring-foreground/10 fab-enter transition-[scale,box-shadow] duration-300 ease-out-quart select-none hover:scale-106 hover:shadow-[0_10px_28px_rgb(11_18_32/0.28)] active:scale-96 active:duration-100 motion-reduce:transition-none";
 
-const circleClass =
-  "relative grid size-14 shrink-0 place-items-center rounded-full fab-ripple";
+const circleClass = "relative grid size-14 shrink-0 place-items-center rounded-full fab-ripple";
 
 /* Collapsed to nothing on touch screens; slides open on hover or focus where a pointer exists. */
 const labelClass =

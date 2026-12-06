@@ -6,7 +6,7 @@ import { pageOpenGraph } from "@/lib/utils";
 import { MIN_LEAD_TIME_HOURS } from "@/lib/booking-search";
 
 const title = "Terms and Conditions";
-const description = `The terms for booking an airport taxi with ${siteConfig.name} by WhatsApp or phone: fares, changes, cancellations and liability.`;
+const description = `The terms for booking a taxi with ${siteConfig.name}: fares, online booking, payment, changes, cancellations and liability.`;
 
 export const metadata: Metadata = {
   title,
@@ -37,22 +37,28 @@ export default function TermsPage() {
 
       <h2>Making a booking</h2>
       <p>
-        Bookings are agreed with us by WhatsApp or phone. This website does not take bookings or
-        payments; the instant quote form calculates a provisional vehicle fare and prepares a
-        WhatsApp message for you to send. A booking is confirmed only when we confirm it to you, and
-        we need at least {MIN_LEAD_TIME_HOURS} hours&apos; notice. Please make sure the details you
-        give us are accurate, including flight numbers, passenger numbers, luggage and any requests
-        such as child seats, so that we can send a suitable vehicle.
+        You can book on this website, by phone or on WhatsApp. Online bookings need at least{" "}
+        {MIN_LEAD_TIME_HOURS} hours&apos; notice. A cash booking is confirmed when the confirmation
+        screen shows your booking reference; a card booking is confirmed once your payment has gone
+        through. We send the confirmation to the email address you give us. Please make sure the
+        details you give us are accurate, including flight numbers, passenger numbers, luggage and
+        any requests such as child seats, so that we can send a suitable vehicle.
       </p>
 
       <h2>Changes and cancellations</h2>
       <p>
-        You can ask to change or cancel a booking by contacting us by WhatsApp or phone as early as
-        possible. Changes and cancellations are handled as confirmed at booking.
+        You can ask to change or cancel a booking by contacting us by phone or WhatsApp as early as
+        possible, quoting your booking reference. Changes and cancellations, including any refund of
+        a card payment, are handled as agreed with us.
       </p>
 
       <h2>Payment</h2>
-      <p>Payment terms are as confirmed at booking.</p>
+      <p>
+        When you book you choose to pay by card online or in cash to the driver. Card payments are
+        taken by Stripe on its secure payment page; we never see or store your card details. The
+        price you pay is the price shown when you booked, unless the journey changes as described
+        above.
+      </p>
 
       <h2>Waiting time and flight delays</h2>
       <p>
