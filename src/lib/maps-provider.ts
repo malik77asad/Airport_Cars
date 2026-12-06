@@ -1,5 +1,6 @@
 import "server-only";
 
+import { findPostcodes, findTowns, looksLikePostcode, type FoundPlace } from "@/lib/postcodes";
 import { DailyBudget } from "@/lib/request-guard";
 
 const ORS_DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car";
@@ -263,43 +264,151 @@ const googleProvider: MapsProvider = {
   },
 };
 
-/** "google" when a Google key is set (or chosen), otherwise the free OpenRouteService. */
+/*
+ * The free set-up needs no card anywhere: postcodes and towns from postcodes.io (no key), street
+ * addresses and road miles from OpenRouteService (a free account, no card). Google is used only
+ * when MAPS_PROVIDER is "google" on purpose, because Google needs a card on a Google Cloud billing
+ * account even inside its free allowance.
+ */
 export function mapsProviderName(): "google" | "ors" {
   const chosen = process.env.MAPS_PROVIDER;
-  if (chosen === "google" || chosen === "ors") return chosen;
-  if (chosen) throw new Error(`Unsupported MAPS_PROVIDER "${chosen}". Use "ors" or "google".`);
-  return process.env.GOOGLE_MAPS_API_KEY ? "google" : "ors";
+  if (!chosen || chosen === "ors") return "ors";
+  if (chosen === "google") return process.env.GOOGLE_MAPS_API_KEY ? "google" : "ors";
+  throw new Error(`Unsupported MAPS_PROVIDER "${chosen}". Use "ors" or "google".`);
 }
 
 export function getMapsProvider(): MapsProvider {
   return mapsProviderName() === "google" ? googleProvider : orsProvider;
 }
 
+function orsConfigured() {
+  return Boolean(process.env.ORS_API_KEY);
+}
+
+function toSuggestions(places: FoundPlace[]): PlaceSuggestion[] {
+  return places.flatMap(({ id, label, longitude, latitude }) => {
+    const ref = coordinatesRef({ longitude, latitude });
+    return parseCoordinatesRef(ref) ? [{ id, label, ref }] : [];
+  });
+}
+
 /*
- * Keeping Google free. Google charges nothing for the first 10,000 calls a month of each product
- * used here (Places "Autocomplete Requests" and Routes "Compute Routes Essentials"). This server
- * spends at most GOOGLE_FREE_DAILY_CALLS of each a day (31 x 300 = 9,300 a month); past that,
- * searches and routes go to the free OpenRouteService when its key is set, or are refused. The
- * counts live in one instance's memory, so the hard cap is the daily quota set on the key in
- * Google Cloud (see README); this keeps a normal day well inside it.
+ * Airports and main stations, found by name with no lookup at all, so "Manchester Airport"
+ * always works even when every free service is busy. One point per place: the price is by road
+ * miles, and the terminals are close together.
+ */
+const LANDMARKS: (FoundPlace & { words: string })[] = [
+  {
+    id: "lm:man",
+    label: "Manchester Airport (MAN), Manchester M90 1QX",
+    ...AIRPORT_COORDINATES,
+    words: "manchester airport man ringway terminal",
+  },
+  {
+    id: "lm:lpl",
+    label: "Liverpool John Lennon Airport (LPL), Liverpool L24 1YD",
+    longitude: -2.8497,
+    latitude: 53.3337,
+    words: "liverpool john lennon airport lpl speke",
+  },
+  {
+    id: "lm:lba",
+    label: "Leeds Bradford Airport (LBA), Leeds LS19 7TU",
+    longitude: -1.6606,
+    latitude: 53.8659,
+    words: "leeds bradford airport lba yeadon",
+  },
+  {
+    id: "lm:mcv",
+    label: "Manchester Piccadilly Station, Manchester",
+    longitude: -2.2309,
+    latitude: 53.4774,
+    words: "manchester piccadilly station railway train",
+  },
+  {
+    id: "lm:lim",
+    label: "Liverpool Lime Street Station, Liverpool",
+    longitude: -2.9779,
+    latitude: 53.4076,
+    words: "liverpool lime street station railway train",
+  },
+];
+
+/** Landmarks where every word typed starts one of the landmark's words: "manc air", "MAN". */
+export function findLandmarks(query: string) {
+  const typed = query.toLowerCase().match(/[a-z0-9]+/g) || [];
+  if (typed.length === 0) return [];
+  return LANDMARKS.filter(({ words }) => {
+    const own = words.split(" ");
+    return typed.every((word) => own.some((candidate) => candidate.startsWith(word)));
+  });
+}
+
+async function freeSearch(query: string, useOrs: boolean): Promise<PlaceSuggestion[]> {
+  const landmarks = toSuggestions(findLandmarks(query));
+  const others = await freeLookup(query, useOrs).catch((error: unknown) => {
+    // A landmark already matched is a useful answer on its own.
+    if (landmarks.length === 0) throw error;
+    console.error("Free address search failed", error);
+    return [];
+  });
+  return [...landmarks, ...others].slice(0, 6);
+}
+
+async function freeLookup(query: string, useOrs: boolean) {
+  if (looksLikePostcode(query)) {
+    const postcodes = toSuggestions(await findPostcodes(query));
+    if (postcodes.length > 0 || !useOrs) return postcodes;
+  }
+  if (useOrs) {
+    try {
+      const places = await orsProvider.autocomplete(query);
+      if (places.length > 0) return places;
+    } catch (error) {
+      console.error("Falling back to town search", error);
+    }
+  }
+  return toSuggestions(await findTowns(query, AIRPORT_COORDINATES));
+}
+
+const routeWithOrs: MapsProvider["getDrivingDistance"] = (origin, destination) =>
+  orsProvider.getDrivingDistance(origin, destination);
+
+/**
+ * Address search on free services only. A postcode goes to postcodes.io, which knows every UK
+ * postcode; anything else to OpenRouteService for streets and landmarks, with towns from
+ * postcodes.io when ORS has no key, finds nothing or is down.
+ */
+export const freeSearchProvider: MapsProvider = {
+  autocomplete: (query) => freeSearch(query, orsConfigured()),
+  getDrivingDistance: routeWithOrs,
+};
+
+/** Postcodes and towns only, for when today's OpenRouteService share is spent. No allowance. */
+export const postcodeSearchProvider: MapsProvider = {
+  autocomplete: (query) => freeSearch(query, false),
+  getDrivingDistance: routeWithOrs,
+};
+
+/*
+ * Only when Google is chosen on purpose (see mapsProviderName). Google charges nothing for the
+ * first 10,000 calls a month of each product used here (Places "Autocomplete Requests" and Routes
+ * "Compute Routes Essentials"). This server spends at most GOOGLE_FREE_DAILY_CALLS of each a day
+ * (31 x 300 = 9,300 a month); past that, the free services take over. The counts live in one
+ * instance's memory, so the hard cap is the daily quota set on the key in Google Cloud (README).
  */
 export const GOOGLE_FREE_DAILY_CALLS = 300;
 const googleSearchBudget = new DailyBudget(GOOGLE_FREE_DAILY_CALLS);
 const googleRouteBudget = new DailyBudget(GOOGLE_FREE_DAILY_CALLS);
 
-function orsConfigured() {
-  return Boolean(process.env.ORS_API_KEY);
-}
-
-/** Who answers an address search now: Google while today's free share lasts, then ORS. */
-export function searchProvider(now = Date.now()): MapsProvider | null {
-  if (mapsProviderName() === "ors") return orsProvider;
-  if (googleSearchBudget.take(now)) return googleProvider;
-  return orsConfigured() ? orsProvider : null;
+/** Who answers an address search now. Postcodes always go to the free postcodes.io. */
+export function searchProvider(query = "", now = Date.now()): MapsProvider {
+  if (mapsProviderName() === "ors" || looksLikePostcode(query)) return freeSearchProvider;
+  return googleSearchBudget.take(now) ? googleProvider : freeSearchProvider;
 }
 
 /**
- * Who works out a route. Two coordinate refs (places found by ORS) go to ORS, which is free; a
+ * Who works out a route. Two coordinate refs (every place the free search finds) go to ORS; a
  * Google place ID can only be routed by Google, within today's free share.
  */
 export function routeProvider(
@@ -308,7 +417,7 @@ export function routeProvider(
   now = Date.now(),
 ): MapsProvider | null {
   const coordinatesOnly = Boolean(parseCoordinatesRef(origin) && parseCoordinatesRef(destination));
-  if (mapsProviderName() === "ors") return coordinatesOnly ? orsProvider : null;
   if (coordinatesOnly && orsConfigured()) return orsProvider;
+  if (mapsProviderName() !== "google") return null;
   return googleRouteBudget.take(now) ? googleProvider : null;
 }

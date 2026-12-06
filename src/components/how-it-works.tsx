@@ -22,7 +22,7 @@ export function HowItWorks() {
           <div className="col-span-12 lg:col-span-4 lg:col-start-9 lg:justify-self-end">
             <Button asChild>
               <Link href="/#booking">
-                Get a quote
+                See prices
                 <ButtonArrow />
               </Link>
             </Button>

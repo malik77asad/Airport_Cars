@@ -5,6 +5,8 @@ import { siteConfig } from "@/config/site";
 
 const BOOKING_TIME_ZONE = "Europe/London";
 export const MIN_LEAD_TIME_HOURS = 2;
+/** How far ahead a pickup can be booked online; later trips are arranged by phone. */
+export const MAX_ADVANCE_DAYS = 365;
 
 const DATE_TIME_LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 const MINUTE_MS = 60_000;
@@ -67,7 +69,15 @@ export function getEarliestPickup(now = new Date()) {
   return new Date(now.getTime() + MIN_LEAD_TIME_HOURS * 60 * MINUTE_MS);
 }
 
-/** A pickup date and time in UK wall-clock time, at least the minimum lead time from now. */
+/** The latest bookable pickup: a year from now. */
+export function getLatestPickup(now = new Date()) {
+  return new Date(now.getTime() + MAX_ADVANCE_DAYS * 24 * 60 * MINUTE_MS);
+}
+
+/**
+ * A pickup date and time in UK wall-clock time, at least the minimum lead time from now and no
+ * more than MAX_ADVANCE_DAYS ahead.
+ */
 export const pickupDateTimeSchema = z.string().check(
   z.superRefine((value, ctx) => {
     if (value === "") {
@@ -96,6 +106,13 @@ export const pickupDateTimeSchema = z.string().check(
       ctx.addIssue({
         code: "custom",
         message: `Online bookings need at least ${MIN_LEAD_TIME_HOURS} hours' notice. For sooner, please call us.`,
+      });
+      return;
+    }
+    if (pickup > getLatestPickup()) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Online bookings can be made up to a year ahead. For later dates, please call us.",
       });
     }
   }),

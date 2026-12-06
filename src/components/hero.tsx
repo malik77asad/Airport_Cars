@@ -125,7 +125,8 @@ export function Hero() {
           </Reveal>
 
           {/* Phones and tablets: three short lines and the one action, which scrolls to the form. */}
-          <Reveal onLoad delay={0.1 + afterHeadline} className="lg:hidden">
+          {/* Rises without fading: on phones this list is often the Largest Contentful Paint. */}
+          <Reveal onLoad fade={false} delay={0.1 + afterHeadline} className="lg:hidden">
             <ul className="mt-7 border-t border-white/15 font-medium">
               {points.map((point) => (
                 <li key={point} className="flex items-center gap-3 border-b border-white/15 py-2.5">
@@ -146,7 +147,7 @@ export function Hero() {
 
       {/*
        * The quote section. Below lg it follows the hero; from lg it overlaps the hero's foot. The
-       * scroll margin lands it 16px under the sticky header when "Get a quote" is used.
+       * scroll margin lands it 16px under the sticky header when "Book a taxi" is used.
        */}
       <div id="booking" className="relative z-10 container-page mt-10 scroll-mt-4 lg:-mt-36">
         <BookingCard

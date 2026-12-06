@@ -113,6 +113,45 @@ describe("POST /api/quote price integrity", () => {
     expect(getDrivingDistanceMock).not.toHaveBeenCalled();
   });
 
+  it("refuses a wrong number of passengers or a broken request", async () => {
+    const bad: unknown[] = [
+      { ...validQuote, passengers: 0 },
+      { ...validQuote, passengers: -2 },
+      { ...validQuote, passengers: 9 },
+      { ...validQuote, passengers: 2.5 },
+      { ...validQuote, passengers: "two" },
+      { pickup: stockport, passengers: 2 },
+      { ...validQuote, dropoff: { label: "Leeds" } },
+      { ...validQuote, pickup: "Stockport" },
+      "not json",
+      "",
+      [],
+      null,
+    ];
+    for (const [index, body] of bad.entries()) {
+      const response = await POST(
+        request(typeof body === "string" ? body : JSON.stringify(body), `198.51.101.${index}`),
+      );
+      expect(response.status, JSON.stringify(body)).toBe(400);
+    }
+    expect(getDrivingDistanceMock).not.toHaveBeenCalled();
+  });
+
+  it("gives no price when no driving route is found", async () => {
+    getDrivingDistanceMock.mockRejectedValueOnce(new Error("no route"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = await POST(
+      request(
+        { ...validQuote, dropoff: place("Hull, UK", "ll:-0.336000,53.744000") },
+        "198.51.102.1",
+      ),
+    );
+    const data = await response.json();
+    expect(response.status).toBe(502);
+    expect(data.fares).toBeUndefined();
+    expect(data.quoteToken).toBeUndefined();
+  });
+
   it("refuses a body over the size limit", async () => {
     const response = await POST(request("x".repeat(10_000), "198.51.100.21"));
     expect(response.status).toBe(413);

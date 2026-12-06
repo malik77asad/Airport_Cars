@@ -16,7 +16,7 @@ import {
 } from "@/components/quote-results";
 import { ButtonArrow } from "@/components/ui/button";
 import type { Booking } from "@/lib/booking";
-import { formatBookingDateTime, pickupDateTimeSchema } from "@/lib/booking-search";
+import { formatBookingDateTime, getLatestPickup, pickupDateTimeSchema } from "@/lib/booking-search";
 import { buildBookingDateTime, formatBookingDateTimeForDisplay } from "@/lib/booking-time";
 import type { VehicleId } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
@@ -43,6 +43,7 @@ export function BookingCard({
   const [pickupPeriod, setPickupPeriod] = useState("");
   const [passengers, setPassengers] = useState(1);
   const [minDate, setMinDate] = useState("");
+  const [maxDate, setMaxDate] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [invalid, setInvalid] = useState<{ pickup?: boolean; dropoff?: boolean; time?: boolean }>(
@@ -60,6 +61,7 @@ export function BookingCard({
 
   useEffect(() => {
     setMinDate(formatBookingDateTime(new Date()).slice(0, 10));
+    setMaxDate(formatBookingDateTime(getLatestPickup()).slice(0, 10));
     // Back from Stripe without paying: say so once, then tidy the address bar.
     const params = new URLSearchParams(window.location.search);
     if (params.get("payment") === "cancelled") {
@@ -84,8 +86,12 @@ export function BookingCard({
     if (quote) scrollTo(resultsRef.current);
   }, [quote]);
 
+  // The form that held focus is gone once the booking is made: move focus to the confirmation, so
+  // keyboard and screen-reader users land on it rather than at the top of the page.
   useEffect(() => {
-    if (confirmed) scrollTo(confirmationRef.current);
+    if (!confirmed) return;
+    scrollTo(confirmationRef.current);
+    confirmationRef.current?.focus({ preventScroll: true });
   }, [confirmed]);
 
   function clearQuote() {
@@ -189,7 +195,11 @@ export function BookingCard({
 
   if (confirmed) {
     return (
-      <div ref={confirmationRef} className="grid scroll-mt-4 grid-cols-1 gap-3">
+      <div
+        ref={confirmationRef}
+        tabIndex={-1}
+        className="grid scroll-mt-4 grid-cols-1 gap-3 outline-none"
+      >
         <BookingConfirmation booking={confirmed.booking} emailSent={confirmed.emailSent} />
         <button
           type="button"
@@ -274,6 +284,7 @@ export function BookingCard({
                   type="date"
                   aria-label="Pickup date"
                   min={minDate}
+                  max={maxDate}
                   value={pickupDate}
                   aria-invalid={(invalid.time && !pickupDate) || undefined}
                   onChange={(event) => {
@@ -418,8 +429,18 @@ export function BookingCard({
           </>
         )}
 
+        <p className="mt-5 text-xs text-muted-foreground">
+          Postcodes and towns: contains OS, Royal Mail and ONS data, ©{" "}
+          <a
+            href="/fleet#photo-credits"
+            className="relative inline-block underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']"
+          >
+            Crown copyright and others
+          </a>
+          .
+        </p>
         {showOrsAttribution && (
-          <p className="mt-5 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             ©{" "}
             <a
               href="https://openrouteservice.org"

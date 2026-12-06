@@ -24,7 +24,26 @@ describe("pickupDateTimeSchema", () => {
 
   it("accepts a quarter-hour time at least two hours ahead", () => {
     expect(firstError("2026-12-06T12:00")).toBeNull();
-    expect(firstError("2035-12-25T16:30")).toBeNull();
+    expect(firstError("2027-11-25T16:30")).toBeNull();
+  });
+
+  it("refuses a pickup more than a year ahead", () => {
+    expect(firstError("2027-12-06T09:45")).toBeNull();
+    expect(firstError("2027-12-06T10:15")).toMatch(/up to a year ahead/);
+    expect(firstError("2099-01-01T12:00")).toMatch(/up to a year ahead/);
+  });
+
+  it("refuses text that is not a date and time", () => {
+    for (const value of [
+      "tomorrow",
+      "2027-01-01",
+      "2027-01-01 12:00",
+      "2027-13-01T12:00",
+      "2027-01-01T24:00",
+      "<script>",
+    ]) {
+      expect(firstError(value), value).toBe("Enter a valid date and time");
+    }
   });
 
   it("refuses minutes that are not a quarter hour", () => {

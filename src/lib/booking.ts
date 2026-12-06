@@ -13,9 +13,32 @@ export const paymentLabels: Record<PaymentMethod, string> = {
   card: "Card, paid online",
 };
 
-const UK_PHONE = /^\+?[\d\s()-]{10,20}$/;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const FLIGHT_NUMBER = /^[A-Z\d]{2,3}\s?\d{1,4}[A-Z]?$/i;
+const PHONE_CHARACTERS = /^\+?[\d\s()-]{10,20}$/;
+// Local part, then a domain of dot-separated labels ending in a letters-only top-level domain.
+const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[a-z]{2,}$/i;
+// Airline code (two or three characters, at least one a letter), then the flight's number.
+const FLIGHT_NUMBER = /^(?=[A-Z\d]{0,2}[A-Z])[A-Z\d]{2,3}\s?\d{1,4}[A-Z]?$/i;
+// Letters in any alphabet, with the spaces, hyphens, apostrophes and dots names use.
+const NAME = /^\p{L}[\p{L}\p{M}' .’-]*$/u;
+
+/**
+ * A number the driver can ring: a UK number written from 0 (10 or 11 digits, such as
+ * 07123 456789), or any number written in international form from + or 00 (a tourist's own
+ * phone). A UK number in international form (+44) has 10 or 11 digits after the 44, without the 0.
+ */
+export function isCallablePhone(value: string) {
+  const text = value.trim();
+  if (!PHONE_CHARACTERS.test(text)) return false;
+  const digits = text.replace(/\D/g, "");
+  const international = text.startsWith("+")
+    ? digits
+    : digits.startsWith("00")
+      ? digits.slice(2)
+      : null;
+  if (international === null) return /^0[1-9]\d{8,9}$/.test(digits);
+  if (international.startsWith("44")) return /^44[1-9]\d{8,9}$/.test(international);
+  return /^[1-9]\d{7,14}$/.test(international);
+}
 
 /** Only the fields the driver needs. Flight number and notes are optional. */
 export const customerSchema = z.object({
@@ -25,16 +48,18 @@ export const customerSchema = z.object({
       z.trim(),
       z.minLength(2, "Enter your full name"),
       z.maxLength(80, "Keep your name under 80 characters"),
+      z.regex(NAME, "Enter your name in letters"),
     ),
-  phone: z.string().check(
-    z.trim(),
-    z.minLength(1, "Enter your mobile number"),
-    z.regex(UK_PHONE, "Enter a valid mobile number, e.g. 07123 456789"),
-    z.refine(
-      (value) => value.replace(/\D/g, "").length >= 10,
-      "Enter a valid mobile number, e.g. 07123 456789",
+  phone: z
+    .string()
+    .check(
+      z.trim(),
+      z.minLength(1, "Enter your mobile number"),
+      z.refine(
+        isCallablePhone,
+        "Enter a valid mobile number, e.g. 07123 456789 or +44 7123 456789",
+      ),
     ),
-  ),
   email: z
     .string()
     .check(

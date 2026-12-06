@@ -19,6 +19,8 @@ const ADDRESS_SEARCH_DOWN =
 
 /** Shortcuts under an empty field: one tap fills the search with the place. */
 const QUICK_PICKS = ["Manchester Airport"];
+// The start of a UK postcode, too short to find one address: "SK1", "SK1 3".
+const PART_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?(?:\s*\d[A-Z]?)?$/i;
 
 export const fieldClass =
   "min-h-13 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base transition-[border-color,box-shadow] duration-200 outline-hidden can-hover:hover:border-foreground/50 focus:border-primary focus:ring-4 focus:ring-primary/15 motion-reduce:transition-none [&>option]:text-foreground aria-invalid:border-destructive";
@@ -65,7 +67,15 @@ export function AddressField({
   });
   const inputRef = useRef<HTMLInputElement>(null);
   const sessionRef = useRef("");
+  // Set by a quick pick: its first result is taken at once, so one tap fills the field.
+  const quickPickRef = useRef("");
   const listId = `${id}-list`;
+
+  // The latest onChange, read by the search without restarting it when the parent re-renders.
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
 
   // A place set from outside (the swap button) shows its label. Clearing comes from typing here.
   useEffect(() => {
@@ -100,7 +110,20 @@ export function AddressField({
           setSearchError(data.error || ADDRESS_SEARCH_DOWN);
           return;
         }
-        setSuggestions(data.suggestions || []);
+        const found = data.suggestions || [];
+        const quickPick = quickPickRef.current;
+        quickPickRef.current = "";
+        if (quickPick === text && found[0]?.label.startsWith(quickPick)) {
+          const [first] = found;
+          setQuery(first.label);
+          setOpen(false);
+          setActive(-1);
+          sessionRef.current = "";
+          setSuggestions([]);
+          onChangeRef.current(first);
+          return;
+        }
+        setSuggestions(found);
         setActive(-1);
       } catch {
         // Offline or no answer. The browser's own text ("Failed to fetch") means nothing here.
@@ -290,6 +313,7 @@ export function AddressField({
               key={pick}
               type="button"
               onClick={() => {
+                quickPickRef.current = pick;
                 type(pick);
                 inputRef.current?.focus();
               }}
@@ -307,7 +331,9 @@ export function AddressField({
           ? "Searching addresses"
           : searchError ||
             (noMatches
-              ? "No addresses found"
+              ? PART_POSTCODE.test(query.trim())
+                ? "Keep typing the whole postcode"
+                : "No addresses found"
               : listOpen
                 ? `${suggestions.length} addresses found`
                 : "")}
@@ -315,7 +341,9 @@ export function AddressField({
       {searchError && <p className="mt-2 text-sm text-destructive">{searchError}</p>}
       {noMatches && (
         <p className="mt-2 text-sm text-muted-foreground">
-          No matching UK address found. Check the spelling or try a postcode.
+          {PART_POSTCODE.test(query.trim())
+            ? "Keep typing the whole postcode, for example SK1 3UA."
+            : "No matching UK address found. Check the spelling or try a postcode."}
         </p>
       )}
       {!place &&

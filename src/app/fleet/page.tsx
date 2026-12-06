@@ -5,6 +5,7 @@ import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { photoCredits, VehiclePhoto } from "@/components/vehicle-photo";
 import { fleet } from "@/config/content";
+import { POSTCODE_DATA_CREDIT } from "@/lib/postcodes";
 import { cn, pageMetadata } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata(
@@ -117,7 +118,7 @@ export default function FleetPage() {
       >
         <div className="container-page text-sm text-muted-foreground">
           <h2 id="photo-credits-heading" className="font-heading font-bold text-foreground">
-            Photo credits
+            Photo and data credits
           </h2>
           <p className="mt-2 max-w-prose">
             The photos show an example car of each class. The car that collects you may be a
@@ -137,6 +138,26 @@ export default function FleetPage() {
               </li>
             ))}
           </ul>
+          <h3 className="mt-6 font-heading font-bold text-foreground">Address and route data</h3>
+          <p className="mt-2 max-w-prose">
+            Postcodes and towns come from{" "}
+            <a href="https://postcodes.io" rel="noopener" className="link-underline">
+              postcodes.io
+            </a>
+            . {POSTCODE_DATA_CREDIT} Street addresses and road distances come from{" "}
+            <a href="https://openrouteservice.org" rel="noopener" className="link-underline">
+              openrouteservice.org
+            </a>{" "}
+            by HeiGIT, with map data ©{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              rel="noopener"
+              className="link-underline"
+            >
+              OpenStreetMap contributors
+            </a>
+            .
+          </p>
         </div>
       </section>
     </main>

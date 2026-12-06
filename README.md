@@ -40,7 +40,7 @@ built ahead of time, so redeploy after changing them.
 | Setting                                               | Needed for                         |
 | ----------------------------------------------------- | ---------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`                                | Always (the live domain)           |
-| `GOOGLE_MAPS_API_KEY` (or the free `ORS_API_KEY`)     | Address search and road miles      |
+| `ORS_API_KEY` (free, no card)                         | Street search and road miles       |
 | `RESEND_API_KEY`, `BOOKING_FROM_EMAIL`, `OWNER_EMAIL` | Booking emails to owner + customer |
 | `CALLMEBOT_PHONE`, `CALLMEBOT_API_KEY`                | WhatsApp alert to the owner        |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`          | Card payments (optional)           |
@@ -51,31 +51,34 @@ development with no channels set, each booking is printed in the server log inst
 
 ## Running costs: keeping it free
 
-Every service the site uses has a free plan that covers a small taxi firm. None needs a monthly
-fee; only card payments cost anything, and that is taken from each payment, not billed.
+Apart from hosting and the domain, nothing here costs money, and **no service needs a card**.
+Only card payments cost anything, and Stripe takes that from each payment; nothing is billed.
 
-| Service                    | Free allowance                                 | What happens past it                         |
-| -------------------------- | ---------------------------------------------- | -------------------------------------------- |
-| Google Places autocomplete | 10,000 searches a month                        | The site switches to OpenRouteService (free) |
-| Google Routes              | 10,000 routes a month                          | Same: ORS when both places came from ORS     |
-| OpenRouteService           | 1,000 searches and 2,000 routes a day, no card | Searches pause until the next day            |
-| Resend email               | 3,000 emails a month (100 a day)               | Emails pause; WhatsApp alerts still go       |
-| CallMeBot WhatsApp         | Free                                           | —                                            |
-| Stripe card payments       | No monthly fee; about 1.5% + 20p per UK card   | —                                            |
+| Service                          | What it does here                                                 | Free allowance, no card                      | Past the allowance                                                                     |
+| -------------------------------- | ----------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| postcodes.io                     | Postcodes and towns                                               | No key, no account, no set limit             | —                                                                                      |
+| Built in                         | Manchester, Liverpool, Leeds airports, Piccadilly and Lime Street | No lookup at all                             | —                                                                                      |
+| OpenRouteService (`ORS_API_KEY`) | Street addresses and road miles                                   | 1,000 searches and 2,000 routes a day        | Street search pauses (postcodes and towns still work); routes ask the customer to call |
+| Resend email                     | Booking emails                                                    | 3,000 a month (100 a day)                    | Emails pause; WhatsApp alerts still go                                                 |
+| CallMeBot WhatsApp               | Owner alert                                                       | Free                                         | —                                                                                      |
+| Stripe card payments             | Card payment                                                      | No monthly fee; about 1.5% + 20p per UK card | —                                                                                      |
 
-The site never spends more than 300 Google searches and 300 Google routes a day per server
-(31 × 300 = 9,300 a month, inside the 10,000), then uses OpenRouteService. Because Vercel can run
-more than one server, also set the hard cap in Google itself, so a bill is impossible:
+The site keeps itself under the OpenRouteService allowance (at most 800 street searches and 1,500
+routes a day per server, and the same search or route is answered from memory).
 
-1. Google Cloud Console → APIs & Services → **Places API (New)** → Quotas: set the daily request
-   limit for Autocomplete to **300**.
-2. Same for **Routes API**: set the daily limit for ComputeRoutes to **300**.
-3. Billing → Budgets & alerts: add a budget of **£1** with email alerts, so any charge is noticed
-   at once.
-4. Restrict the key (Credentials → the key) to those two APIs only.
+To get the OpenRouteService key: sign up at openrouteservice.org with an email (no card), open the
+dashboard, copy the key and set it as `ORS_API_KEY` in the hosting settings.
 
-Without a Google key at all, the site runs on OpenRouteService alone (free, no card needed); UK
-house-number results are a little less complete than Google's.
+**Google Maps is not used.** Google needs a card on a Google Cloud billing account even inside its
+free allowance, so it is off unless `MAPS_PROVIDER=google` is set on purpose. If the client ever
+chooses it, set the Google Cloud daily quotas (Places Autocomplete 300, Routes ComputeRoutes 300)
+and a £1 budget alert first; the site then also caps itself at 300 of each a day and sends
+postcodes to postcodes.io, never to Google.
+
+Postcode and town data: Contains OS data © Crown copyright and database right. Contains Royal Mail
+data © Royal Mail copyright and database right. Contains National Statistics data © Crown
+copyright and database right. The site shows this on `/fleet#photo-credits`, linked under the
+booking form.
 
 ## Security
 
@@ -83,7 +86,12 @@ house-number results are a little less complete than Google's.
   is told about a card booking only after Stripe confirms the payment (signed webhook, amount
   checked against the booking).
 - Prices are worked out on the server from a signed distance; the browser cannot change a price,
-  an address or the miles.
+  an address or the miles. Tests check every class's price to the penny for every distance from
+  0 to 1,000 miles against the client's tariff.
+- Every field is checked again on the server: name in letters, a mobile number that can be rung
+  (UK or international), a real email, a flight number in airline form, a pickup at least 2 hours
+  and at most a year ahead, enough seats for the passengers, and a car from the list. A wrong
+  value is refused with a message; nothing is booked or sent.
 - Bookings, quotes and address searches are refused when sent from another website, and each is
   rate limited per visitor.
 - All keys are server-only (never sent to the browser). Strict security headers (CSP, HSTS,

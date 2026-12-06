@@ -149,10 +149,18 @@ export const services: readonly Service[] = [
     tellUs: [
       "Pickup or drop-off address",
       "Date and time",
-      "Terminal",
       "Passengers and luggage",
-      "Flight number for airport pickups",
+      "Flight number for airport pickups, so we go to the right terminal",
     ],
+  },
+  {
+    id: "town-to-town",
+    title: "Town to town",
+    summary: "Any address or postcode to any other.",
+    description:
+      "Not flying? We drive from any address or postcode to any other, such as Manchester to Liverpool or Leeds.",
+    body: `Not every trip starts or ends at the airport. We drive from any address or postcode to any other, such as Manchester to Liverpool or Leeds. Put both addresses in the booking form and you see the price for every car before you book: one price for the first ${FIXED_MILES} miles, then a rate for each mile after that.`,
+    tellUs: ["Pickup and drop-off address or postcode", "Date and time", "Passengers and luggage"],
   },
   {
     id: "meet-and-greet",
@@ -160,7 +168,7 @@ export const services: readonly Service[] = [
     summary: "Your driver waits in the arrivals hall.",
     description: "Your driver waits for you in the arrivals hall, so there is no car park to find.",
     body: "Your driver waits for you in the arrivals hall, so you do not have to find the car park on your own. We monitor your flight, so the driver is there for when you actually land, not the original schedule. Waiting time arrangements are confirmed when you book.",
-    tellUs: ["Flight number", "Terminal", "Passengers and luggage"],
+    tellUs: ["Flight number", "Passengers and luggage"],
   },
   {
     id: "child-seats",

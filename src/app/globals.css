@@ -461,6 +461,21 @@
   }
 }
 
+/* Hero headline lines rise from behind their mask (see MaskLine). Reduced motion shows them at once. */
+@keyframes mask-up {
+  from {
+    translate: 0 110%;
+  }
+}
+
+@utility mask-up {
+  animation: mask-up 400ms var(--ease-out-quart) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Area name marquee: two identical tracks slide by exactly one track width, so the loop is seamless. */
 @keyframes marquee {
   to {
