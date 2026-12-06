@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 
-import { AskAboutVehicle, FleetHelp } from "@/components/fleet-section";
+import { BookVehicle, FleetHelp, VehiclePriceLine } from "@/components/fleet-section";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
-import { VehiclePhoto } from "@/components/vehicle-photo";
+import { photoCredits, VehiclePhoto } from "@/components/vehicle-photo";
 import { fleet } from "@/config/content";
+import { POSTCODE_DATA_CREDIT } from "@/lib/postcodes";
 import { cn, pageMetadata } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata(
   "/fleet",
   "Fleet: Saloon, Estate, Executive and Minibus",
-  "Choose a saloon, estate, executive car or minibus for your Manchester Airport transfer. Passengers and luggage for each, with an estimated price before you book.",
+  "Saloon, estate, executive car or minibus. Passengers, luggage, the cars in each class and their prices, with your full price shown before you book online.",
 );
 
 export default function FleetPage() {
@@ -42,13 +43,13 @@ export default function FleetPage() {
                     imageFirst ? "lg:col-start-1" : "lg:col-start-6",
                   )}
                 >
-                  <div className="flex aspect-[3/2] items-center rounded-lg bg-muted px-[6%]">
+                  <div className="overflow-hidden rounded-lg">
                     <VehiclePhoto
                       vehicle={vehicle.slug}
                       priority={index === 0}
-                      // 88% of the box (6% padding each side): the full container below lg, 7 of
-                      // 12 columns from lg, capped by the 1280px container.
-                      sizes="(min-width: 1280px) 596px, (min-width: 1024px) calc(51.4vw - 61px), (min-width: 768px) calc(88vw - 56px), calc(88vw - 35px)"
+                      // The full container below lg, 7 of 12 columns from lg, capped by the
+                      // 1280px container.
+                      sizes="(min-width: 1280px) 677px, (min-width: 1024px) calc(58.4vw - 70px), (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)"
                     />
                   </div>
                 </Reveal>
@@ -59,10 +60,7 @@ export default function FleetPage() {
                     imageFirst ? "lg:col-start-9" : "lg:col-start-1",
                   )}
                 >
-                  <p className="eyebrow text-muted-foreground tabular-nums">
-                    {String(index + 1).padStart(2, "0")} / {String(fleet.length).padStart(2, "0")}
-                  </p>
-                  <h2 id={`vehicle-${vehicle.slug}`} className="mt-4 type-h2">
+                  <h2 id={`vehicle-${vehicle.slug}`} className="type-h2">
                     {vehicle.name}
                   </h2>
                   <p className="mt-2 text-muted-foreground">{vehicle.example}</p>
@@ -81,7 +79,12 @@ export default function FleetPage() {
                       </dd>
                     </div>
                   </dl>
-                  <AskAboutVehicle name={vehicle.name} className="mt-3" />
+                  <VehiclePriceLine
+                    fromPrice={vehicle.fromPrice}
+                    perMile={vehicle.perMile}
+                    className="mt-4"
+                  />
+                  <BookVehicle name={vehicle.name} className="mt-1" />
                 </Reveal>
               </article>
             );
@@ -100,12 +103,62 @@ export default function FleetPage() {
               travelling and how many cases you have.
             </p>
             <p className="mt-5 text-muted-foreground">
-              We send the vehicle you choose, or one of a similar size. You see an estimated price
-              before you book.
+              We send a car from the class you book, and you can say which car you prefer. You see
+              the full price before you book.
             </p>
             <FleetHelp className="mt-8 border-t pt-6" />
           </div>
         </Reveal>
+      </section>
+
+      <section
+        id="photo-credits"
+        aria-labelledby="photo-credits-heading"
+        className="scroll-mt-24 border-t py-10"
+      >
+        <div className="container-page text-sm text-muted-foreground">
+          <h2 id="photo-credits-heading" className="font-heading font-bold text-foreground">
+            Photo and data credits
+          </h2>
+          <p className="mt-2 max-w-prose">
+            The photos show an example car of each class. The car that collects you may be a
+            different make, model or colour from the same class.
+          </p>
+          <ul className="mt-3 grid max-w-prose gap-1.5">
+            {photoCredits.map((credit) => (
+              <li key={credit.source}>
+                <a href={credit.source} rel="noopener" className="link-underline">
+                  {credit.title}
+                </a>{" "}
+                by {credit.author},{" "}
+                <a href={credit.license.url} rel="noopener license" className="link-underline">
+                  {credit.license.name}
+                </a>
+                , {credit.changes}.
+              </li>
+            ))}
+          </ul>
+          <h3 className="mt-6 font-heading font-bold text-foreground">Address and route data</h3>
+          <p className="mt-2 max-w-prose">
+            Postcodes and towns come from{" "}
+            <a href="https://postcodes.io" rel="noopener" className="link-underline">
+              postcodes.io
+            </a>
+            . {POSTCODE_DATA_CREDIT} Street addresses and road distances come from{" "}
+            <a href="https://openrouteservice.org" rel="noopener" className="link-underline">
+              openrouteservice.org
+            </a>{" "}
+            by HeiGIT, with map data ©{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              rel="noopener"
+              className="link-underline"
+            >
+              OpenStreetMap contributors
+            </a>
+            .
+          </p>
+        </div>
       </section>
     </main>
   );

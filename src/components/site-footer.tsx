@@ -46,7 +46,9 @@ export function SiteFooter() {
           >
             <Logo className="text-2xl" />
           </Link>
-          <p className="mt-3 max-w-xs">Airport taxis to and from {siteConfig.airport.name}.</p>
+          <p className="mt-3 max-w-xs">
+            Airport transfers and town-to-town taxis from {siteConfig.airport.name}.
+          </p>
         </div>
 
         <div className="col-span-2 lg:col-span-1">

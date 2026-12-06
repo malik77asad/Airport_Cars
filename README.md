@@ -1,10 +1,14 @@
 # Airport Cars
 
-Website for an airport taxi business serving Manchester Airport. Customers can get an instant fare
-and complete their booking by WhatsApp or phone; the site has no database or online payments.
+Website for a taxi business based at Manchester Airport. Customers enter any UK pickup and
+drop-off address or postcode, see the price for every car, and book online, paying by card
+(Stripe) or in cash to the driver. Each booking is emailed and WhatsApped to the owner; the
+customer gets a confirmation email. There is no database: the messages and Stripe hold the
+bookings.
 
 Built with Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4 and shadcn/ui. Site pages
-are generated at build time; quote and address-search API routes run on demand.
+are generated at build time; the address search, quote, booking and Stripe webhook API routes run
+on demand.
 
 ## Getting started
 
@@ -25,47 +29,98 @@ npm run dev
 | `npm run typecheck`    | TypeScript type check                |
 | `npm run format`       | Format all files with Prettier       |
 | `npm run format:check` | Check formatting without changing it |
-| `npm run test`         | Run pricing unit tests               |
+| `npm run test`         | Run unit and API tests               |
 
 ## Environment variables
 
-- `NEXT_PUBLIC_SITE_URL`: the public address of the site without a trailing slash (for example
-  `https://www.your-domain.co.uk`). It is used for canonical URLs, the sitemap and structured
-  data. Locally it can be `http://localhost:3000`.
-- `MAPS_PROVIDER`: `ors` (default) or `google`. Selects the server-side autocomplete and driving
-  route provider.
-- `ORS_API_KEY`: server-only OpenRouteService key, used when `MAPS_PROVIDER=ors`.
-- `GOOGLE_MAPS_API_KEY`: server-only Google key, used when `MAPS_PROVIDER=google`. It is never
-  exposed to the browser.
+Every setting is described in `.env.example`; copy it to `.env.local` for local work and add the
+same values in Vercel (Project → Settings → Environment Variables) for the live site. Pages are
+built ahead of time, so redeploy after changing them.
 
-Add values to `.env.local` for local development. A production deployment fails to build if
-`NEXT_PUBLIC_SITE_URL` is missing or points to localhost.
+| Setting                                               | Needed for                         |
+| ----------------------------------------------------- | ---------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                                | Always (the live domain)           |
+| `ORS_API_KEY` (free, no card)                         | Street search and road miles       |
+| `RESEND_API_KEY`, `BOOKING_FROM_EMAIL`, `OWNER_EMAIL` | Booking emails to owner + customer |
+| `CALLMEBOT_PHONE`, `CALLMEBOT_API_KEY`                | WhatsApp alert to the owner        |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`          | Card payments (optional)           |
 
-### OpenRouteService free key
+In production, online booking is switched off (customers are asked to call) until at least one
+owner channel, email or WhatsApp, is set up. Without the Stripe settings only cash is offered. In
+development with no channels set, each booking is printed in the server log instead.
 
-Create a free account at [openrouteservice.org](https://openrouteservice.org/) and generate an API
-key in the dashboard. Add it as `ORS_API_KEY` in `.env.local`; no Google Cloud account or credit
-card is needed for the ORS provider. The key stays on the server and is used by `/api/places` and
-`/api/quote`.
+## Running costs: keeping it free
 
-To switch to Google later, set `MAPS_PROVIDER=google` and configure `GOOGLE_MAPS_API_KEY` with
-Places and Routes API access. Both calls run on the server, so no browser key is used.
+Apart from hosting and the domain, nothing here costs money, and **no service needs a card**.
+Only card payments cost anything, and Stripe takes that from each payment; nothing is billed.
 
-## How customers get in touch
+| Service                          | What it does here                                                 | Free allowance, no card                      | Past the allowance                                                                     |
+| -------------------------------- | ----------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| postcodes.io                     | Postcodes and towns                                               | No key, no account, no set limit             | —                                                                                      |
+| Built in                         | Manchester, Liverpool, Leeds airports, Piccadilly and Lime Street | No lookup at all                             | —                                                                                      |
+| OpenRouteService (`ORS_API_KEY`) | Street addresses and road miles                                   | 1,000 searches and 2,000 routes a day        | Street search pauses (postcodes and towns still work); routes ask the customer to call |
+| Resend email                     | Booking emails                                                    | 3,000 a month (100 a day)                    | Emails pause; WhatsApp alerts still go                                                 |
+| CallMeBot WhatsApp               | Owner alert                                                       | Free                                         | —                                                                                      |
+| Stripe card payments             | Card payment                                                      | No monthly fee; about 1.5% + 20p per UK card | —                                                                                      |
 
-- **Instant quote card** (home page): the visitor chooses a direction and enters the journey in
-  clearly labelled **From** and **To** fields. Manchester Airport is fixed at the airport end;
-  its terminal selector appears in that same field. The other end uses UK-only address
-  autocomplete. A swap control reverses the direction without discarding the entered address,
-  terminal, date/time or passenger count. The server calls the configured maps provider and
-  returns an instant fare for every suitable vehicle. Selecting a vehicle opens WhatsApp with the
-  complete route (including the airport terminal) and estimated price.
+The site keeps itself under the OpenRouteService allowance (at most 800 street searches and 1,500
+routes a day per server, and the same search or route is answered from memory).
 
-## Changing rates
+To get the OpenRouteService key: sign up at openrouteservice.org with an email (no card), open the
+dashboard, copy the key and set it as `ORS_API_KEY` in the hosting settings.
 
-Vehicle fixed rates, per-mile rates, capacities and the 10-mile fixed-fare threshold are in
-`src/lib/pricing.ts`. Set `ROUND_MILES_UP` to `true` to round route miles up to the next whole
-mile, or `false` to keep the API's decimal miles.
+**Google Maps is not used.** Google needs a card on a Google Cloud billing account even inside its
+free allowance, so it is off unless `MAPS_PROVIDER=google` is set on purpose. If the client ever
+chooses it, set the Google Cloud daily quotas (Places Autocomplete 300, Routes ComputeRoutes 300)
+and a £1 budget alert first; the site then also caps itself at 300 of each a day and sends
+postcodes to postcodes.io, never to Google.
+
+Postcode and town data: Contains OS data © Crown copyright and database right. Contains Royal Mail
+data © Royal Mail copyright and database right. Contains National Statistics data © Crown
+copyright and database right. The site shows this on `/fleet#photo-credits`, linked under the
+booking form.
+
+## Security
+
+- Card details never touch this site: customers pay on Stripe's own checkout page, and the owner
+  is told about a card booking only after Stripe confirms the payment (signed webhook, amount
+  checked against the booking).
+- Prices are worked out on the server from a signed distance; the browser cannot change a price,
+  an address or the miles. Tests check every class's price to the penny for every distance from
+  0 to 1,000 miles against the client's tariff.
+- Every field is checked again on the server: name in letters, a mobile number that can be rung
+  (UK or international), a real email, a flight number in airline form, a pickup at least 2 hours
+  and at most a year ahead, enough seats for the passengers, and a car from the list. A wrong
+  value is refused with a message; nothing is booked or sent.
+- Bookings, quotes and address searches are refused when sent from another website, and each is
+  rate limited per visitor.
+- All keys are server-only (never sent to the browser). Strict security headers (CSP, HSTS,
+  no framing) are set in `next.config.ts`.
+- Customer details are kept only in the owner's email/WhatsApp and Stripe; the site has no
+  database to leak.
+
+## How booking works
+
+1. **Journey** (home page): pickup and drop-off address search (any UK address, postcode or
+   airport, with a one-tap Manchester Airport shortcut), pickup date and time (at least 2 hours
+   ahead) and passengers.
+2. **Prices**: `/api/quote` works out the road distance and returns a price for each car, plus a
+   signed quote so the price cannot be changed in the browser.
+3. **Car and details**: the customer picks a car (and, optionally, a preferred model in that
+   class), then gives name, mobile, email, optional flight number and notes, and chooses card or
+   cash.
+4. **Booking**: `/api/bookings` checks the signed quote and prices the booking again on the
+   server. Cash: the owner is messaged and the confirmation shows at once. Card: the customer pays
+   on Stripe's page; Stripe calls `/api/stripe/webhook`, the owner is messaged, and the customer
+   lands on `/booking/confirmed`.
+
+## Changing rates and cars
+
+Prices, seats, bags and the cars listed in each class are in `src/lib/pricing.ts`. Each class has
+a price for the first 10 miles (`fixed`) and a rate per mile after that (`perMile`); road miles are
+rounded up to whole miles. The fleet page and FAQ read the same file.
+
+## Contact buttons
 
 - **Large screens**: the sticky header carries the Call Now and WhatsApp buttons, so no other pair
   is shown on the page at the same time.
@@ -80,8 +135,9 @@ mile, or `false` to keep the API's decimal miles.
   Optional values are only shown on the site when they are set.
 - **Page content**: `src/config/content.ts` (services, fleet, how it works, FAQs, popular routes
   and the area pages under `/taxi-to-manchester-airport/...`).
-- **WhatsApp messages**: `src/lib/booking-search.ts` (the booking form's checks and the message
-  text it sends).
+- **Booking messages**: `src/lib/booking.ts` (the booking checks and the lines in every booking
+  message) and `src/lib/notify.ts` (email and WhatsApp sending). WhatsApp contact links:
+  `src/lib/booking-search.ts`.
 - **Colours and fonts**: `src/app/globals.css` (brand tokens) and `src/app/layout.tsx`.
 
 Quote prices are estimates for the route details shown. Waiting time or a change of route can
@@ -89,13 +145,14 @@ affect the final fare. Tolls and child seats are confirmed when booking.
 
 ## Vehicle and hero photos
 
-The four vehicle photos are `public/vehicles/saloon.webp`, `estate.webp`, `executive.webp` and
-`minibus.webp`, shown by `src/components/vehicle-photo.tsx` in the quote results, the fleet cards,
-the fleet page and the "Why" panel. They are one matched set: each file is 1200 × 526 with a
-transparent background, the same camera angle and scale, and the wheels on the same ground line.
-The empty space in each file is what keeps them aligned, so they are always shown in the same box
-with `object-fit: contain`. To replace one, keep the same canvas, scale and ground line, and do not
-crop or trim it.
+The four vehicle photos are in `public/vehicles/` (`saloon-toyota-corolla.webp`,
+`estate-skoda-octavia.webp`, `executive-bmw-5-series.webp`, `minibus-mercedes-v-class.webp`) and are
+shown by `src/components/vehicle-photo.tsx` in the quote results, the fleet cards, the fleet page and
+the "Why" panel. They are front three-quarter photos from Wikimedia Commons by Vauxford, licensed
+CC BY-SA 4.0, cropped to the same 1600 × 864 frame with every car facing left. The licence needs
+the credit, so keep the "Photo credits" section on `/fleet` (linked from the footer) in step with
+`photoCredits` in `vehicle-photo.tsx`. To use the client's own cars instead, crop each photo to
+1600 × 864, replace the file and its alt text, and remove its credit.
 
 Large screens show `public/images/hero.jpg` behind the headline (its crop is the `object-[...]`
 class in `src/components/hero.tsx`); phones and tablets show the headline on a plain dark band, so

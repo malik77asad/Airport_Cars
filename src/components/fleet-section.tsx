@@ -7,16 +7,38 @@ import { SnapCarousel } from "@/components/snap-carousel";
 import { TiltCard } from "@/components/tilt-card";
 import { VehiclePhoto } from "@/components/vehicle-photo";
 import { fleet } from "@/config/content";
-import { buildVehicleWhatsAppUrl } from "@/lib/booking-search";
+import { FIXED_MILES, formatPrice } from "@/lib/pricing";
+
+const lowestFare = Math.min(...fleet.map((vehicle) => vehicle.fromPrice));
 import { cn } from "@/lib/utils";
 
-/** The quiet per-vehicle link: opens WhatsApp with the vehicle named in the message. */
-export function AskAboutVehicle({ name, className }: { name: string; className?: string }) {
+/** The per-vehicle link to the booking form on the home page. */
+export function BookVehicle({ name, className }: { name: string; className?: string }) {
   return (
-    <ArrowLink href={buildVehicleWhatsAppUrl(name)} external className={className}>
-      Ask about this car
-      <span className="sr-only"> ({name}) on WhatsApp</span>
+    <ArrowLink href="/#booking" className={className}>
+      Book this car
+      <span className="sr-only"> ({name})</span>
     </ArrowLink>
+  );
+}
+
+/** "From £35 for the first 10 miles, then £1.80 a mile" */
+export function VehiclePriceLine({
+  fromPrice,
+  perMile,
+  className,
+}: {
+  fromPrice: number;
+  perMile: number;
+  className?: string;
+}) {
+  return (
+    <p className={cn("text-sm text-muted-foreground", className)}>
+      <span className="font-heading text-base font-extrabold text-foreground">
+        From {formatPrice(fromPrice)}
+      </span>{" "}
+      for the first {FIXED_MILES} miles, then £{perMile.toFixed(2)} a mile
+    </p>
   );
 }
 
@@ -41,14 +63,14 @@ export function FleetSection() {
       <div className="container-page">
         <Reveal className="grid-page gap-y-5 lg:items-end">
           <div className="col-span-12 lg:col-span-7">
-            <p className="badge">The fleet</p>
-            <h2 id="fleet-heading" className="mt-4 type-h2">
+            <h2 id="fleet-heading" className="type-h2">
               Pick the car that fits your luggage.
             </h2>
           </div>
           <div className="col-span-12 lg:col-span-4 lg:col-start-9">
             <p className="max-w-md type-lead text-muted-foreground">
-              We send the vehicle you choose, or one of a similar size.
+              Prices from {formatPrice(lowestFare)}. You see the full price for your journey before
+              you book.
             </p>
             <ArrowLink href="/fleet" className="mt-4">
               See the fleet
@@ -69,12 +91,12 @@ export function FleetSection() {
                     aria-labelledby={`fleet-${vehicle.slug}`}
                     className="flex h-full flex-col p-3"
                   >
-                    <div className="flex aspect-[3/2] items-center rounded-md bg-muted px-[5%]">
+                    <div className="overflow-hidden rounded-md">
                       <VehiclePhoto
                         vehicle={vehicle.slug}
-                        // 90% of the card (5% box padding) less its 12px padding: 82vw cards, 45vw
-                        // from sm, four columns from lg, capped by the 1280px container.
-                        sizes="(min-width: 1280px) 229px, (min-width: 1024px) calc(22.5vw - 59px), (min-width: 640px) calc(40.5vw - 21px), calc(73.8vw - 21px)"
+                        // The card less its 12px padding: 82vw cards, 45vw from sm, four columns
+                        // from lg, capped by the 1280px container.
+                        sizes="(min-width: 1280px) 274px, (min-width: 1024px) calc(25vw - 48px), (min-width: 640px) calc(45vw - 24px), calc(82vw - 24px)"
                       />
                     </div>
                     <div className="flex flex-1 flex-col px-3 pt-4 pb-3 sm:pt-6">
@@ -116,8 +138,13 @@ export function FleetSection() {
                       <p className="mt-5 text-muted-foreground max-sm:hidden">
                         {vehicle.description}
                       </p>
+                      <VehiclePriceLine
+                        fromPrice={vehicle.fromPrice}
+                        perMile={vehicle.perMile}
+                        className="mt-4"
+                      />
                       <div className="mt-auto pt-4">
-                        <AskAboutVehicle name={vehicle.name} className="-mb-3" />
+                        <BookVehicle name={vehicle.name} className="-mb-3" />
                       </div>
                     </div>
                   </article>

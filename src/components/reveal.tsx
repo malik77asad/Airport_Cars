@@ -97,18 +97,17 @@ type MaskLineProps = {
   delay?: number;
 };
 
-/** One line of a headline, sliding up from behind a mask on page load. */
+/**
+ * One line of a headline, sliding up from behind a mask on page load. This is plain CSS, not the
+ * motion script: the headline is the first thing on the page and may be its Largest Contentful
+ * Paint, so it starts moving as soon as the page paints instead of after the script has loaded.
+ */
 export function MaskLine({ children, className, delay = 0 }: MaskLineProps) {
   return (
     <span className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
-      <m.span
-        data-reveal
-        className={cn("block", className)}
-        initial={{ y: "110%" }}
-        animate={{ y: 0, transition: { duration: DURATION, ease: EASE_OUT, delay } }}
-      >
+      <span className={cn("block mask-up", className)} style={{ animationDelay: `${delay}s` }}>
         {children}
-      </m.span>
+      </span>
     </span>
   );
 }

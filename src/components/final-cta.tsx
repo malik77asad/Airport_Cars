@@ -20,7 +20,7 @@ type FinalCtaProps = {
  * phones it runs edge to edge and meets the footer, so no thin white band separates two dark blocks.
  */
 export function FinalCta({
-  title = "Send us your journey. We reply with a price.",
+  title = "Book online, or talk to us.",
   lead,
   whatsappUrl,
   showPhoneNumber = true,

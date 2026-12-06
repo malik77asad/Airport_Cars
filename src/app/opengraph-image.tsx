@@ -89,7 +89,7 @@ export default function OpenGraphImage() {
           {siteConfig.tagline}
         </div>
         <div style={{ marginTop: 28, fontSize: 30, color: "rgba(255, 255, 255, 0.72)" }}>
-          {`${siteConfig.airport.terminals.join(" and ")} · Open 24 hours · WhatsApp or phone`}
+          {"Postcode to postcode · Book online · Card or cash"}
         </div>
       </div>
 

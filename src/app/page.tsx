@@ -14,7 +14,7 @@ import { siteConfig } from "@/config/site";
 import { pageOpenGraph } from "@/lib/utils";
 
 const title = `${siteConfig.airport.name} Taxi Transfers | ${siteConfig.name}`;
-const description = `Taxis to and from ${siteConfig.airport.name}, ${siteConfig.airport.terminals.join(" and ")}. Send your journey on WhatsApp or call us for a quote.`;
+const description = `Taxis to and from ${siteConfig.airport.name} and anywhere in the UK. Enter any address or postcode, see your price and book online. Pay by card or cash.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -27,8 +27,9 @@ export default function HomePage() {
   return (
     <main id="main" className="flex-1">
       <Hero />
-      <WhyChooseUs />
+      {/* The cars and their prices come straight after the booking form: they are what is sold. */}
       <FleetSection />
+      <WhyChooseUs />
       <HowItWorks />
       <ServicesSection />
       <AreasSection />
@@ -42,7 +43,7 @@ export default function HomePage() {
       />
       <FinalCta
         title="Flying soon? Get your ride sorted."
-        lead="See your price above, or send us your journey and we’ll reply with a price."
+        lead="See your price and book above, or call or WhatsApp us and we will book it for you."
         showPhoneNumber={false}
         className="bg-subtle"
       />
