@@ -8,13 +8,12 @@ import { CtaPair } from "@/components/cta-buttons";
 import { Logo } from "@/components/logo";
 import { NavLink } from "@/components/nav-link";
 import { EASE_OUT } from "@/components/reveal";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { siteConfig } from "@/config/site";
 
-/* 56px rows with 20px links; the current page is blue with a dot at the end of its row. */
+/* Large rows in the display face; the current page is champagne with a dot at the end of its row. */
 const sheetLinkClass =
-  "flex min-h-14 press items-center justify-between border-b font-heading text-xl font-bold text-foreground/80 transition-[color,scale] duration-300 active:text-foreground motion-reduce:transition-none aria-[current=page]:text-accent aria-[current=page]:after:size-2 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-accent aria-[current=page]:after:content-['']";
+  "flex min-h-15 press items-center justify-between border-b py-2.5 font-heading text-[2rem] leading-tight text-foreground transition-[color,scale] duration-300 active:text-accent motion-reduce:transition-none aria-[current=page]:text-accent aria-[current=page]:after:size-2 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-accent aria-[current=page]:after:content-['']";
 
 type MobileMenuSheetProps = {
   open: boolean;
@@ -24,8 +23,8 @@ type MobileMenuSheetProps = {
 };
 
 /**
- * The full-screen menu sheet. It is loaded on its own after the page, so the dialog code is not
- * part of the first download; see MobileMenu in site-header-client.
+ * The full-screen menu. It is loaded on its own after the page, so the dialog code is not part of
+ * the first download; see MobileMenu in site-header-client.
  */
 export function MobileMenuSheet({ open, onOpenChange, trigger }: MobileMenuSheetProps) {
   return (
@@ -35,26 +34,30 @@ export function MobileMenuSheet({ open, onOpenChange, trigger }: MobileMenuSheet
         aria-describedby={undefined}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          trigger.current?.focus();
+          trigger.current?.focus({ preventScroll: true });
         }}
-        className="inset-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-background p-0 text-foreground ring-0 duration-300 motion-reduce:animate-none sm:max-w-none lg:hidden data-open:zoom-in-100 data-closed:zoom-out-100"
+        className="inset-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-night p-0 text-base on-dark ring-0 duration-300 motion-reduce:animate-none sm:max-w-none lg:hidden data-open:zoom-in-100 data-closed:zoom-out-100"
       >
         <DialogTitle className="sr-only">Menu</DialogTitle>
-        <div className="container-page flex h-(--header-height) shrink-0 items-center justify-between border-b">
-          <DialogClose asChild>
-            <Link
-              href="/"
-              aria-label={`${siteConfig.name} home`}
-              className="inline-flex h-12 items-center"
+        {/* Sits exactly where the navbar's own logo and button are, so nothing jumps on opening. */}
+        <div className="shrink-0 px-3 pt-3">
+          <div className="flex h-15 items-center justify-between pr-2 pl-4 sm:pl-5">
+            <DialogClose asChild>
+              <Link
+                href="/"
+                aria-label={`${siteConfig.name} home`}
+                className="inline-flex h-12 items-center"
+              >
+                <Logo className="text-lg max-[22rem]:text-[0.9375rem] sm:text-xl" />
+              </Link>
+            </DialogClose>
+            <DialogClose
+              aria-label="Close menu"
+              className="grid size-11 press place-items-center rounded-full bg-white/10 text-foreground transition-[background-color,scale] duration-300 hover:bg-white/20 motion-reduce:transition-none"
             >
-              <Logo className="text-xl" />
-            </Link>
-          </DialogClose>
-          <DialogClose asChild>
-            <Button variant="ghost" size="icon" className="-mr-2" aria-label="Close menu">
-              <X aria-hidden className="size-6" />
-            </Button>
-          </DialogClose>
+              <X aria-hidden className="size-5" />
+            </DialogClose>
+          </div>
         </div>
 
         <nav aria-label="Mobile" className="container-page flex-1 overflow-y-auto py-6">
@@ -63,9 +66,9 @@ export function MobileMenuSheet({ open, onOpenChange, trigger }: MobileMenuSheet
               <m.li
                 key={item.href}
                 data-reveal
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.05 + index * 0.05 }}
+                transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.05 + index * 0.05 }}
               >
                 <DialogClose asChild>
                   <NavLink href={item.href} className={sheetLinkClass}>
@@ -77,10 +80,17 @@ export function MobileMenuSheet({ open, onOpenChange, trigger }: MobileMenuSheet
           </ul>
         </nav>
 
-        <CtaPair
-          className="container-page shrink-0 border-t pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
-          buttonClassName="flex-1 justify-center"
-        />
+        <div className="container-page grid shrink-0 gap-3 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+          <DialogClose asChild>
+            <Link
+              href="/#booking"
+              className="flex h-14 press items-center justify-center rounded-full bg-champagne font-bold text-ink transition-[scale] duration-300 motion-reduce:transition-none"
+            >
+              Book a taxi
+            </Link>
+          </DialogClose>
+          <CtaPair buttonClassName="flex-1" />
+        </div>
       </DialogContent>
     </Dialog>
   );

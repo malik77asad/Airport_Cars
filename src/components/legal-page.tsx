@@ -16,13 +16,15 @@ type LegalPageProps = {
 export function LegalPage({ title, intro, children }: LegalPageProps) {
   return (
     <main id="main" className="flex-1">
-      <article className="mx-auto max-w-3xl px-gutter py-section">
-        <header className="border-b pb-8">
-          <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
-          <p className="mt-3 text-sm text-muted-foreground">Last updated: {lastUpdated}</p>
-          <p className="mt-5 text-lg text-muted-foreground">{intro}</p>
+      <article>
+        <header className="bg-night on-dark">
+          <div className="mx-auto max-w-3xl px-gutter pt-[calc(var(--header-height)+3rem)] pb-14 lg:pt-[calc(var(--header-height)+5rem)] lg:pb-20">
+            <h1 className="type-display">{title}</h1>
+            <p className="mt-5 type-lead text-foreground/85">{intro}</p>
+            <p className="mt-6 text-sm text-muted-foreground">Last updated: {lastUpdated}</p>
+          </div>
         </header>
-        <div className="text-foreground/85 [&_a]:font-medium [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-foreground [&_li]:mt-2 [&_p]:mt-4 [&_p]:leading-relaxed [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6">
+        <div className="mx-auto max-w-3xl px-gutter pt-6 pb-section text-foreground/85 lg:pt-10 [&_a]:font-medium [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-12 [&_h2]:text-2xl [&_h2]:text-foreground [&_li]:mt-2 [&_p]:mt-4 [&_p]:leading-relaxed [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-6">
           {children}
         </div>
       </article>

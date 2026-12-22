@@ -1,57 +1,46 @@
 import Link from "next/link";
 
 import { DrawLine } from "@/components/draw-line";
-import { Reveal, RevealItem, RevealList } from "@/components/reveal";
+import { RevealItem, RevealList } from "@/components/reveal";
+import { SectionHeading } from "@/components/section-heading";
 import { Button, ButtonArrow } from "@/components/ui/button";
 import { steps } from "@/config/content";
 
+/** The page's dark interval: three large numerals on one line that draws itself across. */
 export function HowItWorks() {
   return (
-    <section
-      aria-labelledby="how-it-works-heading"
-      className="relative isolate overflow-hidden bg-night section-y on-dark"
-    >
-      {/* The page's one dark band between the white sections, kept flat. */}
+    <section aria-labelledby="how-it-works-heading" className="bg-night section-y on-dark">
       <div className="container-page">
-        <Reveal className="grid-page gap-y-5 lg:items-end">
-          <div className="col-span-12 lg:col-span-7">
-            <h2 id="how-it-works-heading" className="type-h2">
-              Three steps and you’re on your way.
-            </h2>
-          </div>
-          <div className="col-span-12 lg:col-span-4 lg:col-start-9 lg:justify-self-end">
-            <Button asChild>
-              <Link href="/#booking">
-                See prices
-                <ButtonArrow />
-              </Link>
-            </Button>
-          </div>
-        </Reveal>
+        <SectionHeading id="how-it-works-heading" title="Three steps and you’re on your way.">
+          <Button asChild size="lg" className="lg:float-right">
+            <Link href="/#booking">
+              See prices
+              <ButtonArrow />
+            </Link>
+          </Button>
+        </SectionHeading>
 
         <div className="relative mt-head">
-          <DrawLine axis="x" className="absolute inset-x-[16%] top-7 hidden h-px md:block" />
-          <DrawLine axis="y" className="absolute inset-y-2 left-5 w-px md:hidden" />
-
-          {/* Phones: a compact vertical timeline. From md: three columns. */}
-          <RevealList ordered className="relative grid gap-6 md:grid-cols-3 md:gap-grid">
+          {/* Phones: down the left edge. From md: across, just under the numerals. */}
+          <DrawLine axis="y" className="absolute inset-y-3 left-0 w-px md:hidden" />
+          <DrawLine axis="x" className="absolute inset-x-0 top-30 hidden h-px md:block" />
+          <RevealList ordered className="relative grid gap-11 md:grid-cols-3 md:gap-10 lg:gap-16">
             {steps.map(({ title, description }, index) => (
-              <RevealItem
-                key={title}
-                className="grid grid-cols-[2.5rem_minmax(0,1fr)] content-start gap-x-4 md:grid-cols-1 md:justify-items-center md:text-center"
-              >
+              <RevealItem key={title} className="relative pl-7 md:pl-0">
                 <span
                   aria-hidden
-                  className="relative grid size-10 place-items-center rounded-full bg-primary font-heading text-base font-extrabold text-primary-foreground shadow-[0_0_0_4px_var(--brand-night)] md:size-14 md:text-xl md:shadow-[0_0_0_8px_var(--brand-night)]"
+                  className="absolute top-5 -left-[4.5px] size-2.5 rounded-full bg-accent md:top-[7.2rem] md:left-0"
+                />
+                <span
+                  aria-hidden
+                  className="block font-heading text-[3.25rem] leading-none text-accent md:h-30 md:text-[5.5rem]"
                 >
                   {index + 1}
                 </span>
-                <div className="pt-1.5 md:mt-6 md:pt-0">
-                  <h3 className="font-heading text-lg leading-snug font-extrabold md:type-h3">
-                    {title}
-                  </h3>
-                  <p className="mt-1 max-w-xs text-muted-foreground md:mt-3">{description}</p>
-                </div>
+                <h3 className="mt-4 font-heading text-2xl leading-snug font-normal md:mt-9 lg:text-[1.75rem]">
+                  {title}
+                </h3>
+                <p className="mt-2.5 max-w-sm text-muted-foreground">{description}</p>
               </RevealItem>
             ))}
           </RevealList>

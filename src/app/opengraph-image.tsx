@@ -14,7 +14,7 @@ import { siteConfig } from "@/config/site";
 
 // Satori cannot read CSS variables or load the site fonts, so the colours are hex values and the
 // type falls back to the generator's plain sans.
-const INK = "#0B1220";
+const INK = "#11100F";
 const BRIGHT = "#60A5FA";
 const ELECTRIC = "#1F5EFF";
 

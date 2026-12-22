@@ -30,14 +30,18 @@ export function BookingConfirmation({
   return (
     <section
       aria-labelledby="booking-confirmed-heading"
-      className="rise-in rounded-lg border border-primary/30 bg-card p-5 sm:p-8"
+      className="rise-in rounded-lg bg-card p-6 shadow-float sm:p-10"
     >
       <div className="flex items-start gap-3">
-        <CircleCheck aria-hidden className="mt-1 size-7 shrink-0 text-primary" />
+        <CircleCheck
+          aria-hidden
+          strokeWidth={1.25}
+          className="mt-0.5 size-9 shrink-0 text-accent"
+        />
         <div>
           <Heading
             id="booking-confirmed-heading"
-            className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl"
+            className="font-heading text-3xl leading-tight sm:text-4xl"
           >
             Booking confirmed
           </Heading>

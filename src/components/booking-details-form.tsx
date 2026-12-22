@@ -4,9 +4,9 @@ import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Banknote, CircleAlert, CreditCard, Lock } from "lucide-react";
 import * as z from "zod/mini";
 
-import { fieldClass } from "@/components/address-field";
+import { fieldClass, fieldLabelClass } from "@/components/address-field";
 import type { QuoteFare, QuoteResult } from "@/components/quote-results";
-import { ButtonArrow } from "@/components/ui/button";
+import { Button, ButtonArrow } from "@/components/ui/button";
 import {
   customerSchema,
   paymentLabels,
@@ -44,11 +44,13 @@ function Field({
 }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <label htmlFor={id} className="mb-2 block text-sm font-semibold">
-        {label}
-        {optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
-      </label>
-      {children}
+      <div className="relative">
+        <label htmlFor={id} className={fieldLabelClass}>
+          {label}
+          {optional && " (optional)"}
+        </label>
+        {children}
+      </div>
       {error && (
         <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 text-sm text-destructive">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -198,7 +200,7 @@ export function BookingDetailsForm({
       className="grid grid-cols-1 gap-5"
     >
       <div>
-        <h4 id={`${id}-title`} className="font-heading text-lg font-extrabold">
+        <h4 id={`${id}-title`} className="font-heading text-2xl">
           Your details
         </h4>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -232,7 +234,7 @@ export function BookingDetailsForm({
         </fieldset>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field id={`${id}-name`} label="Full name" error={errors.name} className="sm:col-span-2">
           <input
             {...inputProps("name")}
@@ -282,7 +284,10 @@ export function BookingDetailsForm({
             maxLength={400}
             placeholder="Child seat, extra luggage, door number"
             onChange={(event) => update("notes", event.target.value)}
-            className={cn(fieldClass, "field-sizing-content max-h-40 py-3.5")}
+            className={cn(
+              fieldClass,
+              "block field-sizing-content h-auto max-h-44 min-h-17 resize-none pt-8 pb-3 leading-snug",
+            )}
           />
         </Field>
       </div>
@@ -295,7 +300,7 @@ export function BookingDetailsForm({
             .map(({ value, icon: Icon, hint }) => (
               <label
                 key={value}
-                className="flex min-h-16 cursor-pointer items-center gap-3 rounded-md border bg-background px-4 py-3 transition-colors select-none has-checked:border-primary has-checked:ring-1 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring can-hover:hover:not-has-checked:border-foreground/40"
+                className="flex min-h-18 cursor-pointer items-center gap-3.5 rounded-md border border-input/55 bg-card px-4 py-3 transition-colors select-none has-checked:border-primary has-checked:ring-1 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring can-hover:hover:not-has-checked:border-foreground/40"
               >
                 <input
                   type="radio"
@@ -305,7 +310,7 @@ export function BookingDetailsForm({
                   onChange={() => setPayment(value)}
                   className="size-4 accent-primary"
                 />
-                <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                <Icon aria-hidden strokeWidth={1.5} className="size-6 shrink-0 text-accent" />
                 <span className="leading-tight">
                   <span className="block font-semibold">{paymentLabels[value]}</span>
                   <span className="block text-sm text-muted-foreground">{hint}</span>
@@ -326,11 +331,7 @@ export function BookingDetailsForm({
       )}
 
       <div className="grid grid-cols-1 gap-3">
-        <button
-          type="submit"
-          disabled={submitting}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-md bg-primary px-7 text-lg font-bold text-primary-foreground transition-colors select-none hover:bg-primary-hover disabled:cursor-progress disabled:opacity-80"
-        >
+        <Button type="submit" size="lg" disabled={submitting} className="w-full text-lg">
           {submitting
             ? payment === "card"
               ? "Opening secure payment…"
@@ -339,7 +340,7 @@ export function BookingDetailsForm({
               ? `Pay ${price} and book`
               : `Book now, pay ${price} in cash`}
           {!submitting && <ButtonArrow />}
-        </button>
+        </Button>
         <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
           <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
           <span>

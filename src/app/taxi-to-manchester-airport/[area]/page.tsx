@@ -86,14 +86,14 @@ export default async function AreaPage({ params }: AreaPageProps) {
             purpose={`about a taxi from ${area.area}`}
           />
         </div>
-        <dl className="mt-head grid border-t border-border sm:auto-cols-fr sm:grid-flow-col">
+        <dl className="mt-head grid border-t border-foreground/20 sm:auto-cols-fr sm:grid-flow-col">
           {facts.map(({ label, value }) => (
             <div
               key={label}
-              className="border-b border-border py-6 sm:border-b-0 sm:px-8 sm:not-last:border-r sm:first:pl-0"
+              className="border-b border-foreground/20 py-4.5 sm:border-b-0 sm:border-foreground/20 sm:px-8 sm:pt-6 sm:pb-0 sm:not-last:border-r sm:first:pl-0"
             >
-              <dt className="eyebrow text-muted-foreground">{label}</dt>
-              <dd className="mt-2 font-heading type-h3">{value}</dd>
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="mt-1 font-heading text-xl leading-snug lg:text-2xl">{value}</dd>
             </div>
           ))}
         </dl>
@@ -101,21 +101,18 @@ export default async function AreaPage({ params }: AreaPageProps) {
 
       <section aria-labelledby="notes-heading" className="section-y">
         <div className="container-page grid-page gap-y-head">
-          <Reveal className="col-span-12 lg:col-span-4">
+          <Reveal className="col-span-12 lg:col-span-5">
             <h2 id="notes-heading" className="type-h2">
               Getting to the airport from {area.area}
             </h2>
           </Reveal>
-          <RevealList ordered className="col-span-12 border-b lg:col-span-7 lg:col-start-6">
+          <RevealList ordered className="col-span-12 border-b lg:col-span-6 lg:col-start-7">
             {area.notes.map((note, index) => (
               <RevealItem
                 key={note}
                 className="grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-x-3 border-t py-6 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-x-6 lg:py-8"
               >
-                <span
-                  aria-hidden
-                  className="font-heading type-lead text-muted-foreground tabular-nums"
-                >
+                <span aria-hidden className="font-heading text-2xl leading-none text-accent">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <p className="type-lead">{note}</p>
@@ -132,25 +129,25 @@ export default async function AreaPage({ params }: AreaPageProps) {
         className="bg-subtle"
       />
 
-      <section aria-labelledby="nearby-heading" className="border-t section-y">
+      <section aria-labelledby="nearby-heading" className="py-16 lg:py-24">
         <div className="container-page grid-page gap-y-4 lg:items-center">
           <h2 id="nearby-heading" className="col-span-12 type-h3 lg:col-span-3">
             Nearby areas
           </h2>
-          <ul className="col-span-12 flex flex-wrap gap-x-8 gap-y-2 lg:col-span-9">
+          <ul className="col-span-12 grid gap-3 sm:flex sm:flex-wrap lg:col-span-9">
             {nearby.map((other) => (
               <li key={other.slug}>
                 <Link
                   href={areaPath(other.slug)}
-                  className="group/nearby inline-flex min-h-12 items-center gap-2"
+                  className="group/nearby flex min-h-12 press items-center gap-2.5 rounded-full bg-card px-5 py-2 leading-snug ring-1 ring-border transition-[box-shadow,scale] duration-300 hover:ring-foreground/40 motion-reduce:transition-none"
                 >
                   <span className="link-underline font-semibold">Taxi from {other.area}</span>
-                  <span className="text-sm whitespace-nowrap text-muted-foreground">
+                  <span className="text-sm whitespace-nowrap text-muted-foreground max-sm:ml-auto">
                     {other.approxTime}
                   </span>
                   <ArrowRight
                     aria-hidden
-                    className="size-4 transition-transform duration-300 ease-out-quart group-hover/nearby:translate-x-1 motion-reduce:transition-none"
+                    className="size-4 shrink-0 transition-transform duration-300 ease-out-quart group-hover/nearby:translate-x-1 motion-reduce:transition-none"
                   />
                 </Link>
               </li>

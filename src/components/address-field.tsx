@@ -22,8 +22,18 @@ const QUICK_PICKS = ["Manchester Airport"];
 // The start of a UK postcode, too short to find one address: "SK1", "SK1 3".
 const PART_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?(?:\s*\d[A-Z]?)?$/i;
 
-export const fieldClass =
-  "min-h-13 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base transition-[border-color,box-shadow] duration-200 outline-hidden can-hover:hover:border-foreground/50 focus:border-primary focus:ring-4 focus:ring-primary/15 motion-reduce:transition-none [&>option]:text-foreground aria-invalid:border-destructive";
+/*
+ * Every field in the reservation form is one tall box with its label inside, at the top. The
+ * label sits over the field (fieldLabelClass) and the field's own padding leaves room for it.
+ */
+export const fieldBoxClass =
+  "h-17 w-full min-w-0 rounded-md border border-input/55 bg-background/60 transition-[border-color,background-color,box-shadow] duration-200 motion-reduce:transition-none";
+export const fieldClass = cn(
+  fieldBoxClass,
+  "px-4 pt-6 text-base outline-hidden can-hover:hover:border-foreground/45 focus:border-foreground focus:bg-card focus:ring-4 focus:ring-champagne/35 aria-invalid:border-destructive [&>option]:text-foreground",
+);
+export const fieldLabelClass =
+  "pointer-events-none absolute top-2.5 left-4 z-10 text-[0.8125rem] leading-5 font-medium text-muted-foreground";
 
 function newSessionToken() {
   return typeof crypto.randomUUID === "function"
@@ -218,15 +228,16 @@ export function AddressField({
 
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-2 block text-sm font-semibold">
-        {label}
-      </label>
       <div className="relative">
+        <label htmlFor={id} className={cn(fieldLabelClass, "left-12.5")}>
+          {label}
+        </label>
         <MapPin
           aria-hidden
+          strokeWidth={1.5}
           className={cn(
-            "pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2",
-            place ? "text-primary" : "text-muted-foreground",
+            "pointer-events-none absolute top-1/2 left-4 z-10 size-5.5 -translate-y-1/2 transition-colors",
+            place ? "text-foreground" : "text-accent",
           )}
         />
         <input
@@ -248,7 +259,7 @@ export function AddressField({
           maxLength={200}
           placeholder={placeholder}
           disabled={disabled}
-          className={cn(fieldClass, "pr-11 pl-11", place && "font-semibold")}
+          className={cn(fieldClass, "pr-12 pl-12.5 text-ellipsis", place && "font-semibold")}
         />
         {loading ? (
           <LoaderCircle
@@ -264,7 +275,7 @@ export function AddressField({
                 type("");
                 inputRef.current?.focus();
               }}
-              className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="absolute top-1/2 right-1.5 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <X aria-hidden className="size-4" />
             </button>
@@ -276,8 +287,8 @@ export function AddressField({
             role="listbox"
             aria-label={`${label} suggestions`}
             className={cn(
-              "absolute inset-x-0 z-50 overflow-auto rounded-md border bg-background p-1 shadow-heavy",
-              placement.side === "above" ? "bottom-full mb-1" : "top-full mt-1",
+              "absolute inset-x-0 z-50 overflow-auto rounded-md border bg-card p-1.5 shadow-float",
+              placement.side === "above" ? "bottom-full mb-2" : "top-full mt-2",
             )}
             style={{ maxHeight: placement.maxHeight }}
           >
@@ -291,13 +302,17 @@ export function AddressField({
                   role="option"
                   aria-selected={active === index}
                   className={cn(
-                    "flex min-h-11 cursor-pointer items-start gap-2.5 rounded px-3 py-2.5 text-sm hover:bg-muted",
+                    "flex min-h-12 cursor-pointer items-start gap-3 rounded-sm px-3 py-3 text-sm leading-snug hover:bg-muted",
                     active === index && "bg-muted",
                   )}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(suggestion)}
                 >
-                  <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  <Icon
+                    aria-hidden
+                    strokeWidth={1.75}
+                    className="mt-px size-4 shrink-0 text-accent"
+                  />
                   {suggestion.label}
                 </div>
               );
@@ -317,9 +332,9 @@ export function AddressField({
                 type(pick);
                 inputRef.current?.focus();
               }}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border bg-background px-3 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="inline-flex min-h-9 items-center gap-2 rounded-full bg-muted px-3.5 text-[0.8125rem] font-medium text-foreground/80 transition-colors hover:bg-tint hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <Plane aria-hidden className="size-3.5" />
+              <Plane aria-hidden strokeWidth={1.75} className="size-3.5 text-accent" />
               {pick}
             </button>
           ))}

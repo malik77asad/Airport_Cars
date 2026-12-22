@@ -38,15 +38,18 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group/accordion-trigger flex min-h-14 flex-1 press items-center justify-between gap-6 text-left font-semibold transition-[color,scale] duration-300 active:text-accent motion-reduce:transition-none",
+          "group/accordion-trigger flex min-h-14 flex-1 press items-center justify-between gap-6 text-left transition-[color,scale] duration-300 active:text-accent motion-reduce:transition-none",
           className,
         )}
         {...props}
       >
         {children}
-        <span aria-hidden className="relative size-4 shrink-0">
-          <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-current" />
-          <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-current transition-transform duration-300 ease-out-quart group-aria-expanded/accordion-trigger:rotate-90 motion-reduce:transition-none" />
+        <span
+          aria-hidden
+          className="relative size-10 shrink-0 rounded-full border border-foreground/20 transition-colors duration-300 group-hover/accordion-trigger:border-foreground/50 group-aria-expanded/accordion-trigger:border-primary group-aria-expanded/accordion-trigger:bg-primary group-aria-expanded/accordion-trigger:text-primary-foreground motion-reduce:transition-none"
+        >
+          <span className="absolute inset-x-3 top-1/2 h-[1.5px] -translate-y-1/2 bg-current" />
+          <span className="absolute inset-y-3 left-1/2 w-[1.5px] -translate-x-1/2 bg-current transition-transform duration-400 ease-out-quart group-aria-expanded/accordion-trigger:rotate-90 motion-reduce:transition-none" />
         </span>
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>

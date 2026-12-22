@@ -32,19 +32,19 @@ export default function FaqPage() {
       />
 
       <div className="section-y">
-        <div className="container-page grid gap-section">
+        <div className="container-page grid gap-16 lg:gap-28">
           {faqGroups.map((group) => (
             <section
               key={group.title}
               aria-labelledby={groupId(group.title)}
               className="grid-page gap-y-head"
             >
-              <Reveal className="col-span-12 lg:col-span-5">
+              <Reveal className="col-span-12 lg:sticky lg:top-32 lg:col-span-4 lg:self-start">
                 <h2 id={groupId(group.title)} className="type-h2">
                   {group.title}
                 </h2>
               </Reveal>
-              <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7">
+              <Reveal className="col-span-12 lg:col-span-7 lg:col-start-6">
                 <FaqList faqs={group.faqs} />
               </Reveal>
             </section>

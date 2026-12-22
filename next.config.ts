@@ -58,6 +58,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // 90 is for the skies: their long, dark gradients show bands at 75.
+  images: { qualities: [75, 90] },
   experimental: {
     optimizePackageImports: ["radix-ui"],
   },

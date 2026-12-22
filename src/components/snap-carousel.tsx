@@ -26,11 +26,19 @@ export function SnapCarousel({ children, count, className }: SnapCarouselProps) 
     const slides = track?.firstElementChild?.children;
     if (!track || !slides) return;
 
+    // On a tablet two slides can be in view at once: the first of them counts, and the last slide
+    // counts once the row is scrolled right to its end.
+    const inView = new Set<Element>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActive([...slides].indexOf(entry.target));
+          if (entry.isIntersecting) inView.add(entry.target);
+          else inView.delete(entry.target);
         }
+        const visible = [...slides].flatMap((slide, index) => (inView.has(slide) ? [index] : []));
+        if (visible.length === 0) return;
+        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+        setActive(atEnd ? visible[visible.length - 1] : visible[0]);
       },
       { root: track, threshold: 0.6 },
     );
@@ -42,7 +50,7 @@ export function SnapCarousel({ children, count, className }: SnapCarouselProps) 
     <div className={className}>
       <div
         ref={trackRef}
-        className="-mx-gutter no-scrollbar snap-x snap-mandatory scroll-px-gutter overflow-x-auto px-gutter pt-2 pb-8 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0"
+        className="relative -mx-gutter no-scrollbar snap-x snap-mandatory scroll-px-gutter overflow-x-auto px-gutter pt-2 pb-8 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0"
       >
         {children}
       </div>

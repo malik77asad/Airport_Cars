@@ -29,7 +29,7 @@ export type QuoteResult = {
  * cars, with the booking form opening under the chosen car. They share this look: a flat panel
  * with a hairline edge.
  */
-export const quoteCardClass = "rounded-lg border bg-card p-4 sm:p-6";
+export const quoteCardClass = "rounded-lg border bg-card p-4.5 sm:p-7";
 
 /** Holds the place of the route strip and the cars while the fare is worked out. */
 export function RouteSummaryLoading() {
@@ -75,17 +75,17 @@ export function RouteSummary({ quote }: { quote: QuoteResult }) {
   return (
     <section
       aria-label="Your route"
-      className="rise-in rounded-lg border bg-card px-4 py-3 sm:px-5"
+      className="rise-in rounded-lg bg-night px-5 py-4 on-dark sm:px-7 sm:py-5"
     >
       <p className="sr-only">
         From {quote.pickup} to {quote.dropoff}.
       </p>
-      <p aria-hidden className="flex min-w-0 items-center gap-1.5 leading-snug font-extrabold">
+      <p aria-hidden className="flex min-w-0 items-center gap-2.5 text-lg leading-snug sm:text-xl">
         <span className="min-w-0 truncate font-heading">{shortPlace(quote.pickup)}</span>
-        <ArrowRight className="size-4 shrink-0" />
+        <ArrowRight strokeWidth={1.5} className="size-5 shrink-0 text-accent" />
         <span className="min-w-0 truncate font-heading">{shortPlace(quote.dropoff)}</span>
       </p>
-      <p className="text-sm text-muted-foreground tabular-nums">{facts}</p>
+      <p className="mt-1 text-sm text-muted-foreground tabular-nums">{facts}</p>
     </section>
   );
 }
@@ -123,12 +123,12 @@ export function VehicleList({
       className={cn(quoteCardClass, "rise-in [animation-delay:90ms]")}
     >
       <div className="flex items-baseline justify-between gap-4">
-        <h3 id={`${idBase}-cars`} className="font-heading text-lg font-extrabold">
+        <h3 id={`${idBase}-cars`} className="font-heading text-2xl">
           Choose your car
         </h3>
         <p className="text-sm text-muted-foreground">For {people}</p>
       </div>
-      <div role="radiogroup" aria-labelledby={`${idBase}-cars`} className="mt-2">
+      <div role="radiogroup" aria-labelledby={`${idBase}-cars`} className="mt-4">
         {fares.map((fare) => {
           const disabled = fare.passengers < quote.passengers;
           const selected = fare.vehicle === selectedVehicle;
@@ -139,10 +139,10 @@ export function VehicleList({
             >
               <label
                 className={cn(
-                  "group flex min-h-22 items-center gap-2.5 rounded-md border border-transparent py-2.5 pr-3 pl-2 transition-colors duration-150 motion-reduce:transition-none sm:gap-3",
+                  "group flex min-h-24 items-center gap-3 rounded-md border border-transparent py-3 pr-3.5 pl-2.5 transition-colors duration-200 motion-reduce:transition-none sm:gap-5 sm:pr-5 sm:pl-4",
                   disabled
                     ? "cursor-not-allowed"
-                    : "cursor-pointer has-checked:rounded-b-none has-checked:border-primary has-checked:bg-tint/40 has-focus-visible:ring-2 has-focus-visible:ring-ring can-hover:hover:not-has-checked:bg-subtle",
+                    : "cursor-pointer has-checked:rounded-b-none has-checked:border-primary has-checked:bg-subtle/60 has-focus-visible:ring-2 has-focus-visible:ring-ring can-hover:hover:not-has-checked:bg-subtle/60",
                 )}
               >
                 <input
@@ -168,20 +168,20 @@ export function VehicleList({
                     className="size-3 text-primary-foreground opacity-0 group-has-checked:opacity-100"
                   />
                 </span>
-                <span aria-hidden className="w-18 shrink-0 overflow-hidden rounded-sm sm:w-28">
+                <span aria-hidden className="w-20 shrink-0 sm:w-36">
                   <VehiclePhoto
                     vehicle={fare.vehicle}
                     decorative
-                    sizes="(min-width: 640px) 112px, 72px"
+                    sizes="(min-width: 640px) 144px, 80px"
                     className={cn(disabled && "opacity-40 grayscale")}
                   />
                 </span>
                 {/* The price shares the name's line, so the cars and seats get the full width. */}
                 <span className="min-w-0 flex-1 leading-5">
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className="font-heading font-extrabold">{fare.name}</span>
+                    <span className="font-heading text-xl leading-tight">{fare.name}</span>
                     {!disabled && (
-                      <span className="font-heading text-lg font-extrabold tabular-nums">
+                      <span className="font-heading text-2xl leading-tight">
                         {formatPrice(fare.price)}
                       </span>
                     )}
@@ -197,7 +197,7 @@ export function VehicleList({
                 </span>
               </label>
               {selected && selectedFare && (
-                <div className="rise-in rounded-b-md border-x border-b border-primary bg-subtle p-3 sm:p-5">
+                <div className="rise-in rounded-b-md border-x border-b border-primary bg-subtle/60 p-3.5 sm:p-6">
                   {renderBooking(selectedFare)}
                 </div>
               )}

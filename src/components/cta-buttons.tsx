@@ -7,14 +7,13 @@ import { cn } from "@/lib/utils";
 /*
  * Every Call and WhatsApp button on the site is the same thing: a hairline pill with the brand
  * mark straight on it (no box around the icon) and a label. The phone mark is in the accent; the
- * WhatsApp mark is in the whatsapp-mark green, #1c9f4d on light backgrounds (3:1 or better) and
+ * WhatsApp mark is in the whatsapp-mark green, #178a42 on light backgrounds (3:1 or better) and
  * #25d366 on the dark bands, where on-dark switches the token. Text and hairline take the
- * surrounding foreground, so one button works on white, on the subtle grey and on the dark
- * bands alike.
+ * surrounding foreground, so one button works on ivory, on the deeper stone and on the
+ * dark bands alike.
  *
  * Sizes: sm (44px) for the desktop header, md (48px) for the page content, the booking card and
- * the mobile menu. The one solid button is the main booking action under a chosen car (see
- * quote-results), built from solidWhatsAppClass.
+ * the mobile menu.
  */
 type ButtonSize = "sm" | "md";
 
@@ -30,10 +29,6 @@ export function contactPillClass(size: ButtonSize) {
     sizeClass[size],
   );
 }
-
-/** The solid main booking action: WhatsApp green with ink text and an ink mark (9.3:1). */
-export const solidWhatsAppClass =
-  "press inline-flex h-12 shrink-0 items-center justify-center gap-2.5 rounded-full bg-whatsapp px-5 font-bold whitespace-nowrap text-whatsapp-foreground transition-[background-color,scale] duration-200 ease-out-quart select-none hover:bg-[color-mix(in_oklab,var(--whatsapp),black_8%)] motion-reduce:transition-none";
 
 /** The phone mark, in the accent. */
 export function PhoneMark({ className }: { className?: string }) {
@@ -140,9 +135,4 @@ export function CtaPair({ size = "md", whatsappUrl, className, buttonClassName }
       <WhatsAppButton size={size} href={whatsappUrl} className={buttonClassName} />
     </div>
   );
-}
-
-/** The desktop header's pair: the same pills at 44px. */
-export function HeaderContactLinks({ className }: { className?: string }) {
-  return <CtaPair size="sm" className={cn("flex-nowrap gap-2", className)} />;
 }

@@ -27,14 +27,14 @@ export default function FleetPage() {
       />
 
       <section aria-label="Our vehicles" className="section-y">
-        <div className="container-page grid gap-section">
+        <div className="container-page grid gap-16 lg:gap-28">
           {fleet.map((vehicle, index) => {
             const imageFirst = index % 2 === 0;
             return (
               <article
                 key={vehicle.slug}
                 aria-labelledby={`vehicle-${vehicle.slug}`}
-                className="grid-page gap-y-6 lg:items-center"
+                className="grid-page gap-y-7 lg:items-center"
               >
                 <Reveal
                   fade={index !== 0}
@@ -43,13 +43,13 @@ export default function FleetPage() {
                     imageFirst ? "lg:col-start-1" : "lg:col-start-6",
                   )}
                 >
-                  <div className="overflow-hidden rounded-lg">
+                  <div className="flex items-end justify-center overflow-hidden rounded-lg px-[5%] pt-8 pb-5 studio lg:h-[30rem] lg:items-center lg:pt-10">
                     <VehiclePhoto
                       vehicle={vehicle.slug}
                       priority={index === 0}
-                      // The full container below lg, 7 of 12 columns from lg, capped by the
-                      // 1280px container.
-                      sizes="(min-width: 1280px) 677px, (min-width: 1024px) calc(58.4vw - 70px), (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)"
+                      // The panel's 90%: the full container below lg, 7 of 12 columns from lg,
+                      // capped by the 1280px container.
+                      sizes="(min-width: 1280px) 610px, (min-width: 1024px) 50vw, 84vw"
                     />
                   </div>
                 </Reveal>
@@ -65,16 +65,16 @@ export default function FleetPage() {
                   </h2>
                   <p className="mt-2 text-muted-foreground">{vehicle.example}</p>
                   <p className="mt-5 type-lead">{vehicle.description}</p>
-                  <dl className="mt-6 grid grid-cols-2 border-y">
-                    <div className="py-4 pr-4">
+                  <dl className="mt-7 grid grid-cols-2 border-y">
+                    <div className="py-5 pr-4">
                       <dt className="text-sm text-muted-foreground">Passengers</dt>
-                      <dd className="mt-1 font-heading type-h3 font-bold tabular-nums">
+                      <dd className="mt-1 font-heading text-[2.5rem] leading-none">
                         {vehicle.passengers}
                       </dd>
                     </div>
-                    <div className="border-l py-4 pl-6">
+                    <div className="border-l py-5 pl-6">
                       <dt className="text-sm text-muted-foreground">Bags</dt>
-                      <dd className="mt-1 font-heading type-h3 font-bold tabular-nums">
+                      <dd className="mt-1 font-heading text-[2.5rem] leading-none">
                         {vehicle.bags}
                       </dd>
                     </div>
@@ -82,9 +82,9 @@ export default function FleetPage() {
                   <VehiclePriceLine
                     fromPrice={vehicle.fromPrice}
                     perMile={vehicle.perMile}
-                    className="mt-4"
+                    className="mt-6"
                   />
-                  <BookVehicle name={vehicle.name} className="mt-1" />
+                  <BookVehicle name={vehicle.name} className="mt-6" />
                 </Reveal>
               </article>
             );
@@ -92,7 +92,7 @@ export default function FleetPage() {
         </div>
       </section>
 
-      <section aria-labelledby="choosing-heading" className="border-t bg-subtle section-y">
+      <section aria-labelledby="choosing-heading" className="bg-subtle section-y">
         <Reveal className="container-page grid-page gap-y-head">
           <h2 id="choosing-heading" className="col-span-12 type-h2 lg:col-span-5">
             How we choose the vehicle.
@@ -114,15 +114,16 @@ export default function FleetPage() {
       <section
         id="photo-credits"
         aria-labelledby="photo-credits-heading"
-        className="scroll-mt-24 border-t py-10"
+        className="scroll-mt-24 py-14 lg:py-20"
       >
         <div className="container-page text-sm text-muted-foreground">
-          <h2 id="photo-credits-heading" className="font-heading font-bold text-foreground">
+          <h2 id="photo-credits-heading" className="text-2xl text-foreground">
             Photo and data credits
           </h2>
           <p className="mt-2 max-w-prose">
             The photos show an example car of each class. The car that collects you may be a
-            different make, model or colour from the same class.
+            different make, model or colour from the same class. The aircraft, sky and road pictures
+            are illustrations made for this site.
           </p>
           <ul className="mt-3 grid max-w-prose gap-1.5">
             {photoCredits.map((credit) => (
@@ -138,7 +139,9 @@ export default function FleetPage() {
               </li>
             ))}
           </ul>
-          <h3 className="mt-6 font-heading font-bold text-foreground">Address and route data</h3>
+          <h3 className="mt-8 font-heading text-xl font-normal text-foreground">
+            Address and route data
+          </h3>
           <p className="mt-2 max-w-prose">
             Postcodes and towns come from{" "}
             <a href="https://postcodes.io" rel="noopener" className="link-underline">

@@ -102,7 +102,8 @@ export function FloatingContactShell({
   const hidden = overCard || inZone;
 
   return (
-    <div
+    <aside
+      aria-label="Quick contact"
       aria-hidden={hidden || undefined}
       inert={hidden}
       data-hidden={hidden ? "" : undefined}
@@ -112,6 +113,6 @@ export function FloatingContactShell({
       )}
     >
       {children}
-    </div>
+    </aside>
   );
 }

@@ -6,14 +6,14 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button press inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent font-semibold whitespace-nowrap transition-[background-color,border-color,color,box-shadow,translate,scale] duration-300 ease-out-quart select-none active:translate-y-0 active:duration-100 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:translate-y-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button press inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full border border-transparent font-semibold whitespace-nowrap transition-[background-color,border-color,color,scale] duration-300 ease-out-quart select-none active:duration-100 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
         default:
           "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover",
         outline:
-          "border-border text-foreground hover:border-foreground/40 hover:bg-muted active:bg-muted",
+          "border-foreground/25 text-foreground hover:border-foreground/50 hover:bg-foreground/5",
         ghost: "text-current hover:bg-current/10 active:bg-current/10",
       },
       size: {
@@ -52,12 +52,12 @@ function Button({
   );
 }
 
-/** Trailing arrow that slides a few pixels right while its button (or call-to-action) is hovered. */
+/** Trailing arrow that slides a few pixels right while its button is hovered. */
 function ButtonArrow() {
   return (
     <ArrowRight
       aria-hidden
-      className="transition-transform duration-300 ease-out-quart group-hover/button:translate-x-1 group-hover/cta:translate-x-1 motion-reduce:transition-none"
+      className="transition-transform duration-300 ease-out-quart group-hover/button:translate-x-1 motion-reduce:transition-none"
     />
   );
 }

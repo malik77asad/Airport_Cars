@@ -18,7 +18,7 @@ export const siteConfig = {
   description: `Taxis to and from ${airport.name}, ${airport.terminals.join(" and ")}. See your estimated price before you book.`,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
   locale: "en_GB",
-  themeColor: "#FFFFFF",
+  themeColor: "#11100F",
 
   airport,
 

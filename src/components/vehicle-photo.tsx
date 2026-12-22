@@ -4,13 +4,15 @@ import type { VehicleId } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 /*
- * One front three-quarter photo per class, all cropped to the same 1600 × 864 frame with the car
- * filling it and facing left, so any two sit together as a set. They show an example car of each
- * class, not a particular vehicle of ours. Every photo is CC BY-SA 4.0: the credit list below is
- * shown on the fleet page (linked from the footer) and must stay with the files.
+ * One front three-quarter photo per class, cut out of its background with a soft shadow under the
+ * wheels, all in the same 1680 × 960 transparent frame and facing left, so any two sit together as
+ * a set. Stand them on the studio utility. They show an example car of each class, not a
+ * particular vehicle of ours. Every photo is CC BY-SA 4.0: the credit list below is shown on the
+ * fleet page (linked from the footer) and must stay with the files, including the -dusk versions
+ * on the services tiles.
  */
-const WIDTH = 1600;
-const HEIGHT = 864;
+const WIDTH = 1680;
+const HEIGHT = 960;
 
 type Photo = {
   src: string;
@@ -22,47 +24,47 @@ const BY_SA = { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses
 
 const photos: Record<VehicleId, Photo> = {
   saloon: {
-    src: "/vehicles/saloon-toyota-corolla.webp",
+    src: "/vehicles/saloon-toyota-corolla-studio.webp",
     alt: "A red Toyota Corolla, an example of a saloon class car, seen from the front",
     credit: {
       title: "2019 Toyota Corolla Design VVT-i HEV 1.8 Front",
       author: "Vauxford",
       source:
         "https://commons.wikimedia.org/wiki/File:2019_Toyota_Corolla_Design_VVT-i_HEV_1.8_Front.jpg",
-      changes: "cropped and mirrored",
+      changes: "cropped, mirrored, background replaced and colours toned down",
     },
   },
   estate: {
-    src: "/vehicles/estate-skoda-octavia.webp",
+    src: "/vehicles/estate-skoda-octavia-studio.webp",
     alt: "A blue Skoda Octavia Estate, an example of an estate class car, seen from the front",
     credit: {
       title: "2023 Skoda Octavia SE Technology TSi e-Tec MHEV SA Estate 1.0 Front",
       author: "Vauxford",
       source:
         "https://commons.wikimedia.org/wiki/File:2023_Skoda_Octavia_SE_Technology_TSi_e-Tec_MHEV_SA_Estate_1.0_Front.jpg",
-      changes: "cropped and mirrored",
+      changes: "cropped, mirrored, background replaced and colours toned down",
     },
   },
   executive: {
-    src: "/vehicles/executive-bmw-5-series.webp",
+    src: "/vehicles/executive-bmw-5-series-studio.webp",
     alt: "A grey BMW 5 Series, an example of an executive class car, seen from the front",
     credit: {
       title: "2018 BMW 520d xDrive M Sport Automatic 2.0 Front",
       author: "Vauxford",
       source:
         "https://commons.wikimedia.org/wiki/File:2018_BMW_520d_xDrive_M_Sport_Automatic_2.0_Front.jpg",
-      changes: "cropped",
+      changes: "cropped, background replaced and colours adjusted",
     },
   },
   minibus: {
-    src: "/vehicles/minibus-mercedes-v-class.webp",
+    src: "/vehicles/minibus-mercedes-v-class-studio.webp",
     alt: "A dark blue Mercedes-Benz V-Class people carrier, an example of a minibus class vehicle, seen from the front",
     credit: {
       title: "2018 Mercedes-Benz V250d AMG Line Automatic 2.1 Front",
       author: "Vauxford",
       source:
         "https://commons.wikimedia.org/wiki/File:2018_Mercedes-Benz_V250d_AMG_Line_Automatic_2.1_Front.jpg",
-      changes: "cropped",
+      changes: "cropped, background replaced and colours adjusted",
     },
   },
 };
@@ -90,11 +92,6 @@ type VehiclePhotoProps = {
   priority?: boolean;
   /** Decorative where the car's name is already next to it, as in the quote list. */
   decorative?: boolean;
-  /**
-   * Fill a positioned parent and crop to it (object-cover) instead of keeping the photo's own
-   * frame; aim the crop with an object-position class.
-   */
-  fill?: boolean;
   className?: string;
 };
 
@@ -103,22 +100,9 @@ export function VehiclePhoto({
   sizes,
   priority,
   decorative,
-  fill,
   className,
 }: VehiclePhotoProps) {
   const { src, alt } = photoFor(vehicle);
-  if (fill) {
-    return (
-      <Image
-        src={src}
-        alt={decorative ? "" : alt}
-        fill
-        sizes={sizes}
-        priority={priority}
-        className={cn("bg-muted object-cover", className)}
-      />
-    );
-  }
   return (
     <Image
       src={src}
@@ -127,7 +111,7 @@ export function VehiclePhoto({
       height={HEIGHT}
       sizes={sizes}
       priority={priority}
-      className={cn("aspect-[1600/864] h-auto w-full bg-muted object-cover", className)}
+      className={cn("aspect-[1680/960] h-auto w-full object-contain", className)}
     />
   );
 }

@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 /*
  * Two round contact buttons stacked on the right edge of every page below lg: WhatsApp at the
- * bottom, closest to the thumb, and Call just above it. From lg the sticky header carries Call now
- * and WhatsApp, so these are hidden there. FloatingContactShell moves them aside while the booking
+ * bottom, closest to the thumb, and Call just above it. From lg the floating navbar carries
+ * Call now and WhatsApp, so these are hidden there. FloatingContactShell moves them aside while the booking
  * card, the final call to action, the footer or the mobile menu is on screen. Pure CSS: they
  * scale in shortly after load, a ripple pulses out three times, and on pointer devices each one
  * widens to the left into a pill that shows its label on hover or keyboard focus. Reduced motion
@@ -15,11 +15,11 @@ import { cn } from "@/lib/utils";
  *
  * Same treatment as every other Call and WhatsApp button (see cta-buttons): the mark straight on
  * a plain surface, phone in the accent and WhatsApp in its accessible green. Here the surface is
- * a white disc with a soft shadow, so they read over any section they float above.
+ * an ivory disc with a soft shadow, so they read over any section they float above.
  */
 
 const buttonClass =
-  "group/fab pointer-events-auto flex flex-row-reverse items-center rounded-full bg-background text-foreground shadow-[0_6px_20px_rgb(11_18_32/0.22)] ring-1 ring-foreground/10 fab-enter transition-[scale,box-shadow] duration-300 ease-out-quart select-none hover:scale-106 hover:shadow-[0_10px_28px_rgb(11_18_32/0.28)] active:scale-96 active:duration-100 motion-reduce:transition-none";
+  "group/fab pointer-events-auto flex flex-row-reverse items-center rounded-full bg-card text-foreground shadow-[0_10px_28px_-6px_rgb(20_16_10/0.4)] ring-1 ring-foreground/10 fab-enter transition-[scale,box-shadow] duration-300 ease-out-quart select-none hover:scale-106 hover:shadow-[0_14px_34px_-6px_rgb(20_16_10/0.48)] active:scale-96 active:duration-100 motion-reduce:transition-none";
 
 const circleClass = "relative grid size-14 shrink-0 place-items-center rounded-full fab-ripple";
 

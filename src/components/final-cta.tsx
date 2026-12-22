@@ -1,25 +1,29 @@
+import Image from "next/image";
+import Link from "next/link";
+
 import { CtaPair } from "@/components/cta-buttons";
-import { LogoWatermark } from "@/components/logo";
 import { Reveal } from "@/components/reveal";
+import { Button, ButtonArrow } from "@/components/ui/button";
 import { contactLinks, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 type FinalCtaProps = {
+  id?: string;
   title?: string;
   lead?: React.ReactNode;
   /** Defaults to the general quote request. */
   whatsappUrl?: string;
-  /** The large phone number above the buttons. The home page leaves it out to stay short. */
+  /** The large phone number above the buttons. */
   showPhoneNumber?: boolean;
-  /** Matches the section's surround to the section above, so no stray band shows between them. */
   className?: string;
 };
 
 /**
- * The closing call to action shared by every marketing page: a flat ink panel. On
- * phones it runs edge to edge and meets the footer, so no thin white band separates two dark blocks.
+ * The closing call to action shared by every marketing page: the same evening sky as the opening
+ * scene, edge to edge, running straight into the footer.
  */
 export function FinalCta({
+  id,
   title = "Book online, or talk to us.",
   lead,
   whatsappUrl,
@@ -30,40 +34,55 @@ export function FinalCta({
 
   return (
     <section
+      id={id}
       aria-labelledby="final-cta-heading"
-      className={cn("pt-section sm:pb-section", className)}
+      // data-fab-zone: the floating buttons stand aside while this panel is under them.
+      data-fab-zone
+      className={cn(
+        "relative isolate overflow-hidden bg-night pt-24 pb-28 on-dark lg:pt-40 lg:pb-44",
+        className,
+      )}
     >
-      <Reveal className="container-page max-sm:px-0">
-        {/* data-fab-zone: the floating buttons stand aside while this panel is under them. */}
-        <div
-          data-fab-zone
-          className="relative isolate overflow-hidden bg-night px-gutter py-10 on-dark sm:rounded-lg sm:p-12 lg:p-16 lg:pr-[calc(clamp(15rem,34%,30rem)+5rem)]"
-        >
-          {/*
-           * From lg the right of the panel holds the mark as a quiet watermark, centred on the
-           * panel. Its width and the panel's right padding use the same clamp (plus its 3rem edge
-           * margin and a 2rem gap), so the text can never run under it.
-           */}
-          <LogoWatermark className="pointer-events-none absolute top-1/2 right-12 -z-10 hidden w-[clamp(15rem,34%,30rem)] -translate-y-1/2 text-accent opacity-20 lg:block" />
-          <h2 id="final-cta-heading" className="max-w-4xl type-h2">
-            {title}
-          </h2>
-          {lead && <p className="mt-5 max-w-2xl type-lead text-foreground/85">{lead}</p>}
-          {showPhoneNumber && (
-            <a
-              href={contactLinks.phone}
-              className="mt-6 inline-flex min-h-12 items-center font-heading type-phone font-bold whitespace-nowrap tabular-nums"
-            >
-              <span className="sr-only">Call </span>
-              <span className="link-underline">{phone.display}</span>
-            </a>
-          )}
-          <CtaPair whatsappUrl={whatsappUrl} className="mt-8" />
-          <p className="mt-6 text-sm text-muted-foreground">
-            You see your price before you book. Waiting time or a change of route can affect the
-            final fare.
-          </p>
+      <Image
+        src="/images/aircraft-away.webp"
+        alt=""
+        fill
+        quality={90}
+        // Below lg the panel is much taller than the picture, so more of it is fetched than shown.
+        sizes="(min-width: 1024px) 100vw, 1200px"
+        className="-z-20 object-cover object-[18%_50%] lg:object-[78%_50%]"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(17_16_15/0.55),rgb(17_16_15/0.72)_60%,var(--brand-night))] lg:bg-[linear-gradient(to_bottom,transparent_70%,var(--brand-night)),linear-gradient(to_right,rgb(17_16_15/0.88),rgb(17_16_15/0.45)_55%,transparent)]"
+      />
+      <Reveal className="container-page">
+        <h2 id="final-cta-heading" className="max-w-[13em] type-h2">
+          {title}
+        </h2>
+        {lead && <p className="mt-5 max-w-lg type-lead text-foreground/85">{lead}</p>}
+        {showPhoneNumber && (
+          <a
+            href={contactLinks.phone}
+            className="mt-7 inline-flex min-h-12 items-center font-heading type-phone whitespace-nowrap text-accent"
+          >
+            <span className="sr-only">Call </span>
+            <span className="link-underline">{phone.display}</span>
+          </a>
+        )}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild>
+            <Link href="/#booking">
+              Book a taxi
+              <ButtonArrow />
+            </Link>
+          </Button>
+          <CtaPair whatsappUrl={whatsappUrl} />
         </div>
+        <p className="mt-7 max-w-md text-sm leading-relaxed text-foreground/75">
+          You see your price before you book. Waiting time or a change of route can affect the final
+          fare.
+        </p>
       </Reveal>
     </section>
   );

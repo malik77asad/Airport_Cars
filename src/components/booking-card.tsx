@@ -1,9 +1,24 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ArrowUpDown, CircleAlert, Info, Minus, Plus, Users } from "lucide-react";
+import {
+  ArrowLeftRight,
+  CalendarDays,
+  CircleAlert,
+  Clock,
+  Info,
+  Minus,
+  Plus,
+  Users,
+} from "lucide-react";
 
-import { AddressField, fieldClass, type PlaceSuggestion } from "@/components/address-field";
+import {
+  AddressField,
+  fieldBoxClass,
+  fieldClass,
+  fieldLabelClass,
+  type PlaceSuggestion,
+} from "@/components/address-field";
 import { BookingConfirmation } from "@/components/booking-confirmation";
 import { BookingDetailsForm } from "@/components/booking-details-form";
 import { CallButton, WhatsAppButton } from "@/components/cta-buttons";
@@ -14,7 +29,7 @@ import {
   VehicleList,
   type QuoteResult,
 } from "@/components/quote-results";
-import { ButtonArrow } from "@/components/ui/button";
+import { Button, ButtonArrow } from "@/components/ui/button";
 import type { Booking } from "@/lib/booking";
 import { formatBookingDateTime, getLatestPickup, pickupDateTimeSchema } from "@/lib/booking-search";
 import { buildBookingDateTime, formatBookingDateTimeForDisplay } from "@/lib/booking-time";
@@ -23,7 +38,13 @@ import { cn } from "@/lib/utils";
 
 const MAX_ONLINE_PASSENGERS = 8;
 const MAX_PASSENGERS_OPTION = 9; // "9 or more": the form then asks the visitor to call.
-const labelClass = "mb-2 block text-sm font-semibold";
+const fieldIconClass =
+  "pointer-events-none absolute top-1/2 left-4 z-10 size-5.5 -translate-y-1/2 text-accent";
+/** One of the three parts of the time, side by side inside a single field box. */
+const timePartClass =
+  "h-full w-full min-w-0 cursor-pointer appearance-none rounded-sm bg-transparent px-2 pt-6 text-base max-[22rem]:px-1.5 outline-hidden transition-colors hover:bg-muted/60 focus-visible:bg-muted aria-invalid:text-destructive [&>option]:text-foreground";
+const stepButtonClass =
+  "grid size-11 shrink-0 place-items-center rounded-full border border-input/55 transition-colors hover:border-foreground/45 hover:bg-muted focus-visible:ring-4 focus-visible:ring-champagne/45 focus-visible:outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-35 aria-disabled:hover:bg-transparent";
 
 type Confirmed = { booking: Booking; emailSent: boolean };
 
@@ -81,7 +102,7 @@ export function BookingCard({
     element?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   }
 
-  // New prices: bring the route strip up under the sticky header.
+  // New prices: bring the route strip up under the navbar.
   useEffect(() => {
     if (quote) scrollTo(resultsRef.current);
   }, [quote]);
@@ -198,13 +219,13 @@ export function BookingCard({
       <div
         ref={confirmationRef}
         tabIndex={-1}
-        className="grid scroll-mt-4 grid-cols-1 gap-3 outline-none"
+        className="grid scroll-mt-2 grid-cols-1 gap-3 outline-none"
       >
         <BookingConfirmation booking={confirmed.booking} emailSent={confirmed.emailSent} />
         <button
           type="button"
           onClick={startAgain}
-          className="justify-self-start rounded-md px-1 py-2 text-sm font-semibold text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="min-h-11 justify-self-start rounded-md px-1 text-sm font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           Book another journey
         </button>
@@ -215,28 +236,30 @@ export function BookingCard({
   const tooMany = passengers > MAX_ONLINE_PASSENGERS;
   const fittingCars = quote?.fares.filter((fare) => fare.passengers >= quote.passengers).length;
   const timeFieldClass = (empty: boolean) =>
-    cn(fieldClass, "px-2.5", empty && "text-muted-foreground");
+    cn(timePartClass, empty ? "text-muted-foreground" : "font-semibold");
 
   return (
     <div className="grid grid-cols-1 gap-3">
-      {/* Step 1: the journey. From lg it overlaps the hero photo, so it alone gets a lift. */}
-      <div className={cn(quoteCardClass, "lg:border-transparent lg:p-8 lg:shadow-float")}>
+      {/* Step 1: the journey. It rests on the hero's cloud line, so it alone gets a lift. */}
+      <div className={cn(quoteCardClass, "border-transparent shadow-float lg:p-8 xl:p-9")}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 className="font-heading text-2xl font-extrabold tracking-tight">Book your taxi</h2>
+          <h2 className="font-heading text-[1.75rem] leading-tight lg:text-[2rem]">
+            Book your taxi
+          </h2>
           <p className="text-sm text-muted-foreground">Any UK address or postcode</p>
         </div>
 
         {notice && (
           <p
             role="status"
-            className="mt-4 flex items-start gap-2 rounded-md border bg-subtle p-3 text-sm font-medium"
+            className="mt-4 flex items-start gap-2 rounded-md bg-tint p-4 text-sm font-medium"
           >
-            <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+            <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
             {notice}
           </p>
         )}
 
-        <form noValidate onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-5">
+        <form noValidate onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-4 lg:mt-6">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-start sm:gap-3">
             <AddressField
               key={`pickup-${fieldsKey}`}
@@ -257,9 +280,13 @@ export function BookingCard({
               title="Swap pickup and drop-off"
               disabled={loading || (!pickup && !dropoff)}
               onClick={swap}
-              className="mx-auto -my-1 flex size-11 items-center justify-center rounded-full border bg-background text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 sm:mx-0 sm:mt-7.5 sm:mb-0"
+              className="group/swap mx-auto -my-1 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[background-color,opacity] duration-300 hover:bg-primary-hover focus-visible:ring-4 focus-visible:ring-champagne/60 focus-visible:outline-none disabled:bg-muted disabled:text-muted-foreground sm:mx-0 sm:mt-3 sm:mb-0"
             >
-              <ArrowUpDown aria-hidden className="size-5 sm:rotate-90" />
+              <ArrowLeftRight
+                aria-hidden
+                strokeWidth={1.75}
+                className="size-4.5 rotate-90 transition-transform duration-500 ease-out-quart group-enabled/swap:group-hover/swap:rotate-270 motion-reduce:transition-none sm:rotate-0 sm:group-enabled/swap:group-hover/swap:rotate-180"
+              />
             </button>
             <AddressField
               key={`dropoff-${fieldsKey}`}
@@ -276,10 +303,14 @@ export function BookingCard({
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)] sm:items-end xl:grid-cols-[minmax(0,1fr)_13rem_auto]">
-            <fieldset className="min-w-0">
-              <legend className={labelClass}>Pickup date and time</legend>
-              <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1.25fr)_minmax(0,1fr)_auto]">
+            <fieldset className="contents">
+              <legend className="sr-only">Pickup date and time</legend>
+              <div className="relative min-w-0">
+                <span aria-hidden className={cn(fieldLabelClass, "left-12.5")}>
+                  Pickup date
+                </span>
+                <CalendarDays aria-hidden strokeWidth={1.5} className={fieldIconClass} />
                 <input
                   type="date"
                   aria-label="Pickup date"
@@ -291,9 +322,24 @@ export function BookingCard({
                     setPickupDate(event.target.value);
                     clearQuote();
                   }}
-                  className={cn(fieldClass, !pickupDate && "text-muted-foreground")}
+                  className={cn(
+                    fieldClass,
+                    "appearance-none pl-12.5",
+                    pickupDate ? "font-semibold" : "text-muted-foreground",
+                  )}
                 />
-                <div className="grid min-w-0 grid-cols-3 gap-2">
+              </div>
+              <div
+                className={cn(
+                  fieldBoxClass,
+                  "relative pl-10.5 focus-within:border-foreground focus-within:bg-card focus-within:ring-4 focus-within:ring-champagne/35 has-aria-invalid:border-destructive can-hover:hover:border-foreground/45",
+                )}
+              >
+                <span aria-hidden className={cn(fieldLabelClass, "left-12.5")}>
+                  Pickup time
+                </span>
+                <Clock aria-hidden strokeWidth={1.5} className={fieldIconClass} />
+                <div className="grid h-full grid-cols-[1fr_0.85fr_1.25fr] pr-1 sm:grid-cols-3">
                   <select
                     aria-label="Pickup hour"
                     value={pickupHour}
@@ -352,56 +398,51 @@ export function BookingCard({
               </div>
             </fieldset>
 
-            <div role="group" aria-labelledby={`${id}-passengers-label`}>
-              <p id={`${id}-passengers-label`} className={labelClass}>
+            <div
+              role="group"
+              aria-labelledby={`${id}-passengers-label`}
+              className={cn(fieldBoxClass, "relative flex items-center gap-1 pr-2.5 pl-12.5")}
+            >
+              <p id={`${id}-passengers-label`} className={cn(fieldLabelClass, "left-12.5")}>
                 Passengers
               </p>
-              <div className="flex h-13 items-stretch rounded-md border border-input bg-background">
-                <button
-                  type="button"
-                  aria-label="One fewer passenger"
-                  aria-disabled={passengers <= 1}
-                  onClick={() => changePassengers(-1)}
-                  className="grid w-13 shrink-0 place-items-center rounded-l-md transition-colors hover:bg-muted focus-visible:z-10 focus-visible:ring-4 focus-visible:ring-primary/25 focus-visible:outline-none aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/50 aria-disabled:hover:bg-transparent"
-                >
-                  <Minus aria-hidden className="size-5" />
-                </button>
-                <output
-                  aria-live="polite"
-                  className="flex flex-1 items-center justify-center gap-2 border-x border-input font-semibold tabular-nums"
-                >
-                  <Users aria-hidden className="size-4 text-muted-foreground" />
-                  {passengers >= MAX_PASSENGERS_OPTION ? "9+" : passengers}
-                  <span className="sr-only">{passengers === 1 ? " passenger" : " passengers"}</span>
-                </output>
-                <button
-                  type="button"
-                  aria-label="One more passenger"
-                  aria-disabled={passengers >= MAX_PASSENGERS_OPTION}
-                  onClick={() => changePassengers(1)}
-                  className="grid w-13 shrink-0 place-items-center rounded-r-md transition-colors hover:bg-muted focus-visible:z-10 focus-visible:ring-4 focus-visible:ring-primary/25 focus-visible:outline-none aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/50 aria-disabled:hover:bg-transparent"
-                >
-                  <Plus aria-hidden className="size-5" />
-                </button>
-              </div>
+              <Users aria-hidden strokeWidth={1.5} className={fieldIconClass} />
+              <output aria-live="polite" className="flex-1 pt-5 font-semibold tabular-nums">
+                {passengers >= MAX_PASSENGERS_OPTION ? "9+" : passengers}
+                <span className="sr-only">{passengers === 1 ? " passenger" : " passengers"}</span>
+              </output>
+              <button
+                type="button"
+                aria-label="One fewer passenger"
+                aria-disabled={passengers <= 1}
+                onClick={() => changePassengers(-1)}
+                className={stepButtonClass}
+              >
+                <Minus aria-hidden strokeWidth={1.75} className="size-4.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="One more passenger"
+                aria-disabled={passengers >= MAX_PASSENGERS_OPTION}
+                onClick={() => changePassengers(1)}
+                className={stepButtonClass}
+              >
+                <Plus aria-hidden strokeWidth={1.75} className="size-4.5" />
+              </button>
             </div>
 
             {!tooMany && (
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex h-13 w-full items-center justify-center gap-2 rounded-md bg-primary px-7 font-bold text-primary-foreground transition-colors select-none hover:bg-primary-hover disabled:cursor-progress disabled:opacity-80 sm:col-span-2 xl:col-span-1 xl:w-auto"
-              >
+              <Button type="submit" disabled={loading} className="h-17 rounded-md px-8 text-base">
                 {loading ? "Working out prices…" : "See prices"}
                 {!loading && <ButtonArrow />}
-              </button>
+              </Button>
             )}
           </div>
         </form>
 
         {tooMany && (
-          <div role="status" aria-live="polite" className="mt-5 rounded-md border bg-subtle p-5">
-            <h3 className="font-heading text-xl font-extrabold">Call us for a larger vehicle</h3>
+          <div role="status" aria-live="polite" className="mt-5 rounded-md bg-subtle p-5 lg:p-6">
+            <h3 className="font-heading text-2xl">Call us for a larger vehicle</h3>
             <p className="mt-2 text-muted-foreground">
               Online booking is for up to {MAX_ONLINE_PASSENGERS} passengers. We can arrange a
               larger vehicle.
@@ -429,7 +470,7 @@ export function BookingCard({
           </>
         )}
 
-        <p className="mt-5 text-xs text-muted-foreground">
+        <p className="mt-6 text-xs text-muted-foreground">
           Postcodes and towns: contains OS, Royal Mail and ONS data, ©{" "}
           <a
             href="/fleet#photo-credits"

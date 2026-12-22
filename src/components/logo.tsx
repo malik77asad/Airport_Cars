@@ -36,11 +36,11 @@ const INK = "#0B1220";
 type Palette = { from: string; to: string; road: string; wordmark: string };
 
 /*
- * "auto" follows the theme tokens, so one lockup works on the white canvas and inside on-dark
- * bands; the fixed variants are for the icons and the Open Graph image, which cannot read them.
+ * "auto" follows the logo and text tokens, so one lockup works on light pages and inside on-dark
+ * bands, always in its own blue; the fixed variants are for the icons and the Open Graph image, which cannot read them.
  */
 const PALETTES: Record<LogoVariant, Palette> = {
-  auto: { from: BRIGHT, to: "var(--accent)", road: BRIGHT, wordmark: "var(--foreground)" },
+  auto: { from: BRIGHT, to: "var(--logo-plane)", road: BRIGHT, wordmark: "var(--foreground)" },
   light: { from: BRIGHT, to: ELECTRIC, road: BRIGHT, wordmark: INK },
   dark: { from: ELECTRIC, to: BRIGHT, road: BRIGHT, wordmark: "#FFFFFF" },
   white: { from: "#FFFFFF", to: "#FFFFFF", road: "#FFFFFF", wordmark: "#FFFFFF" },
@@ -100,42 +100,6 @@ function LogoMark({
   );
 }
 
-/**
- * A quiet, decorative copy of the mark for big empty areas: one colour (the current text colour,
- * so the caller picks it and its opacity), no gradient, no glow, no shadow. Hidden from screen
- * readers, and inline, so it costs no network request. The opacity is set on the whole svg, so
- * where the line meets the wing it does not double up.
- */
-export function LogoWatermark({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox={LOGO_VIEW_BOX}
-      aria-hidden
-      focusable="false"
-      fill="none"
-      className={cn("block aspect-[2/1] h-auto", className)}
-    >
-      <path
-        d={LOGO_ROAD}
-        stroke="currentColor"
-        strokeWidth={LOGO_ROAD_STROKE}
-        strokeLinecap="round"
-      />
-      <path
-        d={LOGO_CAR_TO_PLANE}
-        stroke="currentColor"
-        strokeWidth={LOGO_STROKE}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <g transform={LOGO_PLANE_TRANSFORM} fill="currentColor">
-        <polygon points={LOGO_PLANE_FIN} />
-        <polygon points={LOGO_PLANE_WING} />
-      </g>
-    </svg>
-  );
-}
-
 export function Logo({
   variant = "auto",
   showWordmark = true,
@@ -164,7 +128,7 @@ export function Logo({
     >
       <LogoMark palette={palette} className="h-[1.45em] w-[2.9em]" />
       <span
-        className="font-heading font-semibold tracking-[0.01em] whitespace-nowrap"
+        className="font-logo font-semibold tracking-[0.01em] whitespace-nowrap"
         style={{ color: palette.wordmark }}
       >
         {siteConfig.name}

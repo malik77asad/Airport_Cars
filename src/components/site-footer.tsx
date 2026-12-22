@@ -12,7 +12,7 @@ const linkClass =
   "inline-flex min-h-12 items-center max-lg:min-h-11 text-muted-foreground transition-colors duration-300 hover:text-foreground active:text-foreground";
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
-  return <h2 className="eyebrow text-muted-foreground">{children}</h2>;
+  return <h2 className="font-heading text-xl leading-snug text-foreground">{children}</h2>;
 }
 
 const legalLine = [
@@ -26,18 +26,15 @@ const legalLine = [
 /*
  * Brand and contact first, then the two link lists side by side on phones. The footer has no
  * Call and WhatsApp pair: on phones the final call to action above it carries the pair and the
- * footer keeps just the phone number as one large tap target; from lg the sticky header carries
+ * footer keeps just the phone number as one large tap target; from lg the navbar carries
  * the pair. Below lg the floating contact buttons sit on the right edge, so the legal bar keeps a
  * right padding wide enough to stay clear of them; the right-hand column on desktop holds only
  * short area names.
  */
 export function SiteFooter() {
   return (
-    <footer
-      data-fab-zone
-      className="bg-night on-dark text-muted-foreground max-sm:border-t max-sm:border-border"
-    >
-      <div className="container-page grid grid-cols-2 gap-x-8 gap-y-6 pt-8 pb-8 sm:gap-y-8 sm:pt-10 sm:pb-10 lg:grid-cols-[1.3fr_1.3fr_0.8fr_1fr] lg:gap-x-12 lg:pt-18 lg:pb-16">
+    <footer data-fab-zone className="bg-night on-dark text-muted-foreground">
+      <div className="container-page grid grid-cols-2 gap-x-8 gap-y-10 border-t border-border pt-12 pb-12 lg:grid-cols-[1.35fr_1.25fr_0.7fr_1fr] lg:gap-x-12 lg:pt-20 lg:pb-20">
         <div className="col-span-2 lg:col-span-1">
           <Link
             href="/"
@@ -55,9 +52,9 @@ export function SiteFooter() {
           <FooterHeading>Contact</FooterHeading>
           <a
             href={contactLinks.phone}
-            className="mt-3 inline-flex min-h-12 items-center gap-2 text-lg font-semibold text-foreground tabular-nums max-lg:text-2xl"
+            className="mt-3 inline-flex min-h-12 items-center gap-2 font-heading text-[1.75rem] text-foreground"
           >
-            <Phone aria-hidden className="size-4 text-accent" />
+            <Phone aria-hidden strokeWidth={1.5} className="size-5 text-accent" />
             <span className="sr-only">Call </span>
             <span className="link-underline">{contact.phone.display}</span>
           </a>
@@ -104,7 +101,7 @@ export function SiteFooter() {
             {" · Built by Soon Core"}
           </p>
           <nav aria-label="Legal">
-            <ul className="flex gap-6">
+            <ul className="flex gap-6 whitespace-nowrap">
               {siteConfig.legalLinks.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>

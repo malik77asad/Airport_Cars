@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { Reveal } from "@/components/reveal";
@@ -18,16 +19,25 @@ type PageHeroProps = {
   children?: React.ReactNode;
 };
 
-/** The compact hero that opens every inner page, with its breadcrumb trail and JSON-LD. */
+/** The dark sky that opens every inner page, with its breadcrumb trail and JSON-LD. */
 export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) {
   return (
     <section
       aria-labelledby="page-heading"
-      className="relative isolate overflow-hidden border-b bg-subtle"
+      className="relative isolate overflow-hidden bg-night on-dark"
     >
+      <Image
+        src="/images/sky-band.webp"
+        alt=""
+        fill
+        priority
+        quality={90}
+        sizes="100vw"
+        className="-z-20 object-cover object-[60%_35%]"
+      />
       <div
         aria-hidden
-        className="absolute -top-1/2 -right-1/4 -z-10 size-[48rem] max-w-none rounded-full bg-[radial-gradient(closest-side,rgb(31_94_255/0.14),transparent)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(17_16_15/0.86),rgb(17_16_15/0.62)_55%,rgb(17_16_15/0.25))]"
       />
       <script
         type="application/ld+json"
@@ -44,14 +54,14 @@ export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) 
           }),
         }}
       />
-      <div className="container-page py-section">
+      <div className="container-page pt-[calc(var(--header-height)+2rem)] pb-16 lg:pt-[calc(var(--header-height)+4.5rem)] lg:pb-28">
         <Reveal onLoad>
           <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-x-2 eyebrow text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-x-2.5 text-sm font-medium text-foreground/75">
               {breadcrumbs.map((crumb, index) => {
                 const current = index === breadcrumbs.length - 1;
                 return (
-                  <li key={crumb.path} className="flex items-center gap-2">
+                  <li key={crumb.path} className="flex items-center gap-2.5">
                     {current ? (
                       <span aria-current="page" className="text-foreground">
                         {crumb.name}
@@ -64,7 +74,7 @@ export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) 
                         >
                           <span className="link-underline">{crumb.name}</span>
                         </Link>
-                        <span aria-hidden>/</span>
+                        <span aria-hidden className="h-px w-4 bg-accent" />
                       </>
                     )}
                   </li>
@@ -73,7 +83,7 @@ export function PageHero({ breadcrumbs, title, lead, children }: PageHeroProps) 
             </ol>
           </nav>
         </Reveal>
-        <h1 id="page-heading" className="mt-4 max-w-4xl type-display font-bold">
+        <h1 id="page-heading" className="mt-3 max-w-[15em] type-display lg:mt-5">
           {title}
         </h1>
         <p className="mt-6 max-w-2xl type-lead text-foreground/85">{lead}</p>

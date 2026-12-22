@@ -1,35 +1,25 @@
-import { Fragment } from "react";
-import { ArrowDown, Banknote, Check, CreditCard, MapPin, Smartphone } from "lucide-react";
+import Image from "next/image";
+import { Banknote, Check, CreditCard, MapPin, Smartphone } from "lucide-react";
 
+import { AircraftStage } from "@/components/aircraft/aircraft-stage";
 import { BookingCard } from "@/components/booking-card";
-import { ParallaxImage } from "@/components/parallax-image";
 import { MaskLine, Reveal } from "@/components/reveal";
-import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { mapsProviderName } from "@/lib/maps-provider";
 import { cardPaymentsEnabled } from "@/lib/stripe";
 
-const { airport } = siteConfig;
-
-/*
- * The headline, line by line. Parts within a line sit on one line from lg; below lg each part
- * takes its own line, so the phone headline is five short lines set large.
- */
-const headline: readonly (readonly string[])[] = [
-  ["Relax,", "your ride to"],
-  airport.name.split(" "),
-  ["is sorted."],
-];
-const LINE_STAGGER = 0.06;
+// The headline, line by line, at every size.
+const headline = ["Relax, your ride to", siteConfig.airport.name, "is sorted."];
+const LINE_STAGGER = 0.08;
 const afterHeadline = headline.length * LINE_STAGGER;
 
-// Phones only: three short lines under the headline, each an approved claim.
+// Phones and tablets: two short lines under the headline, each an approved claim.
 const heroPoints = [
   "See your price and book online",
   "Any address or postcode, not just the airport",
 ];
 
-// Booking facts, shown as a compact strip under the card. Card payment is only claimed when on.
+// Booking facts, shown under the card. Card payment is only claimed when it is on.
 function trustPoints(cardPayments: boolean) {
   return [
     { icon: MapPin, label: "Postcode to postcode" },
@@ -40,127 +30,94 @@ function trustPoints(cardPayments: boolean) {
 }
 
 /*
- * One quiet line above the headline: "Licensed private hire operator", shown only while
- * siteConfig.licensed is true (the footer and contact page say the same). No boxes, no licence
- * number and no council until the client confirms them.
+ * The opening scene: dusk above the clouds, the headline on the dark side of the sky and the
+ * aircraft on the bright side, with the reservation card resting on the cloud line. The sky and
+ * the still aircraft are pictures; the aircraft comes alive on large screens (see AircraftStage).
  */
-function TrustLine() {
-  if (!siteConfig.licensed) return null;
-  return (
-    <p className="text-sm font-medium tracking-wide text-foreground/75">
-      Licensed private hire operator
-    </p>
-  );
-}
-
 export function Hero() {
   const cardPayments = cardPaymentsEnabled();
-  const points = [
-    ...heroPoints,
-    cardPayments ? "Pay by card or cash to the driver" : "Pay cash to the driver",
-  ];
+
   return (
-    <section aria-labelledby="hero-heading" className="relative isolate -mt-(--header-height)">
-      <div className="relative isolate overflow-hidden bg-night on-dark">
-        {/*
-         * Large screens: the aerial photo fills the band behind the text. Its sizes asks for a tiny
-         * file below lg, where it is not shown, so phones never download it. (The full width is
-         * written as calc(100vw): a bare 100vw makes Next.js leave the small widths out of the file
-         * list, and phones would then fetch a 640px aerial.)
-         */}
-        <div className="absolute inset-0 -z-10 hidden lg:block">
-          <ParallaxImage
-            mode="hero"
-            settle
-            src="/images/hero.jpg"
-            alt="View from an aircraft window of the wing tip above a busy motorway lined with trees"
+    <section aria-labelledby="hero-heading" className="relative isolate">
+      {/* data-fab-avoid: the floating buttons wait until the hero and the form have gone by. */}
+      <div data-fab-avoid className="relative isolate overflow-hidden bg-night on-dark">
+        <div aria-hidden className="absolute inset-0 -z-20 settle">
+          <Image
+            src="/images/sky-hero.webp"
+            alt=""
+            fill
             priority
-            fetchPriority="high"
-            sizes="(max-width: 1023px) 16px, calc(100vw)"
-            imageClassName="object-cover object-[60%_45%]"
-          />
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-linear-to-r from-night/90 via-night/60 to-night/20"
+            quality={90}
+            sizes="100vw"
+            className="object-cover object-[70%_100%] lg:object-[50%_72%]"
           />
         </div>
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-20 bg-[linear-gradient(to_bottom,rgb(17_16_15/0.72),rgb(17_16_15/0.1)_45%,rgb(17_16_15/0.35))] lg:bg-[linear-gradient(to_right,rgb(17_16_15/0.78),rgb(17_16_15/0.35)_45%,transparent_75%)]"
+        />
 
-        {/*
-         * Below lg the hero is type on flat night and fits the first screen with its one action.
-         * From lg the bottom padding is the booking card's 144px overlap plus a 32px gap.
-         */}
-        <div className="container-page flex flex-col pt-[calc(var(--header-height)+2rem)] pb-12 lg:pt-[calc(var(--header-height)+4rem)] lg:pb-44">
-          <Reveal onLoad>
-            <TrustLine />
-          </Reveal>
-          <h1 id="hero-heading" className="mt-6 max-w-4xl type-hero font-extrabold lg:mt-6">
-            {headline.map((line, index) => (
-              <MaskLine
-                key={line.join(" ")}
-                delay={0.05 + index * LINE_STAGGER}
-                className={index === headline.length - 1 ? "text-accent" : undefined}
-              >
-                {index > 0 && " "}
-                {line.map((part, partIndex) => (
-                  <Fragment key={part}>
-                    {partIndex > 0 && (
-                      <>
-                        {" "}
-                        <br className="lg:hidden" />
-                      </>
-                    )}
-                    {part}
-                  </Fragment>
-                ))}
-              </MaskLine>
-            ))}
-          </h1>
-
-          {/* Large screens: one lead paragraph; the booking card below it is the action. */}
-          <Reveal onLoad fade={false} delay={0.1 + afterHeadline} className="max-lg:hidden">
-            <p className="mt-6 max-w-xl type-lead font-medium text-foreground/90">
-              Enter any pickup and drop-off, see the price for every car and book in a minute.
-              Landing late? We follow your flight, so your driver is there when you land.
-            </p>
-          </Reveal>
-
-          {/* Phones and tablets: three short lines and the one action, which scrolls to the form. */}
-          {/* Rises without fading: on phones this list is often the Largest Contentful Paint. */}
-          <Reveal onLoad fade={false} delay={0.1 + afterHeadline} className="lg:hidden">
-            <ul className="mt-7 border-t border-white/15 font-medium">
-              {points.map((point) => (
-                <li key={point} className="flex items-center gap-3 border-b border-white/15 py-2.5">
-                  <Check aria-hidden className="size-4 shrink-0 text-foreground/60" />
-                  {point}
-                </li>
+        {/* From lg the bottom padding is the booking card's overlap plus a gap above it. */}
+        <div className="relative container-page flex flex-col pt-[calc(var(--header-height)+1.5rem)] pb-22 lg:min-h-[min(54rem,90svh)] lg:pt-[calc(var(--header-height)+2rem)] lg:pb-64">
+          <div className="relative z-10">
+            {/*
+             * Shown only while siteConfig.licensed is true (the footer and contact page say the
+             * same). No licence number and no council until the client confirms them.
+             */}
+            {siteConfig.licensed && (
+              <Reveal onLoad>
+                <p className="flex items-center gap-3 text-sm font-medium text-foreground/85">
+                  <span aria-hidden className="h-px w-8 bg-accent" />
+                  Licensed private hire operator
+                </p>
+              </Reveal>
+            )}
+            <h1 id="hero-heading" className="mt-5 type-hero lg:mt-6">
+              {headline.map((line, index) => (
+                <MaskLine key={line} delay={0.05 + index * LINE_STAGGER}>
+                  {index > 0 && " "}
+                  {line}
+                </MaskLine>
               ))}
-            </ul>
-            <Button asChild size="lg" className="mt-8 w-full sm:w-auto">
-              <a href="#booking" data-fab-avoid>
-                Book your taxi
-                <ArrowDown aria-hidden className="size-5" />
-              </a>
-            </Button>
-          </Reveal>
+            </h1>
+            {/* Rises without fading: this may be the page's Largest Contentful Paint. */}
+            <Reveal onLoad fade={false} delay={0.1 + afterHeadline}>
+              <ul className="mt-5 grid gap-2 text-foreground/90 lg:hidden">
+                {heroPoints.map((point) => (
+                  <li key={point} className="flex items-center gap-3">
+                    <Check
+                      aria-hidden
+                      strokeWidth={1.75}
+                      className="size-4.5 shrink-0 text-accent"
+                    />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 max-w-[32rem] type-lead text-foreground/85 max-lg:hidden">
+                Enter any pickup and drop-off, see the price for every car and book in a minute.
+                Landing late? We follow your flight, so your driver is there when you land.
+              </p>
+            </Reveal>
+          </div>
+
+          {/* Phones: under the words, running off the right edge. From lg: beside them. */}
+          <div className="mt-1 -mr-[24vw] -ml-[4vw] glide-in sm:-mt-20 sm:-mr-[10vw] sm:ml-[8vw] lg:absolute lg:top-[6.25rem] lg:left-[calc(45%+clamp(0rem,(100vw-90rem)*0.27,10rem))] lg:m-0 lg:w-[max(62%,44rem,46vw)]">
+            <AircraftStage className="float-slow" />
+          </div>
         </div>
       </div>
 
-      {/*
-       * The quote section. Below lg it follows the hero; from lg it overlaps the hero's foot. The
-       * scroll margin lands it 16px under the sticky header when "Book a taxi" is used.
-       */}
-      <div id="booking" className="relative z-10 container-page mt-10 scroll-mt-4 lg:-mt-36">
+      {/* Rests on the hero's cloud line. The html scroll padding keeps it clear of the navbar. */}
+      <div id="booking" className="relative z-10 container-page -mt-20 lg:-mt-56">
         <BookingCard
           showOrsAttribution={mapsProviderName() === "ors"}
           cardPayments={cardPayments}
         />
-      </div>
-
-      <div className="container-page">
-        <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4 rounded-lg border bg-subtle p-4 text-sm leading-snug font-semibold sm:p-5 lg:mt-8 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))] lg:gap-x-8 lg:px-8 lg:py-6">
+        <ul className="mt-8 flex flex-wrap justify-center gap-x-10 gap-y-3 text-sm font-medium text-muted-foreground lg:mt-10 lg:gap-x-14">
           {trustPoints(cardPayments).map(({ icon: Icon, label }) => (
             <li key={label} className="flex items-center gap-2.5">
-              <Icon aria-hidden className="size-5 shrink-0 text-foreground/70" />
+              <Icon aria-hidden strokeWidth={1.5} className="size-5 shrink-0 text-accent" />
               {label}
             </li>
           ))}

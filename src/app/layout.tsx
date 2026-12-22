@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Marcellus, Plus_Jakarta_Sans } from "next/font/google";
 
 import { FloatingContact } from "@/components/floating-contact";
 import { MotionProvider } from "@/components/motion-provider";
@@ -13,9 +13,17 @@ import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-jakarta",
+});
+
+// Headings and prices. It has a single weight.
+const marcellus = Marcellus({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-marcellus",
 });
 
 const defaultTitle = `${siteConfig.name} | ${siteConfig.tagline}`;
@@ -88,7 +96,11 @@ const taxiServiceJsonLd = toJsonLd({
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB" data-scroll-behavior="smooth" className={cn(jakarta.variable)}>
+    <html
+      lang="en-GB"
+      data-scroll-behavior="smooth"
+      className={cn(jakarta.variable, marcellus.variable)}
+    >
       <head>
         <noscript>
           <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>

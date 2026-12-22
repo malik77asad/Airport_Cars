@@ -2,46 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
 import { useMotionValueEvent, useScroll } from "motion/react";
-import { Menu } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 const MobileMenuSheet = dynamic(
   () => import("@/components/mobile-menu-sheet").then((module) => module.MobileMenuSheet),
   { ssr: false },
 );
 
-const SOLID_AFTER_PX = 40;
+const SCROLLED_AFTER_PX = 40;
 
-/*
- * On the home page the header floats transparently over the hero, with light text, and turns
- * solid white once the page has scrolled a little; every other page starts solid.
- */
-export function HeaderShell({ children }: { children: React.ReactNode }) {
-  const overHero = usePathname() === "/";
+/** The pill itself. Once the page has scrolled it draws in a little and turns more solid. */
+export function NavPill({ children }: { children: React.ReactNode }) {
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    setScrolled(scrollY.get() > SOLID_AFTER_PX);
+    setScrolled(scrollY.get() > SCROLLED_AFTER_PX);
   }, [scrollY]);
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > SOLID_AFTER_PX));
-
-  const solid = !overHero || scrolled;
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > SCROLLED_AFTER_PX));
 
   return (
-    <header
-      data-solid={solid ? "" : undefined}
-      className={cn(
-        "sticky top-0 z-40 h-(--header-height) border-b border-transparent transition-[background-color,border-color,box-shadow] duration-500 ease-out-quart data-solid:border-border data-solid:bg-background motion-reduce:transition-none",
-        !solid && "on-dark",
-      )}
+    <div
+      data-scrolled={scrolled ? "" : undefined}
+      className="pointer-events-auto mx-auto flex h-15 max-w-[77rem] items-center justify-between gap-3 rounded-full nav-pill pr-2 pl-4 sm:pl-5 lg:h-16 lg:pl-6 lg:data-scrolled:max-w-[70rem]"
     >
       {children}
-    </header>
+    </div>
   );
 }
 
@@ -57,11 +43,10 @@ export function MobileMenu() {
 
   return (
     <>
-      <Button
+      <button
         ref={triggerRef}
-        variant="ghost"
-        size="icon"
-        className="-mr-2 lg:hidden"
+        type="button"
+        className="grid size-11 press place-content-center gap-1.75 rounded-full transition-[background-color,scale] duration-300 hover:bg-white/10 lg:hidden"
         aria-label="Open menu"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -72,8 +57,9 @@ export function MobileMenu() {
           setOpen(true);
         }}
       >
-        <Menu aria-hidden className="size-6" />
-      </Button>
+        <span aria-hidden className="block h-[1.5px] w-5 rounded-full bg-current" />
+        <span aria-hidden className="block h-[1.5px] w-5 rounded-full bg-current" />
+      </button>
       {ready && <MobileMenuSheet open={open} onOpenChange={setOpen} trigger={triggerRef} />}
     </>
   );

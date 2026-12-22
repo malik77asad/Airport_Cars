@@ -122,11 +122,10 @@ rounded up to whole miles. The fleet page and FAQ read the same file.
 
 ## Contact buttons
 
-- **Large screens**: the sticky header carries the Call Now and WhatsApp buttons, so no other pair
-  is shown on the page at the same time.
-- **Phones and tablets**: round Call and WhatsApp buttons float on the bottom right of every page.
-  On the home page a "Get a quote" pill on the bottom left brings the visitor back to the booking
-  card once it has scrolled away.
+- **Large screens**: the floating navbar carries Call and WhatsApp as round icon links beside the
+  "Book a taxi" button.
+- **Phones and tablets**: round Call and WhatsApp buttons float on the bottom right of every page,
+  and the navbar keeps a "Book" button that leads back to the booking card.
 
 ## Editing the site
 
@@ -143,23 +142,34 @@ rounded up to whole miles. The fleet page and FAQ read the same file.
 Quote prices are estimates for the route details shown. Waiting time or a change of route can
 affect the final fare. Tolls and child seats are confirmed when booking.
 
-## Vehicle and hero photos
+## Vehicle photos
 
-The four vehicle photos are in `public/vehicles/` (`saloon-toyota-corolla.webp`,
-`estate-skoda-octavia.webp`, `executive-bmw-5-series.webp`, `minibus-mercedes-v-class.webp`) and are
-shown by `src/components/vehicle-photo.tsx` in the quote results, the fleet cards, the fleet page and
-the "Why" panel. They are front three-quarter photos from Wikimedia Commons by Vauxford, licensed
-CC BY-SA 4.0, cropped to the same 1600 × 864 frame with every car facing left. The licence needs
-the credit, so keep the "Photo credits" section on `/fleet` (linked from the footer) in step with
-`photoCredits` in `vehicle-photo.tsx`. To use the client's own cars instead, crop each photo to
-1600 × 864, replace the file and its alt text, and remove its credit.
+The four vehicle photos are in `public/vehicles/` and end in `-studio.webp`. They are shown by
+`src/components/vehicle-photo.tsx` in the quote results, the fleet cards and the fleet page. They
+are front three-quarter photos from Wikimedia Commons by Vauxford, licensed CC BY-SA 4.0, cut out
+of their backgrounds with a soft shadow added, in one 1680 × 960 transparent frame with every car
+facing left. The files without `-studio` are the originals they were made from. The `-dusk` files
+are the same cars on a dark background, for the services tiles and page. The licence needs the
+credit, so keep the "Photo and data credits" section on `/fleet` (linked from the footer) in step
+with `photoCredits` in `vehicle-photo.tsx`. To use the client's own cars instead, cut each photo out
+to 1680 × 960, replace the file and its alt text, and remove its credit.
 
-Large screens show `public/images/hero.jpg` behind the headline (its crop is the `object-[...]`
-class in `src/components/hero.tsx`); phones and tablets show the headline on a plain dark band, so
-they never download the hero photo.
+## The hero aircraft
 
-Next.js caches resized images by file name. After replacing the hero photo with one of the same
-name, delete `.next/cache/images` (or use a new file name) so the old version is not served.
+The aircraft is a 3D model built in code (`src/components/aircraft/aircraft-model.ts`), so there is
+no model file to download and no airline's design in it. `aircraft-scene.ts` lights it and sets the
+camera (`HERO_VIEW`), and `aircraft.worker.ts` draws it in a Web Worker so the page stays responsive.
+
+- Everyone first sees a still picture, `public/images/aircraft-hero.webp`, rendered from that same
+  scene. Phones, tablets, reduced motion and data saving keep the still and never load the 3D code.
+- On large screens the live aircraft takes over from the still once the page has settled. It stops
+  while it is off screen, and goes back to the still if the device cannot keep up.
+- The two must match: after changing the model, the lights or `HERO_VIEW`, render the still again at
+  1600 × 1000 with a transparent background.
+
+The other pictures in `public/images/` (skies, clouds, the evening road, the aircraft in the "Why"
+and closing panels) were also rendered for this site and need no credit. Next.js caches resized
+images by file name, so after replacing one under the same name delete `.next/cache/images`.
 
 ## Developer
 

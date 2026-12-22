@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
+import { Check, Phone } from "lucide-react";
 
-import { CallButton, WhatsAppButton } from "@/components/cta-buttons";
+import { CallButton, WhatsAppButton, WhatsAppMark } from "@/components/cta-buttons";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { messageChecklist } from "@/config/content";
@@ -40,51 +40,53 @@ export default function ContactPage() {
           Ways to reach us
         </h2>
         <div className="container-page grid gap-y-head">
-          <Reveal className="grid gap-grid md:grid-cols-2">
-            <div className="flex flex-col items-start rounded-lg border bg-card p-6 shadow-soft lg:p-8">
-              <p className="eyebrow text-muted-foreground">Phone</p>
+          <Reveal className="grid gap-grid lg:grid-cols-2">
+            <div className="flex flex-col items-start rounded-lg bg-card p-6 ring-1 ring-border sm:p-8 lg:p-10">
+              <Phone aria-hidden strokeWidth={1.25} className="size-9 text-accent" />
+              <p className="mt-6 font-heading text-2xl leading-snug lg:mt-14">Phone</p>
               <a
                 href={contactLinks.phone}
-                className="mt-4 inline-flex min-h-12 items-center font-heading type-h2 font-bold whitespace-nowrap tabular-nums"
+                className="mt-1 inline-flex min-h-12 items-center font-heading text-[clamp(1.875rem,1.2rem+2.4vw,3rem)] leading-tight whitespace-nowrap"
               >
                 <span className="sr-only">Call </span>
                 <span className="link-underline">{contact.phone.display}</span>
               </a>
-              <p className="mt-4 text-muted-foreground">
+              <p className="mt-3 text-muted-foreground">
                 Call to book a journey or change one you have.
               </p>
-              <CallButton size="md" className="mt-6" />
+              <CallButton size="md" className="mt-7" />
             </div>
-            <div className="flex flex-col items-start rounded-lg border bg-card p-6 shadow-soft lg:p-8">
-              <p className="eyebrow text-muted-foreground">WhatsApp</p>
+            <div className="flex flex-col items-start rounded-lg bg-card p-6 ring-1 ring-border sm:p-8 lg:p-10">
+              <WhatsAppMark className="size-9" />
+              <p className="mt-6 font-heading text-2xl leading-snug lg:mt-14">WhatsApp</p>
               <a
                 href={buildGeneralWhatsAppUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex min-h-12 items-center font-heading type-h2 font-bold whitespace-nowrap tabular-nums"
+                className="mt-1 inline-flex min-h-12 items-center font-heading text-[clamp(1.875rem,1.2rem+2.4vw,3rem)] leading-tight whitespace-nowrap"
               >
                 <span className="sr-only">WhatsApp </span>
                 <span className="link-underline">{contact.phone.display}</span>
               </a>
-              <p className="mt-4 text-muted-foreground">
+              <p className="mt-3 text-muted-foreground">
                 Send your journey in writing and we reply with your fare.
               </p>
-              <WhatsAppButton size="md" className="mt-6" />
+              <WhatsAppButton size="md" className="mt-7" />
             </div>
           </Reveal>
 
           <Reveal>
-            <dl className="grid gap-y-6 sm:grid-cols-3 sm:gap-x-8">
+            <dl className="grid gap-x-8 border-b sm:auto-cols-fr sm:grid-flow-col">
               {details.map(({ label, value }) => (
-                <div key={label}>
-                  <dt className="eyebrow text-muted-foreground">{label}</dt>
-                  <dd className="mt-2 font-semibold">{value}</dd>
+                <div key={label} className="border-t py-5">
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="mt-1 font-heading text-xl leading-snug">{value}</dd>
                 </div>
               ))}
               {contact.email && (
-                <div>
-                  <dt className="eyebrow text-muted-foreground">Email</dt>
-                  <dd className="mt-2 font-semibold">
+                <div className="border-t py-5">
+                  <dt className="text-sm text-muted-foreground">Email</dt>
+                  <dd className="font-heading text-xl leading-snug">
                     <a href={contactLinks.email} className="inline-flex min-h-12 items-center">
                       <span className="link-underline">{contact.email}</span>
                     </a>
@@ -96,21 +98,21 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section aria-labelledby="checklist-heading" className="border-t bg-subtle section-y">
+      <section aria-labelledby="checklist-heading" className="bg-subtle section-y">
         <div className="container-page grid-page gap-y-head">
           <Reveal className="col-span-12 lg:col-span-5">
             <h2 id="checklist-heading" className="type-h2">
               What to include in your message.
             </h2>
-            <p className="mt-6 max-w-sm text-muted-foreground">
+            <p className="mt-5 max-w-sm type-lead text-muted-foreground">
               With these details we can work out your fare.
             </p>
           </Reveal>
           <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7">
             <ul className="border-t">
               {messageChecklist.map((item) => (
-                <li key={item} className="flex items-center gap-4 border-b py-4 type-lead">
-                  <Check aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                <li key={item} className="flex items-center gap-4 border-b py-5 type-lead">
+                  <Check aria-hidden strokeWidth={1.5} className="size-5 shrink-0 text-accent" />
                   {item}
                 </li>
               ))}
